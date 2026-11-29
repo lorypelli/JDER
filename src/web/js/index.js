@@ -41,6 +41,7 @@ Object.assign(styles, {
         objectFit: 'cover',
     },
     screenshotTitle: { ...typescale('title-medium'), textAlign: 'center' },
+    example: { '--shape-corner': '0' },
     timeline: { ...column('0.5rem'), ...muted },
 });
 
@@ -393,6 +394,7 @@ const screenshot = ({ key, example, title, alt }) => {
                     variant: 'text',
                     href: `/examples/${example}.json`,
                     fullWidth: true,
+                    style: styles.example,
                 },
                 [svg(icons.download, { slot: 'icon' }), 'Scarica esempio'],
             ),
