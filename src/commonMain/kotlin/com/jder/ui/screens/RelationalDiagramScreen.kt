@@ -192,15 +192,15 @@ fun RelationalDiagramScreen(
         }
     }
     if (showTableDialog) {
-        state.table(state.selectedTableId)?.let { (id, name, _, _, width, _, documentation) ->
+        state.table(state.selectedTableId)?.let { table ->
             TablePropertiesDialog(
-                tableId = id,
-                tableName = name,
-                tableWidth = width,
-                tableDocumentation = documentation,
+                tableId = table.id,
+                tableName = table.name,
+                tableWidth = table.width,
+                tableDocumentation = table.documentation,
                 onDismiss = { showTableDialog = false },
                 onConfirm = { newName, newWidth, newDoc ->
-                    state.updateTable(id) {
+                    state.updateTable(table.id) {
                         it.copy(name = newName, width = newWidth, documentation = newDoc)
                     }
                     showTableDialog = false

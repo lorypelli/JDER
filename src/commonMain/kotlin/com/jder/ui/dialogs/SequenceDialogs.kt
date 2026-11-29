@@ -244,24 +244,26 @@ fun SequenceFragmentPropertiesDialog(
                             Icon(Icons.Default.Add, SequenceStrings.ADD_OPERAND)
                         }
                     }
-                    operands.forEach { (id, _, condition) ->
+                    operands.forEach { operand ->
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             AppTextField(
-                                value = condition,
+                                value = operand.condition,
                                 onValueChange = { value ->
                                     operands = operands.map {
-                                        if (it.id == id) it.copy(condition = value) else it
+                                        if (it.id == operand.id) it.copy(condition = value) else it
                                     }
                                 },
                                 label = { Text(SequenceStrings.CONDITION) },
                                 modifier = Modifier.weight(1f),
                                 singleLine = true,
                             )
-                            IconButton(onClick = { operands = operands.filter { it.id != id } }) {
+                            IconButton(
+                                onClick = { operands = operands.filter { it.id != operand.id } },
+                            ) {
                                 Icon(
                                     Icons.Default.Delete,
                                     SequenceStrings.REMOVE_OPERAND,

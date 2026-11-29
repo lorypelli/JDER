@@ -18,8 +18,10 @@ const store = (key, value) => {
 };
 
 const palettes = shared.palettes.map((row) => {
-    const [id, name, , light, dark] = row.split('|');
-    return { id, name, light: light.split(' '), dark: dark.split(' ') };
+    const fields = row.split('|');
+    const [id, name] = fields;
+    const [light, dark] = fields.slice(-2).map((colors) => colors.split(' '));
+    return { id, name, light, dark };
 });
 
 const modes = ['light', 'dark'];

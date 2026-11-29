@@ -240,16 +240,15 @@ fun UseCaseDiagramScreen(
             }
     }
     if (showSystemBoundaryDialog) {
-        state.systemBoundary(state.selectedSystemBoundaryId)?.let { (id, name, _, _, width, height)
-            ->
+        state.systemBoundary(state.selectedSystemBoundaryId)?.let { boundary ->
             SystemBoundaryPropertiesDialog(
-                boundaryId = id,
-                boundaryName = name,
-                boundaryWidth = width,
-                boundaryHeight = height,
+                boundaryId = boundary.id,
+                boundaryName = boundary.name,
+                boundaryWidth = boundary.width,
+                boundaryHeight = boundary.height,
                 onDismiss = { showSystemBoundaryDialog = false },
                 onConfirm = { newName, newWidth, newHeight ->
-                    state.updateSystemBoundary(id) {
+                    state.updateSystemBoundary(boundary.id) {
                         it.copy(name = newName, width = newWidth, height = newHeight)
                     }
                     showSystemBoundaryDialog = false

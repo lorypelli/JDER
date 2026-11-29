@@ -209,15 +209,15 @@ fun SequenceDiagramScreen(
         }
     }
     if (showLifelineDialog) {
-        state.lifeline(state.selectedLifelineId)?.let { (id, name, _, _, type, _, documentation) ->
+        state.lifeline(state.selectedLifelineId)?.let { lifeline ->
             LifelinePropertiesDialog(
-                lifelineId = id,
-                lifelineName = name,
-                lifelineType = type,
-                lifelineDocumentation = documentation,
+                lifelineId = lifeline.id,
+                lifelineName = lifeline.name,
+                lifelineType = lifeline.type,
+                lifelineDocumentation = lifeline.documentation,
                 onDismiss = { showLifelineDialog = false },
                 onConfirm = { newName, newType, newDoc ->
-                    state.updateLifeline(id) {
+                    state.updateLifeline(lifeline.id) {
                         it.copy(name = newName, type = newType, documentation = newDoc)
                     }
                     showLifelineDialog = false

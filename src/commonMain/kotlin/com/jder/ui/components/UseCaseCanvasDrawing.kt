@@ -382,11 +382,11 @@ internal fun useCaseElementBoundaryPoint(
 ): Offset? {
     diagram.actors
         .find { it.id == id }
-        ?.let { (_, _, x, y, width, height) ->
-            val cx = x + width / 2
-            val cy = y + height / 2
-            val hw = width / 2
-            val hh = height / 2
+        ?.let {
+            val cx = it.x + it.width / 2
+            val cy = it.y + it.height / 2
+            val hw = it.width / 2
+            val hh = it.height / 2
             val scaleX = if (dirFromCenter.x != 0f) hw / abs(dirFromCenter.x) else Float.MAX_VALUE
             val scaleY = if (dirFromCenter.y != 0f) hh / abs(dirFromCenter.y) else Float.MAX_VALUE
             return Offset(
@@ -396,11 +396,11 @@ internal fun useCaseElementBoundaryPoint(
         }
     diagram.useCases
         .find { it.id == id }
-        ?.let { (_, _, x, y, width, height) ->
-            val cx = x + width / 2
-            val cy = y + height / 2
-            val rx = width / 2
-            val ry = height / 2
+        ?.let {
+            val cx = it.x + it.width / 2
+            val cy = it.y + it.height / 2
+            val rx = it.width / 2
+            val ry = it.height / 2
             val dxr = dirFromCenter.x / rx
             val dyr = dirFromCenter.y / ry
             val denom = sqrt(dxr * dxr + dyr * dyr)

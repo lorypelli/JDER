@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "dev": "./gradlew wasmJsViteDev",
-        "format": "biome check --write"
+        "format": "pnpm \"/format:.*/\"",
+        "format:biome": "biome check --write",
+        "format:gradle": "./gradlew spotlessApply"
     },
     "dependencies": {
         "email-reply-parser": "^3.0.0",

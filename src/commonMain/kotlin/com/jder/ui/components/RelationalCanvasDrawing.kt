@@ -199,7 +199,7 @@ private fun DrawScope.drawRelationalTable(
     val badges = table.columns.map { textMeasurer.columnBadges(it, palette) }
     val badgesWidth = badges.maxOfOrNull(::badgeRowWidth) ?: 0f
     val gutterWidth = if (badgesWidth > 0f) badgesWidth + 2 * CELL_PADDING else CELL_PADDING
-    table.columns.forEachIndexed { index, (_, name, type, isPrimaryKey, isNullable) ->
+    table.columns.forEachIndexed { index, column ->
         val top = table.rowTop(index)
         val centerY = top + RELATIONAL_ROW_HEIGHT / 2
         if (index > 0) {
@@ -216,7 +216,7 @@ private fun DrawScope.drawRelationalTable(
             badgeX += it.size.width + BADGE_GAP
         }
         val typeLayout =
-            type
+            column.type
                 .takeIf { it.isNotBlank() }
                 ?.let {
                     textMeasurer.measureLine(
@@ -231,14 +231,16 @@ private fun DrawScope.drawRelationalTable(
                 }
         val nameLayout =
             textMeasurer.measureLine(
-                text = if (isNullable) "$name*" else name,
+                text = if (column.isNullable) "${column.name}*" else column.name,
                 style =
                     diagramTextStyle(
                         color = palette.text,
                         fontSize = 12.sp,
-                        fontWeight = if (isPrimaryKey) FontWeight.SemiBold else FontWeight.Normal,
+                        fontWeight =
+                            if (column.isPrimaryKey) FontWeight.SemiBold else FontWeight.Normal,
                         textDecoration =
-                            if (isPrimaryKey) TextDecoration.Underline else TextDecoration.None,
+                            if (column.isPrimaryKey) TextDecoration.Underline
+                            else TextDecoration.None,
                     ),
                 maxWidth =
                     table.width -

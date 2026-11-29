@@ -80,11 +80,11 @@ fun LogicDiagramCanvas(
                         }
                         is LogicElement.ToggleRef,
                         is LogicElement.ComponentRef -> {
-                            val (id, _, x, y) = state.component(element.id) ?: return false
-                            state.selectComponent(id)
+                            val component = state.component(element.id) ?: return false
+                            state.selectComponent(component.id)
                             state.saveDragStartState()
-                            movedComponentId = id
-                            moveOrigin = Offset(x, y)
+                            movedComponentId = component.id
+                            moveOrigin = Offset(component.x, component.y)
                             moveDistance = Offset.Zero
                         }
                         is LogicElement.NoteRef -> {

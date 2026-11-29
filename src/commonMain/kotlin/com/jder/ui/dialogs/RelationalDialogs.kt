@@ -140,15 +140,17 @@ private fun ColumnDialog(
     var isUnique by remember(columnId) { mutableStateOf(initialColumn?.isUnique ?: false) }
     var reference by remember(columnId) { mutableStateOf(initialColumn?.reference) }
     var expanded by remember { mutableStateOf(false) }
-    val options = tables.flatMap { (id, name, _, _, _, columns) ->
-        columns
+    val options = tables.flatMap { table ->
+        table.columns
             .filter {
                 it.id != initialColumn?.id &&
                     (it.isPrimaryKey ||
                         it.isUnique ||
-                        RelationalReference(id, it.id) == initialColumn?.reference)
+                        RelationalReference(table.id, it.id) == initialColumn?.reference)
             }
-            .map { ReferenceOption(RelationalReference(id, it.id), "${name}.${it.name}") }
+            .map {
+                ReferenceOption(RelationalReference(table.id, it.id), "${table.name}.${it.name}")
+            }
     }
     val selectedOption = options.find { it.reference == reference }
     AlertDialog(

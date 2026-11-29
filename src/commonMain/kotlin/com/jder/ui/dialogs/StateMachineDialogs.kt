@@ -197,10 +197,10 @@ fun TransitionTableDialog(
         if (cell.isEmpty()) MISSING
         else
             cell
-                .map { (_, _, targetId, _, output) ->
-                    val target = names[targetId].orEmpty()
+                .map {
+                    val target = names[it.targetId].orEmpty()
                     if (kind.hasTransitionOutputs) {
-                        "$target/${output.trim().ifEmpty { "?" }}"
+                        "$target/${it.output.trim().ifEmpty { "?" }}"
                     } else {
                         target
                     }
@@ -483,8 +483,8 @@ private fun simulationRows(run: StateMachineRun, kind: StateMachineKind): List<L
             }
         }
     if (!kind.hasStateOutputs) return rows.map { row -> row.map { it.ifEmpty { "?" } } }
-    val (_, name, _, _, output) = run.reachedState ?: initial
-    val last = listOf("${run.steps.size}", name, output.trim(), MISSING, MISSING)
+    val reached = run.reachedState ?: initial
+    val last = listOf("${run.steps.size}", reached.name, reached.output.trim(), MISSING, MISSING)
     return (rows + listOf(last)).map { row -> row.map { it.ifEmpty { "?" } } }
 }
 

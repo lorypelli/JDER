@@ -225,9 +225,9 @@ internal fun DrawScope.drawConnectionsForRelationship(
     val centerY = relationship.y + relationship.height / 2
     val cardinalityColor = palette.tertiary
     relationship.connections.forEach {
-        val (_, _, x, y, width, height) = entitiesById[it.entityId] ?: return@forEach
-        val entityCenterX = x + width / 2
-        val entityCenterY = y + height / 2
+        val entity = entitiesById[it.entityId] ?: return@forEach
+        val entityCenterX = entity.x + entity.width / 2
+        val entityCenterY = entity.y + entity.height / 2
         drawLine(
             color = palette.outline,
             start = Offset(centerX, centerY),

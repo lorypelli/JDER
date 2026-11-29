@@ -74,10 +74,10 @@ internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout {
             }
         }
     val heads =
-        diagram.lifelines.associate { (id, _, x, y, type, width) ->
-            val height = type.headHeight
-            val top = createdAt[id]?.minus(height / 2) ?: y
-            id to Rect(x, top, x + width, top + height)
+        diagram.lifelines.associate {
+            val height = it.type.headHeight
+            val top = createdAt[it.id]?.minus(height / 2) ?: it.y
+            it.id to Rect(it.x, top, it.x + it.width, top + height)
         }
     val spans = activationSpans(messages).filter { it.lifelineId in heads }
     val activations = spans.mapNotNull { span ->

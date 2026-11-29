@@ -238,13 +238,13 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
         val byId = components.associateBy { it.id }
         return copy(
             wires =
-                wires.filter { (_, sourceId, targetId, targetPin) ->
-                    val source = byId[sourceId]
-                    val target = byId[targetId]
+                wires.filter {
+                    val source = byId[it.sourceId]
+                    val target = byId[it.targetId]
                     source != null &&
                         target != null &&
                         source.type.hasOutput &&
-                        targetPin in 0 until target.inputPinCount
+                        it.targetPin in 0 until target.inputPinCount
                 },
         )
     }

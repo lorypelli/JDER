@@ -94,10 +94,13 @@ const submitter = (subject) => {
 
 const sender = (subject = '') => {
     const address = submitter(subject);
-    const [, ...name] = subject
+    const name = subject
         .slice(0, subject.lastIndexOf('('))
-        .split(' from ');
-    return { address, name: address && name.join(' from ').trim() };
+        .split(' from ')
+        .slice(1)
+        .join(' from ')
+        .trim();
+    return { address, name: address && name };
 };
 
 const parse = async (ctx, id) => {
