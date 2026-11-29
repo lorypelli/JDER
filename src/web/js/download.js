@@ -38,7 +38,11 @@ const download = () =>
                 h('div', { style: styles.grid }, [
                     resource({
                         title: 'Applicazione JDER',
-                        text: "Scarica l'eseguibile Java di JDER per usare l'editor su Windows, macOS e Linux.",
+                        text: [
+                            "Scarica l'eseguibile Java di JDER (circa 120 MB) per Windows, macOS e Linux. Richiede Java 21 o superiore: si avvia con un doppio clic oppure con ",
+                            h('code', 'java -jar JDER.jar'),
+                            '.',
+                        ],
                         paths: icons.download,
                         button: h(
                             'mdui-button',

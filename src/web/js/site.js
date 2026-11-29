@@ -25,7 +25,7 @@ const styles = {
     none: { display: 'none' },
     brand: { color: 'inherit', textDecoration: 'none' },
     link: primary,
-    glyph: { fill: 'currentColor' },
+    glyph: { fill: 'currentColor', width: '1.125rem', height: '1.125rem' },
     icon: { fill: 'currentColor', width: '1.5rem', height: '1.5rem' },
     rays: { fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
     hidden: {

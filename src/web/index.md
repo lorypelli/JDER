@@ -14,6 +14,8 @@ url: https://jder.it/
 
 Nuova versione del software di [Alessandro Ballini](https://ballini.it/Software/ProgER), poi successivamente ripresa da [Gianvito Pio](https://gianvitopio.wordpress.com/jder), con una veste grafica più moderna e correzione di vari errori, riscritta completamente in Kotlin e Compose.
 
+Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser. L'app desktop richiede Java 21 o superiore.
+
 [Scarica JDER](/download) | [Apri nel Browser](/app/) | [Guida Utente PDF](/guida.pdf)
 
 ## Tipi di Diagramma
@@ -78,33 +80,56 @@ Scritto in Kotlin con Compose Multiplatform per massime prestazioni su Windows, 
 
 ![Diagramma E/R in JDER (tema scuro): studenti, corsi e docenti di un'università](/screenshots/er-dark.png)
 
+[Scarica esempio](/examples/universita.json)
+
 ![Schema Logico in JDER (tema chiaro): tabelle, chiavi primarie e chiavi esterne di un'università](/screenshots/relational-light.png)
 
 ![Schema Logico in JDER (tema scuro): tabelle, chiavi primarie e chiavi esterne di un'università](/screenshots/relational-dark.png)
+
+[Scarica esempio](/examples/universita-logico.json)
 
 ![Diagramma delle Classi in JDER (tema chiaro): e-commerce con ereditarietà, interfacce ed enumerazioni](/screenshots/class-light.png)
 
 ![Diagramma delle Classi in JDER (tema scuro): e-commerce con ereditarietà, interfacce ed enumerazioni](/screenshots/class-dark.png)
 
+[Scarica esempio](/examples/ecommerce.json)
+
 ![Diagramma Use Case in JDER (tema chiaro): sistema di gestione di una biblioteca](/screenshots/usecase-light.png)
 
 ![Diagramma Use Case in JDER (tema scuro): sistema di gestione di una biblioteca](/screenshots/usecase-dark.png)
+
+[Scarica esempio](/examples/biblioteca.json)
 
 ![Diagramma di Sequenza in JDER (tema chiaro): prenotazione di un libro in una biblioteca](/screenshots/sequence-light.png)
 
 ![Diagramma di Sequenza in JDER (tema scuro): prenotazione di un libro in una biblioteca](/screenshots/sequence-dark.png)
 
+[Scarica esempio](/examples/biblioteca-prenotazione.json)
+
 ![Diagramma Logico in JDER (tema chiaro): sommatore completo con porte XOR, AND e OR e valori simulati](/screenshots/logic-light.png)
 
 ![Diagramma Logico in JDER (tema scuro): sommatore completo con porte XOR, AND e OR e valori simulati](/screenshots/logic-dark.png)
+
+[Scarica esempio](/examples/sommatore-completo.json)
 
 ![Macchina di Mealy in JDER (tema chiaro): riconoscitore della sequenza 101 con le uscite sulle transizioni](/screenshots/mealy-light.png)
 
 ![Macchina di Mealy in JDER (tema scuro): riconoscitore della sequenza 101 con le uscite sulle transizioni](/screenshots/mealy-dark.png)
 
+[Scarica esempio](/examples/riconoscitore-mealy.json)
+
 ![Macchina di Moore in JDER (tema chiaro): riconoscitore della sequenza 101 con le uscite negli stati](/screenshots/moore-light.png)
 
 ![Macchina di Moore in JDER (tema scuro): riconoscitore della sequenza 101 con le uscite negli stati](/screenshots/moore-dark.png)
+
+[Scarica esempio](/examples/riconoscitore-moore.json)
+
+## Storia
+
+- **2003** · Alessandro Ballini crea Java Diagrammi E/R durante un tirocinio all'Università Roma Tre
+- **2005** · Esce la versione 1.3, l'ultima di Ballini
+- **2009-2010** · Gianvito Pio lo estende fino alla versione 1.41, con l'esportazione PNG, più attributi e i costrutti spaziali
+- **2025** · LoryPelli lo riscrive da zero in Kotlin e Compose, con nuovi tipi di diagramma e la versione web
 
 ## Tecnologie
 

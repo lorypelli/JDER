@@ -22,6 +22,20 @@ app.get('/download/JDER.jar', async (ctx) => {
     return response;
 });
 
+app.get('/examples/:file{[a-z-]+\\.json}', async (ctx) => {
+    const { file } = ctx.req.param();
+    const response = await fetch(
+        `https://raw.githubusercontent.com/LoryPelli/JDER/main/examples/${file}`,
+    );
+    if (!response.ok) {
+        return ctx.notFound();
+    }
+    return ctx.body(response.body, 200, {
+        'Content-Type': 'application/json',
+        'Content-Disposition': `attachment; filename="${file}"`,
+    });
+});
+
 app.route('/admin', admin);
 
 app.get('*', (ctx, next) =>

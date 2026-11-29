@@ -32,7 +32,7 @@ Object.assign(styles, {
         borderRadius: '0.75rem 0.75rem 0 0',
         textDecoration: 'none',
     },
-    screenshotCard: { ...card('15rem'), display: 'block' },
+    screenshotCard: { ...card('15rem'), ...column('0.5rem') },
     screenshot: {
         display: 'block',
         width: '100%',
@@ -40,11 +40,8 @@ Object.assign(styles, {
         aspectRatio: '16 / 9',
         objectFit: 'cover',
     },
-    screenshotTitle: {
-        ...typescale('title-medium'),
-        display: 'block',
-        padding: '0.75rem 1rem',
-    },
+    screenshotTitle: { ...typescale('title-medium'), textAlign: 'center' },
+    timeline: { ...column('0.5rem'), ...muted },
 });
 
 const contactUrl =
@@ -251,43 +248,70 @@ const features = [
 const screenshots = [
     {
         key: 'er',
+        example: 'universita',
         title: 'Diagramma E/R',
         alt: "studenti, corsi e docenti di un'università",
     },
     {
         key: 'relational',
+        example: 'universita-logico',
         title: 'Schema Logico',
         alt: "tabelle, chiavi primarie e chiavi esterne di un'università",
     },
     {
         key: 'class',
+        example: 'ecommerce',
         title: 'Diagramma delle Classi',
         alt: 'e-commerce con ereditarietà, interfacce ed enumerazioni',
     },
     {
         key: 'usecase',
+        example: 'biblioteca',
         title: 'Diagramma Use Case',
         alt: 'sistema di gestione di una biblioteca',
     },
     {
         key: 'sequence',
+        example: 'biblioteca-prenotazione',
         title: 'Diagramma di Sequenza',
         alt: 'prenotazione di un libro in una biblioteca',
     },
     {
         key: 'logic',
+        example: 'sommatore-completo',
         title: 'Diagramma Logico',
         alt: 'sommatore completo con porte XOR, AND e OR e valori simulati',
     },
     {
         key: 'mealy',
+        example: 'riconoscitore-mealy',
         title: 'Macchina di Mealy',
         alt: 'riconoscitore della sequenza 101 con le uscite sulle transizioni',
     },
     {
         key: 'moore',
+        example: 'riconoscitore-moore',
         title: 'Macchina di Moore',
         alt: 'riconoscitore della sequenza 101 con le uscite negli stati',
+    },
+];
+
+const milestones = [
+    {
+        years: '2003',
+        text: "Alessandro Ballini crea Java Diagrammi E/R durante un tirocinio all'Università Roma Tre",
+    },
+    {
+        years: '2005',
+        text: "Esce la versione 1.3, l'ultima di Ballini",
+    },
+    {
+        years: '2009-2010',
+        text: "Gianvito Pio lo estende fino alla versione 1.41, con l'esportazione PNG, più attributi e i costrutti spaziali",
+    },
+    {
+        years: '2025',
+        text: 'LoryPelli lo riscrive da zero in Kotlin e Compose, con nuovi tipi di diagramma e la versione web',
     },
 ];
 
@@ -300,10 +324,15 @@ const technologies = [
 ];
 
 const actions = () => [
+    h(
+        'p',
+        { style: styles.heroDescription },
+        'Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser',
+    ),
     h('div', { style: styles.heroActions }, [
         h('mdui-button', { variant: 'filled', href: '/download' }, [
             svg(icons.download, { slot: 'icon' }),
-            'Scarica Risorse',
+            'Scarica JDER',
         ]),
         h('mdui-button', { variant: 'tonal', href: '/app/' }, [
             svg(icons.browser, { slot: 'icon' }),
@@ -331,7 +360,7 @@ const feature = ({ title, text, icon: path, wide }) =>
         ],
     );
 
-const screenshot = ({ key, title, alt }) => {
+const screenshot = ({ key, example, title, alt }) => {
     const image = (mode, theme) =>
         h('img', {
             style: [
@@ -347,19 +376,32 @@ const screenshot = ({ key, title, alt }) => {
         });
     return h(
         'mdui-card',
-        {
-            variant: 'outlined',
-            style: styles.screenshotCard,
-            href: `/screenshots/${key}-${state.isDark ? 'dark' : 'light'}.png`,
-            target: '_blank',
-        },
+        { variant: 'outlined', style: styles.screenshotCard },
         [
-            image('light', 'chiaro'),
-            image('dark', 'scuro'),
+            h(
+                'a',
+                {
+                    href: `/screenshots/${key}-${state.isDark ? 'dark' : 'light'}.png`,
+                    target: '_blank',
+                },
+                [image('light', 'chiaro'), image('dark', 'scuro')],
+            ),
             h('span', { style: styles.screenshotTitle }, title),
+            h(
+                'mdui-button',
+                {
+                    variant: 'text',
+                    href: `/examples/${example}.json`,
+                    fullWidth: true,
+                },
+                [svg(icons.download, { slot: 'icon' }), 'Scarica esempio'],
+            ),
         ],
     );
 };
+
+const milestone = ({ years, text }) =>
+    h('p', [h('strong', years), ` · ${text}`]);
 
 const home = () =>
     page({
@@ -388,6 +430,10 @@ const home = () =>
             section(
                 'Screenshot',
                 h('div', { style: styles.grid }, screenshots.map(screenshot)),
+            ),
+            section(
+                'Storia',
+                h('div', { style: styles.timeline }, milestones.map(milestone)),
             ),
             section(
                 'Tecnologie',
