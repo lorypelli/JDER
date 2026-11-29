@@ -43,17 +43,17 @@ const base64url = (bytes) =>
 const random = () => base64url(crypto.getRandomValues(new Uint8Array(32)));
 
 const polpo = async ({ env }, path, init) => {
-    const response = await fetch(`${issuer}/api/v1/${path}`, {
+    const res = await fetch(`${issuer}/api/v1/${path}`, {
         ...init,
         headers: {
             Authorization: `Bearer ${env.POLPO_ACCESS_TOKEN}`,
             'Content-Type': 'application/json',
         },
     });
-    if (!response.ok) {
-        throw new HTTPException(response.status == 404 ? 404 : 502);
+    if (!res.ok) {
+        throw new HTTPException(res.status == 404 ? 404 : 502);
     }
-    return response;
+    return res;
 };
 
 const smtp = async ({ env }, emails) => {
@@ -93,19 +93,19 @@ const submitter = (subject) => {
 };
 
 const sender = (subject = '') => {
-    const address = submitter(subject);
+    const addr = submitter(subject);
     const name = subject
         .slice(0, subject.lastIndexOf('('))
         .split(' from ')
         .slice(1)
         .join(' from ')
         .trim();
-    return { address, name: address && name };
+    return { address: addr, name: addr && name };
 };
 
 const parse = async (ctx, id) => {
-    const response = await polpo(ctx, `messages/${id}/raw`);
-    return PostalMime.parse(await response.arrayBuffer());
+    const res = await polpo(ctx, `messages/${id}/raw`);
+    return PostalMime.parse(await res.arrayBuffer());
 };
 
 const headline = (subject = '', title) =>
@@ -144,8 +144,8 @@ const fromMailbox = (from) => addressParser(from)[0]?.address == mailbox;
 
 const listing = async (ctx, params, since = 0, offset = 0) => {
     const query = new URLSearchParams({ ...params, limit: 50, offset });
-    const response = await polpo(ctx, `messages?${query}`);
-    const { messages, total } = await response.json();
+    const res = await polpo(ctx, `messages?${query}`);
+    const { messages, total } = await res.json();
     const next = offset + messages.length;
     const reached = messages.some(({ date }) => Date.parse(date) < since);
     return messages.length && next < total && !reached
@@ -154,8 +154,8 @@ const listing = async (ctx, params, since = 0, offset = 0) => {
 };
 
 const boxes = async (ctx) => {
-    const response = await polpo(ctx, 'mailboxes');
-    const { mailboxes } = await response.json();
+    const res = await polpo(ctx, 'mailboxes');
+    const { mailboxes } = await res.json();
     return mailboxes
         .filter(({ role }) => !/^(?:drafts|trash)$/.test(role))
         .map(({ name }) => name);
@@ -190,8 +190,8 @@ const related = (candidates, { messageId, reply, date }) => {
     );
 };
 
-const conversation = async (ctx, message) => {
-    const { messageId, reply } = message;
+const conversation = async (ctx, msg) => {
+    const { messageId, reply } = msg;
     const lists = await Promise.all(
         (await boxes(ctx)).map((box) =>
             listing(ctx, { mailbox: box, q: reply.to }),
@@ -210,7 +210,7 @@ const conversation = async (ctx, message) => {
     );
     const thread = related(
         candidates.filter(({ email }) => email.messageId != messageId),
-        message,
+        msg,
     ).sort((a, b) => Date.parse(a.email.date) - Date.parse(b.email.date));
     await Promise.all(
         thread
@@ -278,18 +278,18 @@ const activity = async (ctx, forms) => {
     };
 };
 
-const deliver = async (ctx, message, thread, { name, text, headers }) => {
-    const { messageId, title, reply } = message;
+const deliver = async (ctx, msg, thread, { name, text, headers }) => {
+    const { messageId, title, reply } = msg;
     const ids = thread.map((item) => item.messageId);
     const copy = {
         name: title,
         to: reply.to,
         subject: reply.subject,
-        text: message.text,
-        html: message.html,
+        text: msg.text,
+        html: msg.html,
         headers: {
             'Message-ID': messageId,
-            Date: new Date(message.date).toUTCString(),
+            Date: new Date(msg.date).toUTCString(),
         },
     };
     const answer = {
@@ -305,7 +305,7 @@ const deliver = async (ctx, message, thread, { name, text, headers }) => {
         },
     };
     await smtp(ctx, thread.length ? [answer] : [copy, answer]);
-    await mark(ctx, { answered: true }, message.id);
+    await mark(ctx, { answered: true }, msg.id);
 };
 
 const signed = async ({ req, env }, body) => {
@@ -338,7 +338,7 @@ const identify = async (ctx) => {
         throw new Error('invalid callback');
     }
     const { POLPO_CLIENT_ID, POLPO_CLIENT_SECRET } = ctx.env;
-    const response = await fetch(`${issuer}/oauth/token`, {
+    const res = await fetch(`${issuer}/oauth/token`, {
         method: 'POST',
         headers: {
             Authorization: `Basic ${btoa(`${POLPO_CLIENT_ID}:${POLPO_CLIENT_SECRET}`)}`,
@@ -350,7 +350,7 @@ const identify = async (ctx) => {
             code_verifier: verifier,
         }),
     });
-    const { id_token } = await response.json();
+    const { id_token } = await res.json();
     const claims = await verifyWithJwks(id_token, {
         jwks_uri: `${issuer}/oauth/jwks.json`,
         allowedAlgorithms: ['RS256'],
@@ -442,46 +442,46 @@ admin.get('/api/messages', async (ctx) => {
         limit: 50,
         offset,
     });
-    const response = await polpo(ctx, `messages?${query}`);
-    const { messages, total } = await response.json();
+    const res = await polpo(ctx, `messages?${query}`);
+    const { messages, total } = await res.json();
     const next = offset + messages.length;
     const forms = messages.filter(({ from }) => isForm(from));
     const update = await activity(ctx, forms);
     return ctx.json({
-        messages: forms.map((message) => ({
-            ...message,
-            ...sender(message.subject),
-            ...update(message),
+        messages: forms.map((msg) => ({
+            ...msg,
+            ...sender(msg.subject),
+            ...update(msg),
         })),
         next: messages.length && next < total ? next : null,
     });
 });
 
 admin.get('/api/messages/:id{[0-9]+}', async (ctx) => {
-    const message = await read(ctx, ctx.req.param('id'));
-    const thread = message.reply.to ? await conversation(ctx, message) : [];
+    const msg = await read(ctx, ctx.req.param('id'));
+    const thread = msg.reply.to ? await conversation(ctx, msg) : [];
     await Promise.all([
-        mark(ctx, { seen: true }, message.id),
+        mark(ctx, { seen: true }, msg.id),
         ...thread
             .filter(({ unread }) => unread)
             .map(({ id }) => mark(ctx, { seen: true }, id)),
     ]);
-    return ctx.json({ ...message, conversation: thread });
+    return ctx.json({ ...msg, conversation: thread });
 });
 
 admin.post('/api/messages/:id{[0-9]+}/reply', async (ctx) => {
     const { text, name } = await ctx.req.json().catch(() => ({}));
-    const message = await read(ctx, ctx.req.param('id'));
+    const msg = await read(ctx, ctx.req.param('id'));
     const sender = typeof name == 'string' ? name.trim() : '';
     if (
         typeof text != 'string' ||
         !text.trim() ||
-        !replyAddress.test(message.reply.to) ||
+        !replyAddress.test(msg.reply.to) ||
         !isName(sender)
     ) {
         throw new HTTPException(400);
     }
-    await deliver(ctx, message, await conversation(ctx, message), {
+    await deliver(ctx, msg, await conversation(ctx, msg), {
         name: sender,
         text,
     });
@@ -490,7 +490,7 @@ admin.post('/api/messages/:id{[0-9]+}/reply', async (ctx) => {
         auto: false,
         unread: false,
         name: sender,
-        to: message.reply.to,
+        to: msg.reply.to,
         text,
         date: new Date().toISOString(),
     });
@@ -505,9 +505,9 @@ admin.post('/webhook', async (ctx) => {
     if (event != 'message.received') {
         return ctx.body(null, 204);
     }
-    const form = await read(ctx, message.id).catch((error) => {
-        if (error.status != 404) {
-            throw error;
+    const form = await read(ctx, message.id).catch((err) => {
+        if (err.status != 404) {
+            throw err;
         }
     });
     if (form && replyAddress.test(form.reply.to)) {

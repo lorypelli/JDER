@@ -7,11 +7,11 @@ const [defaultPaletteId] = shared.defaultPalette;
 
 const root = document.documentElement;
 
-const store = (key, value) => {
+const store = (key, val) => {
     try {
-        return value == null
+        return val == null
             ? localStorage.getItem(key)
-            : localStorage.setItem(key, value);
+            : localStorage.setItem(key, val);
     } catch {
         return null;
     }
@@ -50,15 +50,15 @@ const surfaceOf = (mode) =>
 const tint = (surface, primary, elevation) => {
     const alpha =
         Math.round(((4.5 * Math.log(elevation + 1) + 2) / 100) * 255) / 255;
-    return surface.map((channel, index) =>
-        Math.round(channel + (primary[index] - channel) * alpha),
+    return surface.map((channel, i) =>
+        Math.round(channel + (primary[i] - channel) * alpha),
     );
 };
 
 const applyPalette = (palette) => {
     for (const mode of modes) {
         const colors = Object.fromEntries(
-            roles.map((role, index) => [role, toRgb(palette[mode][index])]),
+            roles.map((role, i) => [role, toRgb(palette[mode][i])]),
         );
         for (const [role, elevation] of Object.entries(containerElevations)) {
             colors[role] = tint(surfaceOf(mode), colors.primary, elevation);
@@ -89,33 +89,33 @@ const cursorImage = (path, hotspot, color, outline) => {
     const canvas = document.createElement('canvas');
     canvas.width = cursorSize;
     canvas.height = cursorSize;
-    const context = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d');
     const shape = new Path2D(path);
-    context.translate(cursorPadding, cursorPadding);
-    context.lineJoin = 'round';
-    context.lineWidth = cursorStroke;
-    context.strokeStyle = `#${outline}`;
-    context.stroke(shape);
-    context.fillStyle = `#${color}`;
-    context.fill(shape);
+    ctx.translate(cursorPadding, cursorPadding);
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = cursorStroke;
+    ctx.strokeStyle = `#${outline}`;
+    ctx.stroke(shape);
+    ctx.fillStyle = `#${color}`;
+    ctx.fill(shape);
     return `url("${canvas.toDataURL()}") ${hotspot}, default`;
 };
 
 let cursorImages = {};
 const cursorRoles = new Map();
 
-const showCursor = (element, role) => {
-    element.style.cursor = cursorImages[role] ?? cursorImages.default;
+const showCursor = (el, role) => {
+    el.style.cursor = cursorImages[role] ?? cursorImages.default;
 };
 
 const textInputs = 'textarea, input:not([type="checkbox"], [type="radio"])';
 
-const replaceCursor = (element) => {
-    const isNewInput = element.matches(textInputs) && !cursorRoles.has(element);
-    const role = isNewInput ? 'text' : getComputedStyle(element).cursor;
+const replaceCursor = (el) => {
+    const isNewInput = el.matches(textInputs) && !cursorRoles.has(el);
+    const role = isNewInput ? 'text' : getComputedStyle(el).cursor;
     if (!role.startsWith('url')) {
-        cursorRoles.set(element, role);
-        showCursor(element, role);
+        cursorRoles.set(el, role);
+        showCursor(el, role);
     }
 };
 
@@ -123,10 +123,10 @@ const cursorObserver = new MutationObserver((records) =>
     records.map(({ target }) => replaceCursor(target)),
 );
 
-addEventListener('pointerover', (event) => {
-    const [element] = event.composedPath();
-    cursorObserver.observe(element, { attributeFilter: ['style'] });
-    replaceCursor(element);
+addEventListener('pointerover', (e) => {
+    const [el] = e.composedPath();
+    cursorObserver.observe(el, { attributeFilter: ['style'] });
+    replaceCursor(el);
 });
 
 const applyCursor = ({ isDark, selected }) => {
@@ -138,7 +138,7 @@ const applyCursor = ({ isDark, selected }) => {
         }),
     );
     showCursor(root, 'default');
-    cursorRoles.forEach((role, element) => showCursor(element, role));
+    cursorRoles.forEach((role, el) => showCursor(el, role));
 };
 
 const readSaved = () => ({

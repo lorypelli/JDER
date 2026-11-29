@@ -82,7 +82,7 @@ const download = () =>
                             'mdui-button',
                             {
                                 variant: 'outlined',
-                                href: repository,
+                                href: repo,
                                 target: '_blank',
                             },
                             'Vai al repository',

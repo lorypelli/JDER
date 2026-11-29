@@ -9,7 +9,7 @@ const muted = { color: 'rgb(var(--mdui-color-on-surface-variant))' };
 
 const primary = { color: 'rgb(var(--mdui-color-primary))' };
 
-const error = { color: 'rgb(var(--mdui-color-error))' };
+const err = { color: 'rgb(var(--mdui-color-error))' };
 
 const rule = '0.0625rem solid rgb(var(--mdui-color-outline-variant))';
 
@@ -114,7 +114,7 @@ const icons = {
     ],
 };
 
-const [repository] = shared.repository;
+const [repo] = shared.repository;
 
 const state = reactive({ ...saved });
 
@@ -177,7 +177,7 @@ const paletteMenu = () =>
                 selects: 'single',
                 value: state.selected.id,
                 style: styles.menu,
-                onChange: (event) => choose(event.target.value),
+                onChange: (e) => choose(e.target.value),
             },
             palettes.map((palette) =>
                 h('mdui-menu-item', { value: palette.id }, [
@@ -265,7 +265,7 @@ const footer = () =>
     h('footer', { style: styles.footer }, [
         h('p', { style: styles.footerText }, [
             '© 2025-2026 LoryPelli - ',
-            link(repository, 'GitHub Repository'),
+            link(repo, 'GitHub Repository'),
         ]),
     ]);
 
@@ -275,9 +275,9 @@ const page = ({ links, account, hero: heroOptions, content }) => [
     footer(),
 ];
 
-const submitter = (model, action) => (event) => {
-    event.preventDefault();
-    const fields = [...event.target.querySelectorAll('mdui-text-field')];
+const submitter = (model, action) => (e) => {
+    e.preventDefault();
+    const fields = [...e.target.querySelectorAll('mdui-text-field')];
     const valid = fields.map((field) => field.reportValidity());
     if (!model.sending && valid.every(Boolean)) {
         action();
@@ -291,8 +291,8 @@ const field = (model, key, props) =>
         name: key,
         value: model[key],
         disabled: model.sending,
-        onInput: (event) => {
-            model[key] = event.target.value;
+        onInput: (e) => {
+            model[key] = e.target.value;
         },
         ...props,
     });

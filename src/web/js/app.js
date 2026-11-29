@@ -20,9 +20,9 @@ const writeClipboard = (text, onFailed) => {
 };
 
 const warnBeforeUnload = (hasUnsavedChanges) => {
-    addEventListener('beforeunload', (event) => {
+    addEventListener('beforeunload', (e) => {
         if (hasUnsavedChanges()) {
-            event.preventDefault();
+            e.preventDefault();
         }
     });
 };
@@ -30,14 +30,14 @@ const warnBeforeUnload = (hasUnsavedChanges) => {
 const isDocumentFullscreen = () => document.fullscreenElement != null;
 
 const toggleDocumentFullscreen = () => {
-    const request = isDocumentFullscreen()
+    const req = isDocumentFullscreen()
         ? document.exitFullscreen()
         : document.documentElement.requestFullscreen();
-    request.catch(() => null);
+    req.catch(() => null);
 };
 
-const onFullscreenChange = (callback) => {
-    document.addEventListener('fullscreenchange', () => callback());
+const onFullscreenChange = (cb) => {
+    document.addEventListener('fullscreenchange', () => cb());
 };
 
 const pickTextFile = (accept, onPicked, onFailed) => {
@@ -48,7 +48,7 @@ const pickTextFile = (accept, onPicked, onFailed) => {
         const [file] = input.files;
         file?.text().then(
             (text) => onPicked(file.name, text),
-            (error) => onFailed(String(error)),
+            (err) => onFailed(String(err)),
         );
     });
     input.click();

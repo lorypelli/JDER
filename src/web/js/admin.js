@@ -183,12 +183,12 @@ const composer = reactive({
 const logoutButton = () =>
     h('mdui-button', { variant: 'text', onClick: logout }, 'Esci');
 
-const api = async (path, options) => {
-    const response = await fetch(`/admin/${path}`, options);
-    if (!response.ok) {
-        throw response;
+const api = async (path, opts) => {
+    const res = await fetch(`/admin/${path}`, opts);
+    if (!res.ok) {
+        throw res;
     }
-    return response;
+    return res;
 };
 
 const fail = ({ status }) => {
@@ -206,8 +206,8 @@ const fail = ({ status }) => {
 const loadMessages = async () => {
     inbox.loading = true;
     try {
-        const response = await api(`api/messages?offset=${inbox.next}`);
-        const { messages, next } = await response.json();
+        const res = await api(`api/messages?offset=${inbox.next}`);
+        const { messages, next } = await res.json();
         inbox.messages.push(...messages);
         Object.assign(inbox, { view: 'list', signedIn: true, next });
     } catch (reason) {
@@ -225,15 +225,15 @@ const reloadMessages = () => {
 const openMessage = async (item) => {
     inbox.view = 'loading';
     try {
-        const response = await api(`api/messages/${item.id}`);
-        const message = await response.json();
+        const res = await api(`api/messages/${item.id}`);
+        const msg = await res.json();
         Object.assign(item, {
             seen: true,
-            updated: latest(item.date, message.conversation),
+            updated: latest(item.date, msg.conversation),
         });
         Object.assign(inbox, {
             view: 'message',
-            message: { ...message, item },
+            message: { ...msg, item },
         });
         Object.assign(composer, { draft: '', result: null });
     } catch (reason) {
@@ -253,12 +253,12 @@ const sendReply = async () => {
     const { item, conversation } = inbox.message;
     composer.sending = true;
     try {
-        const response = await api(`api/messages/${item.id}/reply`, {
+        const res = await api(`api/messages/${item.id}/reply`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ text: composer.draft, name: composer.name }),
         });
-        const reply = await response.json();
+        const reply = await res.json();
         conversation.push(reply);
         item.updated = reply.date;
         Object.assign(composer, { name: '', draft: '', result: 'sent' });
@@ -294,8 +294,7 @@ const latest = (date, conversation) =>
 
 const dateFormat = { dateStyle: 'medium', timeStyle: 'short' };
 
-const formatDate = (value) =>
-    new Date(value).toLocaleString('it-IT', dateFormat);
+const formatDate = (val) => new Date(val).toLocaleString('it-IT', dateFormat);
 
 const replyOutcomes = {
     sent: {
@@ -307,7 +306,7 @@ const replyOutcomes = {
     },
     failed: {
         icon: icons.error,
-        color: error,
+        color: err,
         title: 'Invio non riuscito',
         text: 'Qualcosa è andato storto, ma la tua risposta è ancora qui: riprova tra poco.',
         action: 'Riprova',
@@ -327,7 +326,7 @@ const signIn = () =>
         inbox.denied &&
             h(
                 'p',
-                { style: error },
+                { style: err },
                 'Accesso non riuscito: riprova con un account di jder.it.',
             ),
         h(
@@ -341,7 +340,7 @@ const failure = () =>
     h('mdui-card', { variant: 'outlined', style: styles.failure }, [
         outcome({
             icon: icons.error,
-            color: error,
+            color: err,
             title: 'Caricamento non riuscito',
             text: 'Qualcosa è andato storto e non è stato possibile caricare i messaggi: riprova tra poco.',
             action: 'Riprova',
@@ -536,8 +535,8 @@ const conversationItem = (reply) =>
 const showEmail = (frame, html) => {
     const { body, documentElement } = frame.contentDocument;
     render(h('div', { innerHTML: html }), body);
-    body.querySelectorAll('*').forEach((element) => {
-        element.style.fontFamily = '"Roboto", sans-serif';
+    body.querySelectorAll('*').forEach((el) => {
+        el.style.fontFamily = '"Roboto", sans-serif';
     });
     new ResizeObserver(() => {
         frame.style.height = 0;
@@ -604,7 +603,7 @@ const messageView = () => {
             !reply.to &&
                 h(
                     'p',
-                    { style: error },
+                    { style: err },
                     'Non è stato trovato un indirizzo a cui rispondere.',
                 ),
         ]),

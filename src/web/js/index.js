@@ -66,13 +66,13 @@ const send = async () => {
     body.append('_gotcha', contact.gotcha);
     contact.sending = true;
     try {
-        const response = await fetch(contactUrl, {
+        const res = await fetch(contactUrl, {
             method: 'POST',
             headers: { Accept: 'application/json' },
             body,
         });
-        if (!response.ok) {
-            throw new Error(response.statusText);
+        if (!res.ok) {
+            throw new Error(res.statusText);
         }
         Object.assign(contact, {
             name: '',
@@ -105,7 +105,7 @@ const outcomes = {
     },
     failed: {
         icon: icons.error,
-        color: error,
+        color: err,
         title: 'Invio non riuscito',
         text: 'Qualcosa è andato storto, ma il tuo messaggio è ancora qui: riprova tra poco.',
         action: 'Riprova',
@@ -150,8 +150,8 @@ const contactCard = () =>
                     tabindex: -1,
                     autocomplete: 'off',
                     style: styles.none,
-                    onInput: (event) => {
-                        contact.gotcha = event.target.value;
+                    onInput: (e) => {
+                        contact.gotcha = e.target.value;
                     },
                 }),
                 h(
@@ -362,7 +362,7 @@ const feature = ({ title, text, icon: path, wide }) =>
     );
 
 const screenshot = ({ key, example, title, alt }) => {
-    const image = (mode, theme) =>
+    const img = (mode, theme) =>
         h('img', {
             style: [
                 styles.screenshot,
@@ -385,7 +385,7 @@ const screenshot = ({ key, example, title, alt }) => {
                     href: `/screenshots/${key}-${state.isDark ? 'dark' : 'light'}.png`,
                     target: '_blank',
                 },
-                [image('light', 'chiaro'), image('dark', 'scuro')],
+                [img('light', 'chiaro'), img('dark', 'scuro')],
             ),
             h('span', { style: styles.screenshotTitle }, title),
             h(
