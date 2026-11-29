@@ -25,7 +25,7 @@ const resource = ({ title, text, paths, button }) =>
 
 const download = () =>
     page({
-        start: [homeButton()],
+        links: links(),
         hero: {
             subtitle: 'Scarica JDER, la guida e le risorse',
             title: 'Scarica Tutto Ciò che Ti Serve',

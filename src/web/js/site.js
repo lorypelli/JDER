@@ -215,6 +215,18 @@ const themeButton = () =>
 const adminButton = () =>
     h('mdui-button', { variant: 'text', href: '/admin' }, 'Admin');
 
+const links = () => [
+    h('nav', { class: 'app-bar-links' }, [
+        h('mdui-button', { variant: 'text', href: '/download' }, 'Scarica'),
+        h('mdui-button', { variant: 'text', href: '/app/' }, 'Versione Web'),
+        h(
+            'mdui-button',
+            { variant: 'text', href: '/guida.pdf', target: '_blank' },
+            'Guida',
+        ),
+    ]),
+];
+
 const appBar = ({ start = [], links = [], account = adminButton() }) =>
     h(
         'mdui-top-app-bar',

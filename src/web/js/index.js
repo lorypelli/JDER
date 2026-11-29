@@ -299,18 +299,6 @@ const technologies = [
     'WebAssembly',
 ];
 
-const links = () => [
-    h('nav', { class: 'app-bar-links' }, [
-        h('mdui-button', { variant: 'text', href: '/download' }, 'Scarica'),
-        h('mdui-button', { variant: 'text', href: '/app/' }, 'Versione Web'),
-        h(
-            'mdui-button',
-            { variant: 'text', href: '/guida.pdf', target: '_blank' },
-            'Guida',
-        ),
-    ]),
-];
-
 const actions = () => [
     h('div', { style: styles.heroActions }, [
         h('mdui-button', { variant: 'filled', href: '/download' }, [
