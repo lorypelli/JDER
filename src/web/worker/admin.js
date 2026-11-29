@@ -80,7 +80,7 @@ const smtp = async ({ env }, emails) => {
     }
 };
 
-const redirectUri = (c) => new URL('/admin/callback', c.req.url).href;
+const redirectUri = (ctx) => new URL('/admin/callback', ctx.req.url).href;
 
 const isForm = (from = '') => formSender.test(from);
 
@@ -100,16 +100,16 @@ const sender = (subject = '') => {
     return { address, name: address && name.join(' from ').trim() };
 };
 
-const parse = async (c, id) => {
-    const response = await polpo(c, `messages/${id}/raw`);
+const parse = async (ctx, id) => {
+    const response = await polpo(ctx, `messages/${id}/raw`);
     return PostalMime.parse(await response.arrayBuffer());
 };
 
 const headline = (subject = '', title) =>
     subject.slice(Math.max(0, subject.indexOf(title)));
 
-const read = async (c, id) => {
-    const email = await parse(c, id);
+const read = async (ctx, id) => {
+    const email = await parse(ctx, id);
     const from = decodeWords(
         email.headers.find(({ key }) => key == 'from')?.value || '',
     );
@@ -131,27 +131,27 @@ const read = async (c, id) => {
     };
 };
 
-const mark = (c, flags, id) =>
-    polpo(c, `messages/${id}`, {
+const mark = (ctx, flags, id) =>
+    polpo(ctx, `messages/${id}`, {
         method: 'PATCH',
         body: JSON.stringify(flags),
     }).catch(() => {});
 
 const fromMailbox = (from) => addressParser(from)[0]?.address == mailbox;
 
-const listing = async (c, params, since = 0, offset = 0) => {
+const listing = async (ctx, params, since = 0, offset = 0) => {
     const query = new URLSearchParams({ ...params, limit: 50, offset });
-    const response = await polpo(c, `messages?${query}`);
+    const response = await polpo(ctx, `messages?${query}`);
     const { messages, total } = await response.json();
     const next = offset + messages.length;
     const reached = messages.some(({ date }) => Date.parse(date) < since);
     return messages.length && next < total && !reached
-        ? [...messages, ...(await listing(c, params, since, next))]
+        ? [...messages, ...(await listing(ctx, params, since, next))]
         : messages;
 };
 
-const boxes = async (c) => {
-    const response = await polpo(c, 'mailboxes');
+const boxes = async (ctx) => {
+    const response = await polpo(ctx, 'mailboxes');
     const { mailboxes } = await response.json();
     return mailboxes
         .filter(({ role }) => !/^(?:drafts|trash)$/.test(role))
@@ -187,11 +187,11 @@ const related = (candidates, { messageId, reply, date }) => {
     );
 };
 
-const conversation = async (c, message) => {
+const conversation = async (ctx, message) => {
     const { messageId, reply } = message;
     const lists = await Promise.all(
-        (await boxes(c)).map((box) =>
-            listing(c, { mailbox: box, q: reply.to }),
+        (await boxes(ctx)).map((box) =>
+            listing(ctx, { mailbox: box, q: reply.to }),
         ),
     );
     const candidates = await Promise.all(
@@ -199,7 +199,7 @@ const conversation = async (c, message) => {
             .flat()
             .filter(({ from }) => !isForm(from))
             .map(async ({ id, mailbox: box, seen }) => {
-                const email = await parse(c, id);
+                const email = await parse(ctx, id);
                 const refs =
                     `${email.inReplyTo ?? ''} ${email.references ?? ''}`.trim();
                 return { id, box, seen, email, refs };
@@ -215,7 +215,7 @@ const conversation = async (c, message) => {
                 ({ box, email }) =>
                     box == 'INBOX' && email.from.address == mailbox,
             )
-            .map(({ id }) => mark(c, { seen: true, mailbox: 'Sent' }, id)),
+            .map(({ id }) => mark(ctx, { seen: true, mailbox: 'Sent' }, id)),
     );
     const unique = [
         ...new Map(thread.map((item) => [item.email.messageId, item])).values(),
@@ -240,12 +240,12 @@ const conversation = async (c, message) => {
     });
 };
 
-const activity = async (c, forms) => {
+const activity = async (ctx, forms) => {
     const since = Math.min(...forms.map(({ date }) => Date.parse(date)));
     const lists = forms.length
         ? await Promise.all(
-              (await boxes(c)).map((box) =>
-                  listing(c, { mailbox: box }, since),
+              (await boxes(ctx)).map((box) =>
+                  listing(ctx, { mailbox: box }, since),
               ),
           )
         : [];
@@ -275,7 +275,7 @@ const activity = async (c, forms) => {
     };
 };
 
-const deliver = async (c, message, thread, { name, text, headers }) => {
+const deliver = async (ctx, message, thread, { name, text, headers }) => {
     const { messageId, title, reply } = message;
     const ids = thread.map((item) => item.messageId);
     const copy = {
@@ -301,8 +301,8 @@ const deliver = async (c, message, thread, { name, text, headers }) => {
             References: [messageId, ...ids].join(' '),
         },
     };
-    await smtp(c, thread.length ? [answer] : [copy, answer]);
-    await mark(c, { answered: true }, message.id);
+    await smtp(ctx, thread.length ? [answer] : [copy, answer]);
+    await mark(ctx, { answered: true }, message.id);
 };
 
 const signed = async ({ req, env }, body) => {
@@ -326,15 +326,15 @@ const signed = async ({ req, env }, body) => {
     );
 };
 
-const identify = async (c) => {
+const identify = async (ctx) => {
     const [state, nonce, verifier] = (
-        getCookie(c, 'jder-login', cookie.prefix) || ''
+        getCookie(ctx, 'jder-login', cookie.prefix) || ''
     ).split('.');
-    const { code, state: returned, iss } = c.req.query();
+    const { code, state: returned, iss } = ctx.req.query();
     if (!state || returned != state || iss != issuer || !code) {
         throw new Error('invalid callback');
     }
-    const { POLPO_CLIENT_ID, POLPO_CLIENT_SECRET } = c.env;
+    const { POLPO_CLIENT_ID, POLPO_CLIENT_SECRET } = ctx.env;
     const response = await fetch(`${issuer}/oauth/token`, {
         method: 'POST',
         headers: {
@@ -343,7 +343,7 @@ const identify = async (c) => {
         body: new URLSearchParams({
             grant_type: 'authorization_code',
             code,
-            redirect_uri: redirectUri(c),
+            redirect_uri: redirectUri(ctx),
             code_verifier: verifier,
         }),
     });
@@ -367,10 +367,10 @@ const admin = new Hono();
 
 admin.use(csrf());
 
-admin.get('/login', async (c) => {
+admin.get('/login', async (ctx) => {
     const [state, nonce, verifier] = [random(), random(), random()];
-    deleteCookie(c, 'jder-denied', cookie);
-    setCookie(c, 'jder-login', `${state}.${nonce}.${verifier}`, {
+    deleteCookie(ctx, 'jder-denied', cookie);
+    setCookie(ctx, 'jder-login', `${state}.${nonce}.${verifier}`, {
         ...cookie,
         sameSite: 'Lax',
         maxAge: 5 * 60,
@@ -381,55 +381,55 @@ admin.get('/login', async (c) => {
     );
     const query = new URLSearchParams({
         response_type: 'code',
-        client_id: c.env.POLPO_CLIENT_ID,
-        redirect_uri: redirectUri(c),
+        client_id: ctx.env.POLPO_CLIENT_ID,
+        redirect_uri: redirectUri(ctx),
         scope: 'openid email',
         state,
         nonce,
         code_challenge: base64url(challenge),
         code_challenge_method: 'S256',
     });
-    return c.redirect(`${issuer}/oauth/authorize?${query}`);
+    return ctx.redirect(`${issuer}/oauth/authorize?${query}`);
 });
 
-admin.get('/callback', async (c) => {
+admin.get('/callback', async (ctx) => {
     try {
-        const { sub, email } = await identify(c);
+        const { sub, email } = await identify(ctx);
         const exp = Math.floor(Date.now() / 1000) + duration;
         const token = await sign(
             { sub, email, aud: audience, exp },
-            c.env.POLPO_CLIENT_SECRET,
+            ctx.env.POLPO_CLIENT_SECRET,
         );
-        setCookie(c, 'jder-admin', token, { ...cookie, maxAge: duration });
+        setCookie(ctx, 'jder-admin', token, { ...cookie, maxAge: duration });
     } catch {
-        setCookie(c, 'jder-denied', '1', { ...cookie, maxAge: 15 });
+        setCookie(ctx, 'jder-denied', '1', { ...cookie, maxAge: 15 });
     }
-    deleteCookie(c, 'jder-login', cookie);
-    return c.redirect('/admin');
+    deleteCookie(ctx, 'jder-login', cookie);
+    return ctx.redirect('/admin');
 });
 
-admin.post('/logout', (c) => {
-    deleteCookie(c, 'jder-admin', cookie);
-    return c.body(null, 204);
+admin.post('/logout', (ctx) => {
+    deleteCookie(ctx, 'jder-admin', cookie);
+    return ctx.body(null, 204);
 });
 
-admin.use('/api/*', async (c, next) => {
-    c.header('Cache-Control', 'no-store');
-    if (getCookie(c, 'jder-denied', cookie.prefix)) {
-        deleteCookie(c, 'jder-denied', cookie);
-        return c.body(null, 403);
+admin.use('/api/*', async (ctx, next) => {
+    ctx.header('Cache-Control', 'no-store');
+    if (getCookie(ctx, 'jder-denied', cookie.prefix)) {
+        deleteCookie(ctx, 'jder-denied', cookie);
+        return ctx.body(null, 403);
     }
     const session = jwt({
-        secret: c.env.POLPO_CLIENT_SECRET,
+        secret: ctx.env.POLPO_CLIENT_SECRET,
         alg: 'HS256',
         cookie: { key: 'jder-admin', prefixOptions: cookie.prefix },
         verification: { aud: audience },
     });
-    await session(c, next);
+    await session(ctx, next);
 });
 
-admin.get('/api/messages', async (c) => {
-    const offset = Number(c.req.query('offset') || 0);
+admin.get('/api/messages', async (ctx) => {
+    const offset = Number(ctx.req.query('offset') || 0);
     if (!Number.isInteger(offset) || offset < 0) {
         throw new HTTPException(400);
     }
@@ -439,12 +439,12 @@ admin.get('/api/messages', async (c) => {
         limit: 50,
         offset,
     });
-    const response = await polpo(c, `messages?${query}`);
+    const response = await polpo(ctx, `messages?${query}`);
     const { messages, total } = await response.json();
     const next = offset + messages.length;
     const forms = messages.filter(({ from }) => isForm(from));
-    const update = await activity(c, forms);
-    return c.json({
+    const update = await activity(ctx, forms);
+    return ctx.json({
         messages: forms.map((message) => ({
             ...message,
             ...sender(message.subject),
@@ -454,21 +454,21 @@ admin.get('/api/messages', async (c) => {
     });
 });
 
-admin.get('/api/messages/:id{[0-9]+}', async (c) => {
-    const message = await read(c, c.req.param('id'));
-    const thread = message.reply.to ? await conversation(c, message) : [];
+admin.get('/api/messages/:id{[0-9]+}', async (ctx) => {
+    const message = await read(ctx, ctx.req.param('id'));
+    const thread = message.reply.to ? await conversation(ctx, message) : [];
     await Promise.all([
-        mark(c, { seen: true }, message.id),
+        mark(ctx, { seen: true }, message.id),
         ...thread
             .filter(({ unread }) => unread)
-            .map(({ id }) => mark(c, { seen: true }, id)),
+            .map(({ id }) => mark(ctx, { seen: true }, id)),
     ]);
-    return c.json({ ...message, conversation: thread });
+    return ctx.json({ ...message, conversation: thread });
 });
 
-admin.post('/api/messages/:id{[0-9]+}/reply', async (c) => {
-    const { text, name } = await c.req.json().catch(() => ({}));
-    const message = await read(c, c.req.param('id'));
+admin.post('/api/messages/:id{[0-9]+}/reply', async (ctx) => {
+    const { text, name } = await ctx.req.json().catch(() => ({}));
+    const message = await read(ctx, ctx.req.param('id'));
     const sender = typeof name == 'string' ? name.trim() : '';
     if (
         typeof text != 'string' ||
@@ -478,11 +478,11 @@ admin.post('/api/messages/:id{[0-9]+}/reply', async (c) => {
     ) {
         throw new HTTPException(400);
     }
-    await deliver(c, message, await conversation(c, message), {
+    await deliver(ctx, message, await conversation(ctx, message), {
         name: sender,
         text,
     });
-    return c.json({
+    return ctx.json({
         mine: true,
         auto: false,
         unread: false,
@@ -493,27 +493,27 @@ admin.post('/api/messages/:id{[0-9]+}/reply', async (c) => {
     });
 });
 
-admin.post('/webhook', async (c) => {
-    const body = await c.req.text();
-    if (!(await signed(c, body))) {
+admin.post('/webhook', async (ctx) => {
+    const body = await ctx.req.text();
+    if (!(await signed(ctx, body))) {
         throw new HTTPException(401);
     }
     const { event, message } = JSON.parse(body);
     if (event != 'message.received') {
-        return c.body(null, 204);
+        return ctx.body(null, 204);
     }
-    const form = await read(c, message.id).catch((error) => {
+    const form = await read(ctx, message.id).catch((error) => {
         if (error.status != 404) {
             throw error;
         }
     });
     if (form && replyAddress.test(form.reply.to)) {
-        const thread = await conversation(c, form);
+        const thread = await conversation(ctx, form);
         if (!thread.length) {
-            await deliver(c, form, thread, receipt);
+            await deliver(ctx, form, thread, receipt);
         }
     }
-    return c.body(null, 204);
+    return ctx.body(null, 204);
 });
 
 export default admin;

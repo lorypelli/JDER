@@ -5,27 +5,27 @@ const repository = 'https://github.com/LoryPelli/JDER';
 
 const app = new Hono();
 
-app.use((c, next) =>
-    c.env.DEV_KEY && c.req.header('X-Dev-Key') != c.env.DEV_KEY
-        ? c.body(null, 403)
+app.use((ctx, next) =>
+    ctx.env.DEV_KEY && ctx.req.header('X-Dev-Key') != ctx.env.DEV_KEY
+        ? ctx.body(null, 403)
         : next(),
 );
 
-app.get('/download/JDER.jar', async (c) => {
+app.get('/download/JDER.jar', async (ctx) => {
     const response = await fetch(
         `${repository}/releases/download/JDER/JDER.jar`,
-        { method: c.req.method },
+        { method: ctx.req.method },
     );
     if (!response.ok) {
-        return c.redirect(`${repository}/releases/latest`);
+        return ctx.redirect(`${repository}/releases/latest`);
     }
     return response;
 });
 
 app.route('/admin', admin);
 
-app.get('*', (c, next) =>
-    c.env.DEV_KEY ? c.env.ASSETS.fetch(c.req.raw) : next(),
+app.get('*', (ctx, next) =>
+    ctx.env.DEV_KEY ? ctx.env.ASSETS.fetch(ctx.req.raw) : next(),
 );
 
 export default app;
