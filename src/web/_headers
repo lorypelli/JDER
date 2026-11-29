@@ -6,3 +6,6 @@
 /
     Link: <https://github.com/LoryPelli/JDER>; rel="service-doc", </sitemap.xml>; rel="sitemap", </index.md>; rel="alternate"; type="text/markdown"
     Vary: Accept
+
+/examples/*
+    Content-Disposition: attachment

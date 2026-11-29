@@ -273,7 +273,7 @@ Se un'opzione non è valida, JDER la ignora e lo segnala all'apertura con un avv
 
 ### Diagrammi di esempio
 
-La cartella [`examples/`](examples/) contiene un diagramma per ogni tipo (E/R, schema logico, classi, casi d'uso, sequenza, logico e le macchine di Mealy e di Moore, che riconoscono la stessa sequenza `101` per confrontarle), apribili da JDER con **File → Apri Diagramma**. Gli screenshot del sito, in versione chiara e scura, sono generati da questi file e la build li include anche in `JDER.jar`, come anteprime nella scelta del tipo di diagramma.
+La cartella [`src/web/examples/`](src/web/examples/) contiene un diagramma per ogni tipo (E/R, schema logico, classi, casi d'uso, sequenza, logico e le macchine di Mealy e di Moore, che riconoscono la stessa sequenza `101` per confrontarle), apribili da JDER con **File → Apri Diagramma**. Gli screenshot del sito, in versione chiara e scura, sono generati da questi file e la build li include anche in `JDER.jar`, come anteprime nella scelta del tipo di diagramma.
 
 ### Compilare dal sorgente
 
