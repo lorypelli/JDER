@@ -227,12 +227,12 @@ const links = () => [
     ]),
 ];
 
-const appBar = ({ start = [], links = [], account = adminButton() }) =>
+const appBar = ({ links = [], account = adminButton() }) =>
     h(
         'mdui-top-app-bar',
         { 'scroll-behavior': 'elevate', style: styles.appBar },
         [
-            ...start,
+            location.pathname != '/' && homeButton(),
             h('mdui-top-app-bar-title', [
                 h('a', { href: '/', style: styles.brand }, 'JDER'),
             ]),
@@ -269,8 +269,8 @@ const footer = () =>
         ]),
     ]);
 
-const page = ({ start, links, account, hero: heroOptions, content }) => [
-    appBar({ start, links, account }),
+const page = ({ links, account, hero: heroOptions, content }) => [
+    appBar({ links, account }),
     h('main', { style: styles.main }, [hero(heroOptions), ...content]),
     footer(),
 ];

@@ -622,7 +622,6 @@ const views = {
 
 const admin = () =>
     page({
-        start: [homeButton()],
         account: inbox.signedIn && logoutButton(),
         hero: {
             subtitle: 'Area riservata',
