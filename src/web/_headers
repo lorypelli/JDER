@@ -2,3 +2,7 @@
     Content-Type: text/markdown; charset=utf-8
     Content-Signal: search=yes, ai-input=yes, ai-train=yes
     Link: <https://jder.it/>; rel="canonical"
+
+/
+    Link: <https://github.com/LoryPelli/JDER>; rel="service-doc", </sitemap.xml>; rel="sitemap", </index.md>; rel="alternate"; type="text/markdown"
+    Vary: Accept
