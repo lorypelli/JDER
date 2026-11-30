@@ -7,6 +7,9 @@ import com.jder.domain.model.DiagramEditorState
 import com.jder.ui.components.DiagramPalette
 import com.jder.ui.components.toExportPalette
 import com.jder.ui.theme.ThemeState
+import kotlin.time.Duration.Companion.milliseconds
+
+val autoSaveDelay = 500.milliseconds
 
 class DiagramFileActions(
     val open: () -> Unit,
@@ -16,6 +19,7 @@ class DiagramFileActions(
     val toggleAutoSave: (() -> Unit)?,
     val toggleAutoExport: (() -> Unit)?,
     val flushAutoSave: () -> Boolean,
+    val discardAutoSave: () -> Unit = {},
 )
 
 @Composable

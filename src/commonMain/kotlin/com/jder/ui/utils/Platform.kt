@@ -16,6 +16,8 @@ expect val usesSystemMenuBar: Boolean
 
 expect val showsToolbarMenus: Boolean
 
+expect val hasNewDiagramShortcut: Boolean
+
 expect val systemLanguage: String
 
 expect fun copyToClipboard(text: String)
@@ -39,7 +41,7 @@ suspend fun loadImageResource(path: String): ImageBitmap? =
         decodeImage(readResource(path))
     } catch (e: CancellationException) {
         throw e
-    } catch (_: Exception) {
+    } catch (_: Throwable) {
         null
     }
 
@@ -48,7 +50,7 @@ fun fileName(path: String): String = path.substringAfterLast('/').substringAfter
 fun UriHandler.openSafely(url: String) {
     try {
         openUri(url)
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
         Toasts.error(FileStrings.cannotOpen(url), e)
     }
 }

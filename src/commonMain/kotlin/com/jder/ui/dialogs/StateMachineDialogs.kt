@@ -14,6 +14,10 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -46,6 +50,11 @@ import com.jder.strings.Localization
 import com.jder.strings.LogicStrings
 import com.jder.strings.StateMachineStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
+import com.jder.ui.icons.ContentCopy
+import com.jder.ui.icons.TableChart
 import com.jder.ui.utils.copyToClipboard
 
 private val stateColumnWidth = 132.dp
@@ -69,7 +78,7 @@ fun MachineStatePropertiesDialog(
     val isDuplicate = name.trim() in otherNames
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(StateMachineStrings.STATE_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.MachineState, StateMachineStrings.STATE_PROPERTIES) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
@@ -105,10 +114,12 @@ fun MachineStatePropertiesDialog(
                 },
                 enabled = name.isNotBlank() && !isDuplicate,
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -129,7 +140,7 @@ fun MachineTransitionPropertiesDialog(
     val repeated = parseInputSymbols(input).filter { it in usedSymbols }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { DialogTitle(CustomIcons.Transition, title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -173,10 +184,12 @@ fun MachineTransitionPropertiesDialog(
                 },
                 enabled = parseInputSymbols(input).isNotEmpty(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -215,7 +228,9 @@ fun TransitionTableDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(StateMachineStrings.TRANSITION_TABLE_TITLE) },
+        title = {
+            DialogTitle(Icons.Default.TableChart, StateMachineStrings.TRANSITION_TABLE_TITLE)
+        },
         text = {
             if (!hasStates) {
                 Text(StateMachineStrings.NO_STATES_FOR_TABLE)
@@ -241,7 +256,9 @@ fun TransitionTableDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CLOSE) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CLOSE) }
+        },
         dismissButton =
             if (hasStates) {
                 {
@@ -267,7 +284,7 @@ fun TransitionTableDialog(
                             copyToClipboard(text)
                         },
                     ) {
-                        Text(CommonStrings.COPY)
+                        IconLabel(Icons.Default.ContentCopy, CommonStrings.COPY)
                     }
                 }
             } else null,
@@ -368,7 +385,9 @@ fun StateMachineSimulationDialog(
     val outputIndex = headers.indexOf(LogicStrings.OUTPUT)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(StateMachineStrings.SIMULATE_SEQUENCE_TITLE) },
+        title = {
+            DialogTitle(Icons.Default.PlayArrow, StateMachineStrings.SIMULATE_SEQUENCE_TITLE)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -440,7 +459,9 @@ fun StateMachineSimulationDialog(
                 run.error?.let { ErrorText(it) }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CLOSE) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CLOSE) }
+        },
         dismissButton =
             if (rows.isNotEmpty() && inputs.isNotEmpty()) {
                 {
@@ -465,7 +486,7 @@ fun StateMachineSimulationDialog(
                             copyToClipboard(text)
                         },
                     ) {
-                        Text(CommonStrings.COPY)
+                        IconLabel(Icons.Default.ContentCopy, CommonStrings.COPY)
                     }
                 }
             } else null,

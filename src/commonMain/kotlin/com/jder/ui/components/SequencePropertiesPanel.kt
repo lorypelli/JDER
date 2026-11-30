@@ -10,7 +10,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +21,8 @@ import com.jder.domain.model.SequenceLifeline
 import com.jder.domain.model.SequenceMessage
 import com.jder.strings.CommonStrings
 import com.jder.strings.SequenceStrings
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.SwapHoriz
 
 @Composable
 fun SequencePropertiesPanel(
@@ -67,7 +68,7 @@ private fun LifelinePropertiesContent(
     diagram: SequenceDiagram,
     onEdit: () -> Unit,
 ) {
-    PropertyCard("${SequenceStrings.LIFELINE}: ${lifeline.name}") {
+    PropertyCard("${SequenceStrings.LIFELINE}: ${lifeline.name}", CustomIcons.Lifeline) {
         PropertyDetail("${CommonStrings.TYPE}: ${lifeline.type.display}")
         PropertyDetail(
             "${SequenceStrings.MESSAGES_SENT}: ${diagram.messages.count { it.sourceId == lifeline.id }}",
@@ -92,6 +93,7 @@ private fun MessagePropertiesContent(
     PropertyCard(
         if (message.label.isBlank()) SequenceStrings.MESSAGE
         else "${SequenceStrings.MESSAGE}: ${message.label}",
+        Icons.AutoMirrored.Default.ArrowRightAlt,
     ) {
         PropertyDetail("${CommonStrings.TYPE}: ${message.type.display}")
         PropertyDetail("${CommonStrings.FROM}: $sourceName")
@@ -109,7 +111,7 @@ private fun MessagePropertiesContent(
 
 @Composable
 private fun FragmentPropertiesContent(fragment: SequenceFragment, onEdit: () -> Unit) {
-    PropertyCard("${SequenceStrings.FRAGMENT}: ${fragment.type.keyword}") {
+    PropertyCard("${SequenceStrings.FRAGMENT}: ${fragment.type.keyword}", CustomIcons.Fragment) {
         PropertyDetail("${CommonStrings.TYPE}: ${fragment.type.display}")
         if (fragment.condition.isNotBlank()) {
             PropertyDetail(

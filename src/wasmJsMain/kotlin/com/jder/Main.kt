@@ -1,41 +1,26 @@
 package com.jder
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
-import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.ComposeViewport
 import com.jder.domain.model.DiagramType
 import com.jder.strings.AppStrings
 import com.jder.ui.components.DiagramMenuHost
-import com.jder.ui.components.LocalDiagramMenuHost
-import com.jder.ui.components.ToastHost
 import com.jder.ui.components.Toasts
-import com.jder.ui.components.WindowMenuBar
-import com.jder.ui.components.appMenus
-import com.jder.ui.components.diagramTypeKeys
-import com.jder.ui.dialogs.AboutDialog
-import com.jder.ui.screens.AppScreen
+import com.jder.ui.screens.AppShell
 import com.jder.ui.screens.DiagramWorkspace
+import com.jder.ui.screens.restoreAutoSaves
 import com.jder.ui.theme.AppFont
-import com.jder.ui.theme.JDERTheme
 import com.jder.ui.theme.ThemeState
 import com.jder.web.BrowserWindow
 import com.jder.web.focusApp
+import com.jder.web.hideLoading
+import com.jder.web.onPageHidden
 import com.jder.web.syncCursor
 import com.jder.web.warnBeforeUnload
 import kotlin.coroutines.cancellation.CancellationException
@@ -43,7 +28,13 @@ import kotlin.coroutines.cancellation.CancellationException
 @OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val workspace = DiagramWorkspace()
-    warnBeforeUnload { workspace.hasUnsavedChanges }
+    val menuHost = DiagramMenuHost()
+    restoreAutoSaves(workspace)
+    onPageHidden { menuHost.commands?.flushAutoSave?.invoke() }
+    warnBeforeUnload {
+        menuHost.commands?.flushAutoSave?.invoke()
+        workspace.hasUnsavedChanges
+    }
     ComposeViewport("app") {
         var isFontLoaded by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
@@ -57,57 +48,27 @@ fun main() {
             isFontLoaded = true
         }
         if (isFontLoaded) {
-            WebApp(workspace)
+            WebApp(workspace, menuHost)
         }
     }
 }
 
 @Composable
-private fun WebApp(workspace: DiagramWorkspace) {
+private fun WebApp(workspace: DiagramWorkspace, menuHost: DiagramMenuHost) {
     val themeState = remember { ThemeState() }
-    val menuHost = remember { DiagramMenuHost() }
     val browserWindow = remember { BrowserWindow() }
     var currentType by remember { mutableStateOf<DiagramType?>(null) }
-    var showAboutDialog by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { focusApp() }
-    LaunchedEffect(themeState.isDarkTheme, themeState.selectedPalette) { syncCursor() }
-    val menus =
-        appMenus(
-            commands = menuHost.commands,
-            themeState = themeState,
-            window = browserWindow,
-            currentType = currentType,
-            onTypeChange = { currentType = it },
-            onAbout = { showAboutDialog = true },
-            onExit = null,
-            uriHandler = LocalUriHandler.current,
-        )
-    JDERTheme(darkTheme = themeState.isDarkTheme, colorPalette = themeState.selectedPalette) {
-        Column(
-            modifier =
-                Modifier.fillMaxSize().onPreviewKeyEvent {
-                    val typeIndex = diagramTypeKeys.indexOf(it.key)
-                    val isShortcut =
-                        it.type == KeyEventType.KeyDown &&
-                            (it.isCtrlPressed || it.isMetaPressed) &&
-                            typeIndex >= 0
-                    if (isShortcut) currentType = DiagramType.entries[typeIndex]
-                    isShortcut
-                },
-        ) {
-            WindowMenuBar(menus)
-            CompositionLocalProvider(LocalDiagramMenuHost provides menuHost) {
-                AppScreen(
-                    workspace = workspace,
-                    themeState = themeState,
-                    currentType = currentType,
-                    onTypeChange = { currentType = it },
-                )
-            }
-        }
-        ToastHost(isDarkTheme = themeState.isDarkTheme)
-        if (showAboutDialog) {
-            AboutDialog(onDismiss = { showAboutDialog = false })
-        }
+    LaunchedEffect(Unit) {
+        hideLoading()
+        focusApp()
     }
+    LaunchedEffect(themeState.isDarkTheme, themeState.selectedPalette) { syncCursor() }
+    AppShell(
+        workspace = workspace,
+        themeState = themeState,
+        menuHost = menuHost,
+        window = browserWindow,
+        currentType = currentType,
+        onTypeChange = { currentType = it },
+    )
 }

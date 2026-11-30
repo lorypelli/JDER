@@ -1,15 +1,11 @@
 package com.jder.ui.dialogs
 
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,8 +19,12 @@ import androidx.compose.ui.unit.dp
 import com.jder.strings.CommonStrings
 import com.jder.strings.FileStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
 import com.jder.ui.components.baseFileName
 import com.jder.ui.components.fileNameError
+import com.jder.ui.icons.Image
+import com.jder.ui.icons.Save
 
 @Composable
 fun FileNameDialog(
@@ -43,7 +43,9 @@ fun FileNameDialog(
     }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            DialogTitle(if (extension == ".png") Icons.Default.Image else Icons.Default.Save, title)
+        },
         text = {
             AppTextField(
                 value = fileName,
@@ -68,11 +70,11 @@ fun FileNameDialog(
         },
         confirmButton = {
             Button(onClick = ::confirm, enabled = fileName.isNotBlank()) {
-                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(CommonStrings.SAVE)
+                IconLabel(Icons.Default.Save, CommonStrings.SAVE)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }

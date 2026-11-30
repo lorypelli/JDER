@@ -9,6 +9,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -34,7 +36,11 @@ import com.jder.domain.model.newId
 import com.jder.strings.CommonStrings
 import com.jder.strings.SequenceStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
 import com.jder.ui.components.RadioOptionList
+import com.jder.ui.icons.ArrowRightAlt
 
 @Composable
 fun LifelinePropertiesDialog(
@@ -50,7 +56,7 @@ fun LifelinePropertiesDialog(
     var documentation by remember(lifelineId) { mutableStateOf(lifelineDocumentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(SequenceStrings.LIFELINE_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Lifeline, SequenceStrings.LIFELINE_PROPERTIES) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
@@ -80,10 +86,12 @@ fun LifelinePropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -140,7 +148,7 @@ private fun SequenceMessageDialog(
         }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, title) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
@@ -162,10 +170,12 @@ private fun SequenceMessageDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -190,7 +200,7 @@ fun SequenceFragmentPropertiesDialog(
     val isReference = type == SequenceFragmentType.REF
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(SequenceStrings.FRAGMENT_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Fragment, SequenceStrings.FRAGMENT_PROPERTIES) },
         text = {
             Column(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -308,9 +318,11 @@ fun SequenceFragmentPropertiesDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }

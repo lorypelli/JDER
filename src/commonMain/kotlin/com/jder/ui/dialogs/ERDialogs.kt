@@ -13,7 +13,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -47,6 +50,10 @@ import com.jder.domain.model.newId
 import com.jder.strings.CommonStrings
 import com.jder.strings.ERStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
+import com.jder.ui.icons.Link
 
 @Composable
 fun EntityPropertiesDialog(
@@ -59,7 +66,7 @@ fun EntityPropertiesDialog(
     var documentation by remember(entity.id) { mutableStateOf(entity.documentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(ERStrings.ENTITY_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Rectangle, ERStrings.ENTITY_PROPERTIES) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -97,10 +104,12 @@ fun EntityPropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -114,7 +123,7 @@ fun RelationshipPropertiesDialog(
     var documentation by remember(relationship.id) { mutableStateOf(relationship.documentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(ERStrings.RELATIONSHIP_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Diamond, ERStrings.RELATIONSHIP_PROPERTIES) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -143,10 +152,12 @@ fun RelationshipPropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -196,7 +207,12 @@ private fun AttributeDialog(
     var showAddComponentDialog by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            DialogTitle(
+                if (initialAttribute == null) Icons.Default.Add else Icons.Default.Edit,
+                title,
+            )
+        },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -402,16 +418,21 @@ private fun AttributeDialog(
                     name.isNotBlank() &&
                         (attributeType != AttributeType.COMPOSITE || components.isNotEmpty()),
             ) {
-                Text(if (initialAttribute != null) CommonStrings.CONFIRM else CommonStrings.ADD)
+                IconLabel(
+                    if (initialAttribute != null) Icons.Default.Check else Icons.Default.Add,
+                    if (initialAttribute != null) CommonStrings.CONFIRM else CommonStrings.ADD,
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
     if (showAddComponentDialog) {
         var componentName by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showAddComponentDialog = false },
-            title = { Text(ERStrings.ADD_COMPONENT) },
+            title = { DialogTitle(Icons.Default.Add, ERStrings.ADD_COMPONENT) },
             text = {
                 AppTextField(
                     value = componentName,
@@ -439,12 +460,12 @@ private fun AttributeDialog(
                     },
                     enabled = componentName.isNotBlank(),
                 ) {
-                    Text(CommonStrings.ADD)
+                    IconLabel(Icons.Default.Add, CommonStrings.ADD)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showAddComponentDialog = false }) {
-                    Text(CommonStrings.CANCEL)
+                    IconLabel(Icons.Default.Close, CommonStrings.CANCEL)
                 }
             },
         )
@@ -505,7 +526,7 @@ private fun ConnectionDialog(
     var expandedCardinality by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { DialogTitle(Icons.Default.Link, title) },
         text = {
             Column(
                 modifier = Modifier.fillMaxWidth(),
@@ -587,13 +608,16 @@ private fun ConnectionDialog(
                     onClick = { selectedEntity?.let { onConfirm(it.id, selectedCardinality) } },
                     enabled = selectedEntity != null,
                 ) {
-                    Text(CommonStrings.CONFIRM)
+                    IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
                 }
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(if (entities.isEmpty()) CommonStrings.CLOSE else CommonStrings.CANCEL)
+                IconLabel(
+                    if (entities.isEmpty()) Icons.Default.Close else Icons.Default.Close,
+                    if (entities.isEmpty()) CommonStrings.CLOSE else CommonStrings.CANCEL,
+                )
             }
         },
     )

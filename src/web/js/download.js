@@ -39,7 +39,7 @@ const download = () =>
                     resource({
                         title: 'Applicazione JDER',
                         text: [
-                            "Scarica l'eseguibile Java di JDER (circa 120 MB) per Windows, macOS e Linux. Richiede Java 21 o superiore: si avvia con un doppio clic oppure con ",
+                            "Scarica l'eseguibile Java di JDER per Windows, macOS e Linux: avvisa quando esce una nuova versione. Richiede Java 21 o superiore e si avvia con un doppio clic oppure con ",
                             h('code', 'java -jar JDER.jar'),
                             '.',
                         ],
@@ -52,7 +52,7 @@ const download = () =>
                     }),
                     resource({
                         title: 'Versione Web',
-                        text: 'Usa JDER direttamente nel browser, senza installare Java: i diagrammi si aprono e si salvano come file sul tuo computer.',
+                        text: 'Usa JDER nel browser, anche da telefono o tablet, senza installare Java: i diagrammi si aprono e si scaricano come file, con il salvataggio automatico nel browser.',
                         paths: icons.browser,
                         button: h(
                             'mdui-button',
@@ -62,7 +62,7 @@ const download = () =>
                     }),
                     resource({
                         title: 'Guida Utente',
-                        text: 'Scarica la guida completa in formato PDF per scoprire tutte le funzionalità di JDER.',
+                        text: 'La guida completa in PDF: ogni tipo di diagramma, le scorciatoie, il salvataggio e la risoluzione dei problemi.',
                         paths: icons.book,
                         button: h(
                             'mdui-button',

@@ -5,12 +5,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FlashOff
-import androidx.compose.material.icons.filled.FlashOn
-import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.TableChart
-import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -44,6 +38,12 @@ import com.jder.ui.components.Toasts
 import com.jder.ui.dialogs.LogicComponentPropertiesDialog
 import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.TruthTableDialog
+import com.jder.ui.icons.FlashOff
+import com.jder.ui.icons.FlashOn
+import com.jder.ui.icons.Lightbulb
+import com.jder.ui.icons.Remove
+import com.jder.ui.icons.TableChart
+import com.jder.ui.icons.ToggleOn
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderLogicDiagramToBitmap
 

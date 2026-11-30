@@ -1,8 +1,11 @@
 package com.jder.ui.components
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.SecondaryTabRow
@@ -36,8 +39,9 @@ fun DiagramTabRow(
     isModified: (DiagramType) -> Boolean,
     modifier: Modifier = Modifier,
 ) {
+    val isCompactHeight = isCompactHeight()
     val hasRoomForFixedTabs =
-        windowSizeMatches { it.width >= fixedTabsMinWidth } && !isCompactHeight()
+        windowSizeMatches { it.width >= fixedTabsMinWidth } && !isCompactHeight
     val indicator: @Composable TabIndicatorScope.() -> Unit = {
         TabRowDefaults.SecondaryIndicator(
             modifier = Modifier.tabIndicatorOffset(currentType.ordinal),
@@ -52,15 +56,19 @@ fun DiagramTabRow(
                 onClick = { onTypeChange(type) },
                 modifier = Modifier.focusProperties { canFocus = false },
             ) {
-                Box(
+                Column(
                     modifier =
                         Modifier.heightIn(min = tabMinHeight)
                             .padding(
                                 horizontal = tabHorizontalPadding,
                                 vertical = tabVerticalPadding,
                             ),
-                    contentAlignment = Alignment.Center,
+                    verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    if (!isCompactHeight) {
+                        Icon(type.icon, contentDescription = null, modifier = Modifier.size(18.dp))
+                    }
                     Text(
                         text = if (isModified(type)) "$label •" else label,
                         style = MaterialTheme.typography.titleSmall,

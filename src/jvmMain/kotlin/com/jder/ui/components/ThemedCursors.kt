@@ -79,7 +79,7 @@ private fun CursorShape.install(color: Color, outline: Color): Cursor {
 }
 
 private fun Component.replaceCursor(previous: Any?, next: Cursor) {
-    if (isCursorSet && cursor === previous) cursor = next
+    if (isCursorSet && cursor == previous) cursor = next
     if (this is Container) components.forEach { it.replaceCursor(previous, next) }
 }
 

@@ -16,7 +16,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -51,6 +52,12 @@ import com.jder.strings.Localization
 import com.jder.strings.LogicStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
+import com.jder.ui.components.icon
+import com.jder.ui.icons.ContentCopy
+import com.jder.ui.icons.Remove
+import com.jder.ui.icons.TableChart
 import com.jder.ui.utils.copyToClipboard
 
 @Composable
@@ -69,7 +76,8 @@ fun LogicComponentPropertiesDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
-            Text(
+            DialogTitle(
+                component.type.icon,
                 when (component.type) {
                     LogicComponentType.INPUT -> LogicStrings.INPUT_PROPERTIES
                     LogicComponentType.OUTPUT -> LogicStrings.OUTPUT_PROPERTIES
@@ -165,10 +173,12 @@ fun LogicComponentPropertiesDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -211,7 +221,7 @@ fun TruthTableDialog(diagram: LogicDiagram, onDismiss: () -> Unit) {
     val hasRows = table != null && table.outputs.isNotEmpty()
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(LogicStrings.TRUTH_TABLE) },
+        title = { DialogTitle(Icons.Default.TableChart, LogicStrings.TRUTH_TABLE) },
         text = {
             when {
                 table == null ->
@@ -225,7 +235,9 @@ fun TruthTableDialog(diagram: LogicDiagram, onDismiss: () -> Unit) {
                 else -> TruthTableContent(table, diagram)
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CLOSE) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CLOSE) }
+        },
         dismissButton =
             if (hasRows) {
                 {
@@ -234,7 +246,7 @@ fun TruthTableDialog(diagram: LogicDiagram, onDismiss: () -> Unit) {
                             copyToClipboard(table.toClipboardText())
                         },
                     ) {
-                        Text(CommonStrings.COPY)
+                        IconLabel(Icons.Default.ContentCopy, CommonStrings.COPY)
                     }
                 }
             } else null,

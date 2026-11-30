@@ -3,7 +3,9 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "./gradlew wasmJsViteDev",
+        "dev": "pnpm \"/dev:.*/\"",
+        "dev:app": "./gradlew run",
+        "dev:web": "./gradlew wasmJsViteDev",
         "format": "pnpm \"/format:.*/\"",
         "format:biome": "biome check --write",
         "format:gradle": "./gradlew spotlessApply"

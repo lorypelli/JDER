@@ -22,7 +22,7 @@ Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser. L'app d
 
 ### Diagramma Entity-Relationship
 
-Crea entità, relazioni e attributi (normali, chiave, multivalore, derivati, composti) con supporto per entità deboli e relazioni N a N con entità associative.
+Crea entità, anche deboli, relazioni con cardinalità completa e attributi (normali, chiave, multivalore, derivati, composti); le relazioni N a N si convertono in entità associative.
 
 ### Schema Logico
 
@@ -42,7 +42,7 @@ Crea linee di vita (attori, oggetti, boundary, control, entity) e messaggi sincr
 
 ### Diagramma Logico
 
-Crea circuiti con porte logiche (AND, OR, NOT, NAND, NOR, XOR, XNOR), ingressi e uscite collegati da fili instradati automaticamente, con simulazione in tempo reale, tabella di verità ed espressioni booleane.
+Crea circuiti con porte logiche (AND, OR, NOT, NAND, NOR, XOR, XNOR), ingressi e uscite collegati da fili instradati automaticamente, con simulazione in tempo reale, tabella di verità fino a 10 ingressi ed espressioni booleane.
 
 ### Macchina di Mealy
 
@@ -54,25 +54,37 @@ Crea macchine a stati finiti in cui l'uscita dipende solo dallo stato: ogni stat
 
 ## Caratteristiche Principali
 
-### Interfaccia Moderna
+### Interfaccia Material 3
 
-Design Material 3 pulito e intuitivo con supporto tema chiaro/scuro, 20 palette di colori selezionabili e interfaccia in italiano o in inglese.
+Tema chiaro e scuro, 20 palette di colori selezionabili al volo, cursori nel colore della palette e interfaccia in italiano o in inglese.
 
-### Esportazione Multipla
+### Salva ed Esporta
 
-Salva i tuoi diagrammi in formato JSON o esportali come immagine PNG.
+Diagrammi in formato JSON, uguali su desktop e browser, ed esportazione in PNG ad alta risoluzione ritagliata sul contenuto.
 
-### Scorciatoie da Tastiera
+### Salvataggio Automatico
 
-Undo/Redo (`Ctrl+Z`/`Ctrl+Y`), Salva (`Ctrl+S`), Apri (`Ctrl+O`), Esporta (`Ctrl+E`), Zoom (`Ctrl+±`) e altro (`Cmd` su macOS).
+Ogni modifica si salva da sola, nel file o nel browser; sul desktop anche l'immagine PNG può restare sempre aggiornata.
+
+### Scorciatoie e Controlli
+
+Annulla e ripeti, zoom verso il cursore, vista trascinabile, menu contestuale e scorciatoie da tastiera: `Ctrl+Z`/`Ctrl+Y`, `Ctrl+S`, `Ctrl+O`, `Ctrl+E`, `Ctrl+±` (`Cmd` su macOS).
 
 ### Note e Annotazioni
 
-Aggiungi note e commenti testuali a qualsiasi punto del canvas.
+Aggiungi note e commenti testuali liberamente sulla lavagna in tutti i tipi di diagramma.
 
-### Veloce e Reattivo
+### Telefono e Tablet
 
-Scritto in Kotlin con Compose Multiplatform per massime prestazioni su Windows, macOS e Linux, e nel browser grazie a WebAssembly.
+Nel browser l'interfaccia si adatta allo schermo: tocco prolungato per il menu, due dita per scorrere e ingrandire.
+
+### Riga di Comando
+
+Sul desktop `--json` apre un diagramma all'avvio e `--png` ne tiene aggiornata l'immagine.
+
+### Multipiattaforma
+
+Scritto in Kotlin con Compose Multiplatform: gira su Windows, macOS e Linux con un solo JAR, oppure direttamente nel browser senza installare nulla.
 
 ## Screenshot
 
@@ -138,6 +150,12 @@ Scritto in Kotlin con Compose Multiplatform per massime prestazioni su Windows, 
 - Material 3
 - Java
 - WebAssembly
+
+---
+
+## Contatti
+
+Domande, suggerimenti o errori: il modulo nella [pagina principale](https://jder.it/) oppure [support@jder.it](mailto:support@jder.it).
 
 ---
 

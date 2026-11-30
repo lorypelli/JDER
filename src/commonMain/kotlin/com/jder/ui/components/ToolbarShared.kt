@@ -8,18 +8,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.CenterFocusWeak
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.CheckBox
-import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,7 +36,19 @@ import com.jder.strings.CommonStrings
 import com.jder.strings.Language
 import com.jder.strings.Localization
 import com.jder.strings.MenuStrings
+import com.jder.ui.icons.CenterFocusWeak
+import com.jder.ui.icons.CheckBox
+import com.jder.ui.icons.CheckBoxOutlineBlank
+import com.jder.ui.icons.FolderOpen
+import com.jder.ui.icons.Image
+import com.jder.ui.icons.Language
+import com.jder.ui.icons.NoteAdd
+import com.jder.ui.icons.Save
+import com.jder.ui.icons.SaveAs
+import com.jder.ui.icons.ZoomIn
+import com.jder.ui.icons.ZoomOut
 import com.jder.ui.theme.ThemeState
+import com.jder.ui.utils.hasNewDiagramShortcut
 import com.jder.ui.utils.shortcutLabel
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -164,7 +166,11 @@ fun ToolbarFileMenu(
     Box {
         TextButton(onClick = { showFileMenu = true }) { Text(MenuStrings.FILE) }
         DropdownMenu(expanded = showFileMenu, onDismissRequest = { showFileMenu = false }) {
-            ToolbarMenuItem(MenuStrings.NEW_DIAGRAM, Icons.Default.Add, shortcutLabel("N")) {
+            ToolbarMenuItem(
+                MenuStrings.NEW_DIAGRAM,
+                Icons.Default.NoteAdd,
+                shortcutLabel("N").takeIf { hasNewDiagramShortcut },
+            ) {
                 runAction(onNewDiagram)
             }
             ToolbarMenuItem(
@@ -180,7 +186,7 @@ fun ToolbarFileMenu(
             }
             ToolbarMenuItem(
                 MenuStrings.SAVE_AS_ELLIPSIS,
-                Icons.Default.Save,
+                Icons.Default.SaveAs,
                 shortcutLabel("S", hasShift = true),
             ) {
                 runAction(onSaveAsDiagram)

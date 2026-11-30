@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.runtime.Composable
@@ -20,6 +21,7 @@ import com.jder.domain.model.ClassMember
 import com.jder.domain.model.ClassRelation
 import com.jder.strings.ClassStrings
 import com.jder.strings.CommonStrings
+import com.jder.ui.icons.ArrowRightAlt
 
 @Composable
 fun ClassPropertiesPanel(
@@ -75,7 +77,7 @@ private fun ClassEntityPropertiesContent(
     onEditMember: (ClassMember) -> Unit,
     onDeleteMember: (memberId: String) -> Unit,
 ) {
-    PropertyCard("${ClassStrings.CLASS}: ${entity.name}") {
+    PropertyCard("${ClassStrings.CLASS}: ${entity.name}", CustomIcons.Rectangle) {
         PropertyDetail("${CommonStrings.TYPE}: ${entity.type.display}")
         if (entity.isAbstract) {
             PropertyDetail("${ClassStrings.CLASS_ABSTRACT}: ${CommonStrings.yesNo(true)}")
@@ -98,7 +100,7 @@ private fun MemberList(
     onDelete: (memberId: String) -> Unit,
 ) {
     if (members.isEmpty()) return
-    PropertyListTitle(title)
+    PropertyListTitle(title, Icons.AutoMirrored.Default.List)
     members.forEach {
         PropertyItemCard(
             title = "${it.visibility.symbol} ${it.name}",
@@ -126,7 +128,7 @@ private fun ClassRelationPropertiesContent(
 ) {
     val sourceName = state.diagram.classes.find { it.id == relation.sourceId }?.name ?: "?"
     val targetName = state.diagram.classes.find { it.id == relation.targetId }?.name ?: "?"
-    PropertyCard(CommonStrings.RELATION) {
+    PropertyCard(CommonStrings.RELATION, Icons.AutoMirrored.Default.ArrowRightAlt) {
         PropertyDetail("${CommonStrings.TYPE}: ${relation.type.display}")
         PropertyDetail("${CommonStrings.FROM}: $sourceName")
         PropertyDetail("${CommonStrings.TO}: $targetName")

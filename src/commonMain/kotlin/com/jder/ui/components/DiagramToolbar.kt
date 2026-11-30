@@ -8,11 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.NearMe
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,6 +22,10 @@ import androidx.compose.ui.unit.dp
 import com.jder.domain.model.DiagramEditorState
 import com.jder.strings.CommonStrings
 import com.jder.strings.MenuStrings
+import com.jder.ui.icons.NearMe
+import com.jder.ui.icons.Redo
+import com.jder.ui.icons.Save
+import com.jder.ui.icons.Undo
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.fileName
 import com.jder.ui.utils.isCompactHeight

@@ -1,8 +1,6 @@
 package com.jder.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRightAlt
-import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
@@ -34,6 +32,8 @@ import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.SelectRelationTypeDialog
 import com.jder.ui.dialogs.SystemBoundaryPropertiesDialog
 import com.jder.ui.dialogs.UseCasePropertiesDialog
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.CropSquare
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderUseCaseDiagramToBitmap
 

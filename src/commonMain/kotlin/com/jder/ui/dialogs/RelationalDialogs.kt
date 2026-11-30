@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,6 +35,10 @@ import com.jder.domain.model.newId
 import com.jder.strings.CommonStrings
 import com.jder.strings.RelationalStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
+import com.jder.ui.icons.Key
 
 private data class ReferenceOption(val reference: RelationalReference, val label: String)
 
@@ -47,7 +56,7 @@ fun TablePropertiesDialog(
     var documentation by remember(tableId) { mutableStateOf(tableDocumentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(RelationalStrings.TABLE_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Table, RelationalStrings.TABLE_PROPERTIES) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
@@ -85,10 +94,12 @@ fun TablePropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -155,7 +166,9 @@ private fun ColumnDialog(
     val selectedOption = options.find { it.reference == reference }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            DialogTitle(if (initialColumn == null) Icons.Default.Add else Icons.Default.Edit, title)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -251,10 +264,15 @@ private fun ColumnDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(if (initialColumn != null) CommonStrings.CONFIRM else CommonStrings.ADD)
+                IconLabel(
+                    if (initialColumn != null) Icons.Default.Check else Icons.Default.Add,
+                    if (initialColumn != null) CommonStrings.CONFIRM else CommonStrings.ADD,
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -287,7 +305,7 @@ fun ForeignKeyDialog(
         }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(RelationalStrings.NEW_FOREIGN_KEY) },
+        title = { DialogTitle(Icons.Default.Key, RelationalStrings.NEW_FOREIGN_KEY) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
@@ -379,10 +397,12 @@ fun ForeignKeyDialog(
                     keyColumns.isNotEmpty() &&
                         keyColumns.all { columnNames[it.id].orEmpty().isNotBlank() },
             ) {
-                Text(CommonStrings.ADD)
+                IconLabel(Icons.Default.Add, CommonStrings.ADD)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 

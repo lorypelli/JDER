@@ -3,6 +3,8 @@ package com.jder.ui.dialogs
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jder.strings.AppStrings
 import com.jder.strings.CommonStrings
+import com.jder.ui.components.IconLabel
 import com.jder.ui.utils.loadImageResource
 
 @Composable
@@ -31,6 +34,8 @@ fun AboutDialog(onDismiss: () -> Unit) {
         text = {
             Text("Java Diagrammi E/R\n\n${AppStrings.ABOUT_TEXT}", textAlign = TextAlign.Center)
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CLOSE) } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CLOSE) }
+        },
     )
 }

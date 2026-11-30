@@ -9,9 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -22,6 +20,8 @@ import com.jder.domain.model.label
 import com.jder.strings.CommonStrings
 import com.jder.strings.LogicStrings
 import com.jder.strings.StateMachineStrings
+import com.jder.ui.icons.AutoFixHigh
+import com.jder.ui.icons.SwapHoriz
 
 fun finalStateActionLabel(isFinal: Boolean): String =
     if (isFinal) StateMachineStrings.REMOVE_FROM_FINAL_STATES
@@ -65,7 +65,7 @@ private fun MachineStateContent(
     val isInitial = state.isInitial(machineState.id)
     val outgoing = state.diagram.transitions.filter { it.sourceId == machineState.id }
     val incoming = state.diagram.transitions.count { it.targetId == machineState.id }
-    PropertyCard("${StateMachineStrings.STATE}: ${machineState.name}") {
+    PropertyCard("${StateMachineStrings.STATE}: ${machineState.name}", CustomIcons.MachineState) {
         if (state.kind.hasStateOutputs) {
             PropertyDetail(
                 "${LogicStrings.OUTPUT}: ${machineState.output.ifBlank { "—" }}",
@@ -90,7 +90,7 @@ private fun MachineStateContent(
         { state.setFinalState(machineState.id, !machineState.isFinal) },
     )
     if (outgoing.isNotEmpty()) {
-        PropertyListTitle(StateMachineStrings.OUTGOING_TRANSITIONS)
+        PropertyListTitle(StateMachineStrings.OUTGOING_TRANSITIONS, CustomIcons.Transition)
         outgoing.forEach { transition ->
             PropertyItemCard(
                 title = transition.label(state.kind),
@@ -110,7 +110,7 @@ private fun MachineTransitionContent(
     state: StateMachineDiagramState,
     onEdit: (String) -> Unit,
 ) {
-    PropertyCard(StateMachineStrings.TRANSITION) {
+    PropertyCard(StateMachineStrings.TRANSITION, CustomIcons.Transition) {
         PropertyDetail("${CommonStrings.FROM}: ${stateName(state, transition.sourceId)}")
         PropertyDetail("${CommonStrings.TO}: ${stateName(state, transition.targetId)}")
         PropertyDetail(

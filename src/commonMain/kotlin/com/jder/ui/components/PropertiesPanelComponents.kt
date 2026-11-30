@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -22,27 +21,42 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.jder.domain.model.Note
 import com.jder.strings.CommonStrings
+import com.jder.ui.icons.Description
+import com.jder.ui.icons.Tune
 
 @Composable
 fun PropertiesPanelHeader(onClose: () -> Unit) {
     Box(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = CommonStrings.PROPERTIES,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.primary,
+        Row(
             modifier = Modifier.align(Alignment.CenterStart),
-        )
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                Icons.Default.Tune,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = CommonStrings.PROPERTIES,
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
         IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterEnd).size(32.dp)) {
             Icon(
                 Icons.Default.Close,
@@ -55,17 +69,22 @@ fun PropertiesPanelHeader(onClose: () -> Unit) {
 }
 
 @Composable
-fun PropertyCard(title: String, details: (@Composable ColumnScope.() -> Unit)? = null) {
+fun PropertyCard(
+    title: String,
+    icon: ImageVector,
+    details: (@Composable ColumnScope.() -> Unit)? = null,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(
+            IconTitle(
+                icon,
                 title,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                MaterialTheme.typography.titleMedium,
+                MaterialTheme.colorScheme.onSecondaryContainer,
             )
             if (details != null) {
                 Spacer(Modifier.height(4.dp))
@@ -87,9 +106,7 @@ fun PropertyDetail(text: String, isEmphasized: Boolean = false) {
 @Composable
 fun PropertyButton(label: String, icon: ImageVector, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label)
+        IconLabel(icon, label)
     }
 }
 
@@ -112,16 +129,30 @@ fun PropertyOutlinedButton(
                 ButtonDefaults.outlinedButtonColors()
             },
     ) {
-        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(8.dp))
-        Text(label)
+        IconLabel(icon, label)
     }
 }
 
 @Composable
-fun PropertyListTitle(text: String) {
+fun PropertyListTitle(text: String, icon: ImageVector) {
     Spacer(Modifier.height(8.dp))
-    Text(text, style = MaterialTheme.typography.titleSmall)
+    IconTitle(icon, text, MaterialTheme.typography.titleSmall)
+}
+
+@Composable
+private fun IconTitle(
+    icon: ImageVector,
+    text: String,
+    style: TextStyle,
+    color: Color = LocalContentColor.current,
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        Text(text, style = style, color = color)
+    }
 }
 
 @Composable
@@ -180,17 +211,17 @@ fun PropertyItemCard(
 }
 
 @Composable
-fun PropertyDetailCard(label: String, text: String) {
+fun PropertyDetailCard(label: String, icon: ImageVector, text: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors =
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
-            Text(
+            IconTitle(
+                icon,
                 label,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             )
             Spacer(Modifier.height(4.dp))
             Text(text, style = MaterialTheme.typography.bodyMedium)
@@ -202,13 +233,17 @@ fun PropertyDetailCard(label: String, text: String) {
 fun DocumentationCard(documentation: String) {
     if (documentation.isBlank()) return
     Spacer(Modifier.height(8.dp))
-    PropertyDetailCard("${CommonStrings.DOCUMENTATION}:", documentation)
+    PropertyDetailCard(
+        "${CommonStrings.DOCUMENTATION}:",
+        Icons.Default.Description,
+        documentation,
+    )
 }
 
 @Composable
 fun NotePropertiesContent(note: Note, onEdit: () -> Unit) {
     val preview = if (note.text.length > 50) "${note.text.take(50)}..." else note.text
-    PropertyCard(CommonStrings.NOTE) { PropertyDetail(preview) }
+    PropertyCard(CommonStrings.NOTE, CustomIcons.StickyNote) { PropertyDetail(preview) }
     Spacer(Modifier.height(8.dp))
     PropertyButton(CommonStrings.EDIT_TEXT, Icons.Default.Edit, onEdit)
 }

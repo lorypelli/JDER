@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +33,7 @@ import com.jder.ui.dialogs.EditColumnDialog
 import com.jder.ui.dialogs.ForeignKeyDialog
 import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.TablePropertiesDialog
+import com.jder.ui.icons.Key
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderRelationalDiagramToBitmap
 

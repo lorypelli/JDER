@@ -36,7 +36,9 @@ private object LogicRouteCache {
 
     fun routesFor(diagram: LogicDiagram): Map<String, List<Offset>> {
         cached
-            ?.takeIf { it.diagram === diagram }
+            ?.takeIf {
+                it.diagram.components == diagram.components && it.diagram.wires == diagram.wires
+            }
             ?.let {
                 return it.routes
             }

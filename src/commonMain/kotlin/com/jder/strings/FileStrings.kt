@@ -33,6 +33,18 @@ object FileStrings {
     fun autoSaveEnabled(fileName: String) =
         localized("Salvataggio automatico attivato: $fileName", "Auto-save enabled: $fileName")
 
+    fun autoSaveEnabledInBrowser(fileName: String) =
+        localized(
+            "Salvataggio automatico nel browser attivato: $fileName",
+            "Auto-save in the browser enabled: $fileName",
+        )
+
+    fun diagramRestored(fileName: String) =
+        localized(
+            "Diagramma ripristinato dal browser: $fileName",
+            "Diagram restored from the browser: $fileName",
+        )
+
     fun autoExportEnabled(fileName: String) =
         localized("Esportazione automatica attivata: $fileName", "Auto-export enabled: $fileName")
 

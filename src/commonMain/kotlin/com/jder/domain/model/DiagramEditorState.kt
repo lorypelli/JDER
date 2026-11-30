@@ -1,5 +1,6 @@
 package com.jder.domain.model
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -22,9 +23,11 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
             onDiagramChanged(previous, value)
         }
 
+    private var savedDiagram by mutableStateOf(diagramState.value)
     var currentFile by mutableStateOf<String?>(null)
-    var isModified by mutableStateOf(false)
-        private set
+    val isModified: Boolean by derivedStateOf {
+        withName(diagram, "") != withName(savedDiagram, "")
+    }
 
     var imageFile by mutableStateOf<String?>(null)
     var isAutoSaveEnabled by mutableStateOf(false)
@@ -59,16 +62,16 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
 
     protected fun edit(transform: (T) -> T) {
         commitDragState()
+        val updated = transform(diagram)
+        if (updated == diagram) return
         history.record(diagram)
-        diagram = transform(diagram)
-        isModified = true
+        diagram = updated
     }
 
     protected fun editWithoutSave(transform: (T) -> T) {
         val updated = transform(diagram)
         if (updated == diagram) return
         diagram = updated
-        isModified = true
     }
 
     fun saveDragStartState() {
@@ -88,7 +91,6 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
         commitDragState()
         history.undo(diagram)?.let {
             diagram = it
-            isModified = true
             pruneSelection()
         }
     }
@@ -97,15 +99,14 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
         commitDragState()
         history.redo(diagram)?.let {
             diagram = it
-            isModified = true
             pruneSelection()
         }
     }
 
     fun loadDiagram(newDiagram: T, filePath: String?) {
         diagram = newDiagram
+        savedDiagram = newDiagram
         currentFile = filePath
-        isModified = false
         imageFile = null
         isAutoSaveEnabled = false
         isAutoExportEnabled = false
@@ -123,7 +124,7 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
 
     fun markAsSaved(filePath: String) {
         currentFile = filePath
-        isModified = false
+        savedDiagram = diagram
     }
 
     fun markAsExported(filePath: String, key: Any?) {

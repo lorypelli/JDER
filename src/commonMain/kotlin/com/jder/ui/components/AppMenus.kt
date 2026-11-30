@@ -2,25 +2,9 @@ package com.jder.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.automirrored.filled.MenuBook
-import androidx.compose.material.icons.automirrored.filled.Redo
-import androidx.compose.material.icons.automirrored.filled.Undo
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.CenterFocusWeak
-import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.FolderOpen
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.NearMe
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.Save
-import androidx.compose.material.icons.filled.ZoomIn
-import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -34,8 +18,26 @@ import com.jder.strings.CommonStrings
 import com.jder.strings.Language
 import com.jder.strings.Localization
 import com.jder.strings.MenuStrings
+import com.jder.ui.icons.BugReport
+import com.jder.ui.icons.CenterFocusWeak
+import com.jder.ui.icons.Code
+import com.jder.ui.icons.FolderOpen
+import com.jder.ui.icons.Image
+import com.jder.ui.icons.Language
+import com.jder.ui.icons.MenuBook
+import com.jder.ui.icons.NearMe
+import com.jder.ui.icons.NoteAdd
+import com.jder.ui.icons.Palette
+import com.jder.ui.icons.Public
+import com.jder.ui.icons.Redo
+import com.jder.ui.icons.Save
+import com.jder.ui.icons.SaveAs
+import com.jder.ui.icons.Undo
+import com.jder.ui.icons.ZoomIn
+import com.jder.ui.icons.ZoomOut
 import com.jder.ui.theme.ColorPalettes
 import com.jder.ui.theme.ThemeState
+import com.jder.ui.utils.hasNewDiagramShortcut
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.openSafely
 import com.jder.ui.utils.sharedValue
@@ -73,6 +75,8 @@ class DiagramMenuHost {
 val LocalDiagramMenuHost = staticCompositionLocalOf<DiagramMenuHost?> { null }
 
 interface AppWindow {
+    val canToggleFullscreen: Boolean
+
     val isFullscreen: Boolean
 
     fun toggleFullscreen()
@@ -174,8 +178,8 @@ private fun fileEntries(commands: DiagramMenuCommands, onExit: (() -> Unit)?): L
         add(
             AppMenuEntry.Action(
                 MenuStrings.NEW_DIAGRAM,
-                commandShortcut(Key.N, "N"),
-                icon = Icons.Default.Add,
+                commandShortcut(Key.N, "N").takeIf { hasNewDiagramShortcut },
+                icon = Icons.Default.NoteAdd,
                 onClick = commands.onNewDiagram,
             ),
         )
@@ -200,7 +204,7 @@ private fun fileEntries(commands: DiagramMenuCommands, onExit: (() -> Unit)?): L
             AppMenuEntry.Action(
                 MenuStrings.SAVE_AS_ELLIPSIS,
                 commandShortcut(Key.S, "S", isShift = true),
-                icon = Icons.Default.Save,
+                icon = Icons.Default.SaveAs,
                 onClick = commands.onSaveAsDiagram,
             ),
         )
@@ -296,6 +300,7 @@ private fun viewEntries(
             AppMenuEntry.Choice(
                 type.tabLabel,
                 isSelected = type == currentType,
+                icon = type.icon,
                 shortcut = commandShortcut(diagramTypeKeys[index], "${index + 1}"),
                 onSelect = { onTypeChange(type) },
             ),
@@ -332,20 +337,22 @@ private fun viewEntries(
             Icons.Default.Language,
         ),
     )
-    add(AppMenuEntry.Separator)
-    add(
-        AppMenuEntry.Toggle(
-            MenuStrings.FULL_SCREEN,
-            isChecked = window.isFullscreen,
-            shortcut =
-                if (usesSystemMenuBar) {
-                    MenuShortcut(Key.F, "F", isCommand = true, isControl = true)
-                } else {
-                    MenuShortcut(Key.F11, "F11")
-                },
-            onToggle = window::toggleFullscreen,
-        ),
-    )
+    if (window.canToggleFullscreen) {
+        add(AppMenuEntry.Separator)
+        add(
+            AppMenuEntry.Toggle(
+                MenuStrings.FULL_SCREEN,
+                isChecked = window.isFullscreen,
+                shortcut =
+                    if (usesSystemMenuBar) {
+                        MenuShortcut(Key.F, "F", isCommand = true, isControl = true)
+                    } else {
+                        MenuShortcut(Key.F11, "F11")
+                    },
+                onToggle = window::toggleFullscreen,
+            ),
+        )
+    }
 }
 
 private fun toolEntries(commands: DiagramMenuCommands): List<AppMenuEntry> {

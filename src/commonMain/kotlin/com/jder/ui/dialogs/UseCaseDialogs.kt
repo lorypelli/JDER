@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -19,7 +23,12 @@ import com.jder.domain.model.UseCaseRelationType
 import com.jder.strings.CommonStrings
 import com.jder.strings.UseCaseStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
 import com.jder.ui.components.RadioOptionList
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.CropSquare
 
 @Composable
 fun ActorPropertiesDialog(
@@ -31,7 +40,7 @@ fun ActorPropertiesDialog(
     var name by remember(actorId) { mutableStateOf(actorName) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(UseCaseStrings.ACTOR_PROPERTIES) },
+        title = { DialogTitle(Icons.Default.Person, UseCaseStrings.ACTOR_PROPERTIES) },
         text = {
             AppTextField(
                 value = name,
@@ -49,10 +58,12 @@ fun ActorPropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -68,7 +79,7 @@ fun UseCasePropertiesDialog(
     var documentation by remember(useCaseId) { mutableStateOf(useCaseDocumentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(UseCaseStrings.USE_CASE_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Ellipse, UseCaseStrings.USE_CASE_PROPERTIES) },
         text = {
             Column {
                 AppTextField(
@@ -95,10 +106,12 @@ fun UseCasePropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -142,7 +155,7 @@ private fun RelationTypeDialog(
     var selected by remember(relationId) { mutableStateOf(initialType) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = { DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, title) },
         text = {
             RadioOptionList(UseCaseRelationType.entries, selected, { selected = it }) { it.display }
         },
@@ -153,10 +166,12 @@ private fun RelationTypeDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -174,7 +189,7 @@ fun SystemBoundaryPropertiesDialog(
     var height by remember(boundaryId) { mutableStateOf(boundaryHeight.toInt().toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(UseCaseStrings.SYSTEM_PROPERTIES) },
+        title = { DialogTitle(Icons.Default.CropSquare, UseCaseStrings.SYSTEM_PROPERTIES) },
         text = {
             Column {
                 AppTextField(
@@ -212,9 +227,11 @@ fun SystemBoundaryPropertiesDialog(
                 },
                 enabled = name.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }

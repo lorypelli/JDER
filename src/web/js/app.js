@@ -6,26 +6,60 @@ const localStorageItem = (key) => localStorage.getItem(key);
 
 const setLocalStorageItem = (key, value) => localStorage.setItem(key, value);
 
+const removeLocalStorageItem = (key) => localStorage.removeItem(key);
+
 const focusApp = () => {
     document
         .querySelector('#app > div > div')
-        .shadowRoot.querySelector('canvas')
-        .focus();
+        ?.shadowRoot?.querySelector('canvas')
+        ?.focus();
+};
+
+const loading = document.querySelector('.loading');
+const loadingListeners = new AbortController();
+
+const showLoadingError = () =>
+    loading.replaceChildren(
+        'Impossibile avviare JDER: ricarica la pagina o usa un browser aggiornato.',
+    );
+
+['error', 'unhandledrejection'].map((type) =>
+    addEventListener(type, showLoadingError, {
+        capture: true,
+        signal: loadingListeners.signal,
+    }),
+);
+
+const hideLoading = () => {
+    loadingListeners.abort();
+    loading.remove();
 };
 
 const syncCursor = () => applyCursor(readSaved());
 
-const writeClipboard = (text, onFailed) => {
-    navigator.clipboard.writeText(text).catch(() => onFailed());
+const writeClipboard = async (text, onFailed) => {
+    try {
+        await navigator.clipboard.writeText(text);
+    } catch {
+        onFailed();
+    }
 };
 
 const warnBeforeUnload = (hasUnsavedChanges) => {
-    addEventListener('beforeunload', (e) => {
-        if (hasUnsavedChanges()) {
-            e.preventDefault();
-        }
-    });
+    addEventListener(
+        'beforeunload',
+        (e) => hasUnsavedChanges() && e.preventDefault(),
+    );
 };
+
+const onPageHidden = (cb) => {
+    document.addEventListener(
+        'visibilitychange',
+        () => document.hidden && cb(),
+    );
+};
+
+const isFullscreenSupported = () => document.fullscreenEnabled == true;
 
 const isDocumentFullscreen = () => document.fullscreenElement != null;
 
@@ -37,7 +71,7 @@ const toggleDocumentFullscreen = () => {
 };
 
 const onFullscreenChange = (cb) => {
-    document.addEventListener('fullscreenchange', () => cb());
+    document.addEventListener('fullscreenchange', cb);
 };
 
 const pickTextFile = (accept, onPicked, onFailed) => {

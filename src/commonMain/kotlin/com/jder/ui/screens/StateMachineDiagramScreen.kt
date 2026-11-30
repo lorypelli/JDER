@@ -1,12 +1,9 @@
 package com.jder.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SwapHoriz
-import androidx.compose.material.icons.filled.TableChart
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +32,9 @@ import com.jder.ui.dialogs.MachineTransitionPropertiesDialog
 import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.StateMachineSimulationDialog
 import com.jder.ui.dialogs.TransitionTableDialog
+import com.jder.ui.icons.AutoFixHigh
+import com.jder.ui.icons.SwapHoriz
+import com.jder.ui.icons.TableChart
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderStateMachineDiagramToBitmap
 

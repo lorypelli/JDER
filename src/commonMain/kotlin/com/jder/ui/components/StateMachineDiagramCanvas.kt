@@ -35,7 +35,7 @@ private class StateMachineLayoutCache(
 
     operator fun get(current: StateMachineDiagram): StateMachineLayout {
         layout
-            ?.takeIf { diagram === current }
+            ?.takeIf { diagram == current }
             ?.let {
                 return it
             }

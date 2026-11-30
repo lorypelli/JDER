@@ -1,25 +1,21 @@
 package com.jder
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
@@ -32,27 +28,21 @@ import com.jder.strings.FileStrings
 import com.jder.ui.components.AppMenuBar
 import com.jder.ui.components.DesktopWindow
 import com.jder.ui.components.DiagramMenuHost
+import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.DockMenu
-import com.jder.ui.components.LocalDiagramMenuHost
+import com.jder.ui.components.IconLabel
 import com.jder.ui.components.ThemedCursors
-import com.jder.ui.components.ToastHost
 import com.jder.ui.components.Toasts
-import com.jder.ui.components.WindowMenuBar
-import com.jder.ui.components.appMenus
-import com.jder.ui.components.diagramTypeKeys
 import com.jder.ui.components.lastUsedDirectory
-import com.jder.ui.dialogs.AboutDialog
 import com.jder.ui.dialogs.UpdateAvailableDialog
-import com.jder.ui.screens.AppScreen
+import com.jder.ui.screens.AppShell
 import com.jder.ui.screens.DiagramWorkspace
 import com.jder.ui.theme.AppFont
-import com.jder.ui.theme.JDERTheme
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.bringToFront
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.resourcePainter
 import com.jder.ui.utils.setDockIcon
-import com.jder.ui.utils.usesSystemMenuBar
 import java.awt.Dimension
 import kotlinx.coroutines.runBlocking
 
@@ -108,7 +98,6 @@ fun main(args: Array<String>) {
         var currentType by remember { mutableStateOf(startup.type) }
         var pendingNewDiagram by remember { mutableStateOf<DiagramType?>(null) }
         var showExitDialog by remember { mutableStateOf(false) }
-        var showAboutDialog by remember { mutableStateOf(false) }
         var shouldExit by remember { mutableStateOf(false) }
         var updateUrl by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
@@ -144,24 +133,10 @@ fun main(args: Array<String>) {
             LaunchedEffect(pendingNewDiagram, menuHost.commands) {
                 val type = pendingNewDiagram
                 val commands = menuHost.commands
-                if (type != null && commands != null && commands.state === workspace.state(type)) {
+                if (type != null && commands != null && commands.state == workspace.state(type)) {
                     pendingNewDiagram = null
                     commands.onNewDiagram()
                 }
-            }
-            val menus =
-                appMenus(
-                    commands = menuHost.commands,
-                    themeState = themeState,
-                    window = desktopWindow,
-                    currentType = currentType,
-                    onTypeChange = { selectType(it) },
-                    onAbout = { showAboutDialog = true },
-                    onExit = { requestExit() },
-                    uriHandler = LocalUriHandler.current,
-                )
-            if (usesSystemMenuBar) {
-                AppMenuBar(menus = menus, onAbout = { showAboutDialog = true })
             }
             if (isMacOS) {
                 DockMenu(
@@ -171,52 +146,32 @@ fun main(args: Array<String>) {
                     },
                 )
             }
-            JDERTheme(
-                darkTheme = themeState.isDarkTheme,
-                colorPalette = themeState.selectedPalette,
+            AppShell(
+                workspace = workspace,
+                themeState = themeState,
+                menuHost = menuHost,
+                window = desktopWindow,
+                currentType = currentType,
+                onTypeChange = { selectType(it) },
+                onExit = { requestExit() },
+                onKeyEvent = {
+                    val isFullscreenShortcut =
+                        !isMacOS && it.type == KeyEventType.KeyDown && it.key == Key.F11
+                    if (isFullscreenShortcut) desktopWindow.toggleFullscreen()
+                    isFullscreenShortcut
+                },
+                systemMenuBar = { menus, onAbout -> AppMenuBar(menus, onAbout) },
             ) {
-                Column(
-                    modifier =
-                        Modifier.fillMaxSize().onPreviewKeyEvent {
-                            val typeIndex = diagramTypeKeys.indexOf(it.key)
-                            when {
-                                it.type != KeyEventType.KeyDown -> false
-                                (it.isCtrlPressed || it.isMetaPressed) && typeIndex >= 0 -> {
-                                    selectType(DiagramType.entries[typeIndex])
-                                    true
-                                }
-                                !isMacOS && it.key == Key.F11 -> {
-                                    desktopWindow.toggleFullscreen()
-                                    true
-                                }
-                                else -> false
-                            }
-                        },
-                ) {
-                    if (!usesSystemMenuBar) {
-                        WindowMenuBar(menus)
-                    }
-                    CompositionLocalProvider(LocalDiagramMenuHost provides menuHost) {
-                        AppScreen(
-                            workspace = workspace,
-                            themeState = themeState,
-                            currentType = currentType,
-                            onTypeChange = { selectType(it) },
-                        )
-                    }
-                }
                 ThemedCursors()
-                ToastHost(isDarkTheme = themeState.isDarkTheme)
                 updateUrl?.let {
                     UpdateAvailableDialog(downloadUrl = it, onDismiss = { updateUrl = null })
-                }
-                if (showAboutDialog) {
-                    AboutDialog(onDismiss = { showAboutDialog = false })
                 }
                 if (showExitDialog) {
                     AlertDialog(
                         onDismissRequest = { showExitDialog = false },
-                        title = { Text(FileStrings.CONFIRM_EXIT_TITLE) },
+                        title = {
+                            DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_EXIT_TITLE)
+                        },
                         text = { Text(FileStrings.CONFIRM_EXIT_MESSAGE) },
                         confirmButton = {
                             TextButton(
@@ -225,12 +180,12 @@ fun main(args: Array<String>) {
                                     shouldExit = true
                                 },
                             ) {
-                                Text(CommonStrings.YES)
+                                IconLabel(Icons.Default.Check, CommonStrings.YES)
                             }
                         },
                         dismissButton = {
                             TextButton(onClick = { showExitDialog = false }) {
-                                Text(CommonStrings.NO)
+                                IconLabel(Icons.Default.Close, CommonStrings.NO)
                             }
                         },
                     )

@@ -21,6 +21,8 @@ actual val usesSystemMenuBar: Boolean = isMacOS && System.getenv("JDER_WINDOW_ME
 
 actual val showsToolbarMenus: Boolean = isMacOS
 
+actual val hasNewDiagramShortcut: Boolean = true
+
 actual val systemLanguage: String
     get() = Locale.getDefault().language
 

@@ -9,10 +9,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Key
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -25,6 +25,7 @@ import com.jder.domain.model.foreignKey
 import com.jder.domain.model.qualifiedColumnName
 import com.jder.strings.CommonStrings
 import com.jder.strings.RelationalStrings
+import com.jder.ui.icons.Key
 
 @Composable
 fun RelationalPropertiesPanel(
@@ -81,7 +82,7 @@ private fun TablePropertiesContent(
     onDeleteColumn: (columnId: String) -> Unit,
 ) {
     val primaryKey = table.primaryKey.joinToString(", ") { it.name }
-    PropertyCard("${RelationalStrings.TABLE}: ${table.name}") {
+    PropertyCard("${RelationalStrings.TABLE}: ${table.name}", CustomIcons.Table) {
         PropertyDetail("${RelationalStrings.COLUMNS}: ${table.columns.size}")
         PropertyDetail(
             "${RelationalStrings.PRIMARY_KEY_DETAIL}: ${primaryKey.ifEmpty { RelationalStrings.NO_PRIMARY_KEY }}",
@@ -95,7 +96,7 @@ private fun TablePropertiesContent(
     PropertyOutlinedButton(CommonStrings.ADD_COLUMN, Icons.Default.Add, onAddColumn)
     PropertyOutlinedButton(RelationalStrings.ADD_FOREIGN_KEY, Icons.Default.Key, onAddForeignKey)
     if (table.columns.isNotEmpty()) {
-        PropertyListTitle("${RelationalStrings.COLUMNS}:")
+        PropertyListTitle("${RelationalStrings.COLUMNS}:", Icons.AutoMirrored.Default.List)
         table.columns.forEach {
             PropertyItemCard(
                 title = if (it.isNullable) "${it.name}*" else it.name,
@@ -129,7 +130,7 @@ private fun ForeignKeyPropertiesContent(
     onEdit: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    PropertyCard("${RelationalStrings.FOREIGN_KEY}: ${foreignKey.column.name}") {
+    PropertyCard("${RelationalStrings.FOREIGN_KEY}: ${foreignKey.column.name}", Icons.Default.Key) {
         PropertyDetail("${CommonStrings.FROM}: ${foreignKey.table.name}.${foreignKey.column.name}")
         PropertyDetail(
             "${CommonStrings.TO}: ${foreignKey.referencedTable.name}.${foreignKey.referencedColumn.name}",

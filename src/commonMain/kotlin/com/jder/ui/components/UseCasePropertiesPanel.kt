@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -20,6 +21,8 @@ import com.jder.domain.model.UseCaseDiagramState
 import com.jder.domain.model.UseCaseRelation
 import com.jder.strings.CommonStrings
 import com.jder.strings.UseCaseStrings
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.CropSquare
 
 @Composable
 fun UseCasePropertiesPanel(
@@ -88,14 +91,14 @@ private fun findElementName(id: String, state: UseCaseDiagramState): String {
 
 @Composable
 private fun ActorPropertiesContent(actor: Actor, onEdit: () -> Unit) {
-    PropertyCard("${UseCaseStrings.ACTOR}: ${actor.name}")
+    PropertyCard("${UseCaseStrings.ACTOR}: ${actor.name}", Icons.Default.Person)
     Spacer(Modifier.height(8.dp))
     PropertyButton(CommonStrings.EDIT_PROPERTIES, Icons.Default.Edit, onEdit)
 }
 
 @Composable
 private fun UseCasePropertiesContent(useCase: UseCase, onEdit: () -> Unit) {
-    PropertyCard("${UseCaseStrings.USE_CASE}: ${useCase.name}")
+    PropertyCard("${UseCaseStrings.USE_CASE}: ${useCase.name}", CustomIcons.Ellipse)
     Spacer(Modifier.height(8.dp))
     PropertyButton(CommonStrings.EDIT_PROPERTIES, Icons.Default.Edit, onEdit)
     DocumentationCard(useCase.documentation)
@@ -108,7 +111,7 @@ private fun RelationPropertiesContent(
     targetName: String,
     onEdit: () -> Unit,
 ) {
-    PropertyCard(CommonStrings.RELATION) {
+    PropertyCard(CommonStrings.RELATION, Icons.AutoMirrored.Default.ArrowRightAlt) {
         PropertyDetail("${CommonStrings.TYPE}: ${relation.type.display}")
         PropertyDetail("${CommonStrings.FROM}: $sourceName")
         PropertyDetail("${CommonStrings.TO}: $targetName")
@@ -119,7 +122,7 @@ private fun RelationPropertiesContent(
 
 @Composable
 private fun SystemBoundaryPropertiesContent(boundary: SystemBoundary, onEdit: () -> Unit) {
-    PropertyCard("${UseCaseStrings.SYSTEM}: ${boundary.name}") {
+    PropertyCard("${UseCaseStrings.SYSTEM}: ${boundary.name}", Icons.Default.CropSquare) {
         PropertyDetail(
             "${CommonStrings.SIZE}: ${boundary.width.toInt()} × ${boundary.height.toInt()} px",
         )

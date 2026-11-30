@@ -23,15 +23,15 @@ import com.jder.ui.components.FileManagerMode
 import com.jder.ui.components.Toasts
 import com.jder.ui.theme.ThemeState
 import java.io.File
-import kotlin.time.Duration.Companion.milliseconds
+import kotlin.concurrent.thread
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withContext
 
-private val autoSaveDelay = 500.milliseconds
 private val imageExportLock = Any()
+private var imageExport: Thread? = null
 
 @Composable
 actual fun <T> DiagramFileHost(
@@ -69,6 +69,7 @@ actual fun <T> DiagramFileHost(
     fun reportAutoExport(result: Result<Unit>): Boolean =
         result.onFailure { Toasts.error(FileStrings.AUTO_EXPORT_FAILED, it) }.isSuccess
     fun flushAutoSave(): Boolean {
+        imageExport?.join()
         val isSaved = autoSaveFile()?.let(::autoSave) ?: true
         val key = currentImageKey()
         val isExported =
@@ -97,21 +98,27 @@ actual fun <T> DiagramFileHost(
     }
     fun exportTo(file: File) {
         val key = currentImageKey()
-        val result =
+        val image =
             try {
-                val image = exportImage()
+                exportImage()
+            } catch (e: Exception) {
+                Toasts.error(FileStrings.EXPORT_FAILED, e)
+                return
+            }
+        val previous = imageExport
+        imageExport = thread {
+            previous?.join()
+            val result =
                 synchronized(imageExportLock) {
                     exportPng(image, file).onSuccess {
                         state.markAsExported(file.absolutePath, key)
                     }
                 }
-            } catch (e: Exception) {
-                Result.failure(e)
-            }
-        result.fold(
-            onSuccess = { Toasts.success(FileStrings.imageSaved(file.name)) },
-            onFailure = { Toasts.error(FileStrings.EXPORT_FAILED, it) },
-        )
+            result.fold(
+                onSuccess = { Toasts.success(FileStrings.imageSaved(file.name)) },
+                onFailure = { Toasts.error(FileStrings.EXPORT_FAILED, it) },
+            )
+        }
     }
     fun toggleAutoSave() {
         val file = File(state.currentFile ?: return)

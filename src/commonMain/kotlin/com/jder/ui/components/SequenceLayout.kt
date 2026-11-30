@@ -7,6 +7,7 @@ import com.jder.domain.model.SequenceLifeline
 import com.jder.domain.model.SequenceLifelineType
 import com.jder.domain.model.SequenceMessage
 import com.jder.domain.model.SequenceMessageType
+import kotlin.concurrent.Volatile
 
 internal const val SEQUENCE_SELF_MESSAGE_WIDTH = 36f
 internal const val SEQUENCE_SELF_MESSAGE_HEIGHT = 24f
@@ -60,7 +61,13 @@ private class OpenActivation(val callerId: String, val top: Float) {
 
 private class ActivationSpan(val lifelineId: String, val top: Float, val bottom: Float)
 
-internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout {
+@Volatile private var cachedLayout: Pair<SequenceDiagram, SequenceLayout>? = null
+
+internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout =
+    cachedLayout?.takeIf { it.first == diagram }?.second
+        ?: computeSequenceLayout(diagram).also { cachedLayout = diagram to it }
+
+private fun computeSequenceLayout(diagram: SequenceDiagram): SequenceLayout {
     val messages = diagram.messages.sortedBy { it.y }
     val createdAt = HashMap<String, Float>()
     val destroyedAt = HashMap<String, Float>()
@@ -83,7 +90,7 @@ internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout {
     val activations = spans.mapNotNull { span ->
         val centerX = heads[span.lifelineId]?.center?.x ?: return@mapNotNull null
         val depth = spans.count {
-            it !== span &&
+            it != span &&
                 it.lifelineId == span.lifelineId &&
                 it.top < span.top &&
                 span.top < it.bottom

@@ -19,3 +19,24 @@ body {
     font-size: 1rem;
     line-height: 1.5rem;
 }
+
+.loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+}
+
+.loading progress {
+    accent-color: var(--palette-swatch);
+}
+
+@media (scripting: none) {
+    .loading {
+        display: none;
+    }
+}

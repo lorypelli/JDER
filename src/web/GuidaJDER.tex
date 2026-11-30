@@ -394,7 +394,7 @@
 
 \jder{} (\textit{Java Diagrammi E/R}) è un editor grafico open-source per la creazione di diagrammi
 di modellazione software, di basi di dati, di circuiti logici e di macchine a stati finiti. L'applicazione è una riscrittura completa in \textbf{Kotlin}
-con \textbf{Jetpack Compose Multiplatform}, che sostituisce e migliora le versioni precedenti
+con \textbf{Compose Multiplatform}, gratuita e rilasciata con licenza MIT, che sostituisce e migliora le versioni precedenti
 sviluppate da Alessandro Ballini e successivamente mantenute da Gianvito Pio.
 
 \subsection{Cosa si può fare con JDER}
@@ -421,9 +421,10 @@ dedicata nell'interfaccia principale:
 \end{itemize}
 
 \begin{tcolorbox}[tipbox, title={Diagrammi di esempio}]
-  La cartella \texttt{src/web/examples} del repository GitHub contiene un diagramma per ogni tipo, da
-  aprire con \menu{File} $\to$ \menu{Apri Diagramma\ldots} nella scheda corrispondente. Le figure
-  di questa guida mostrano proprio questi esempi.
+  Nella pagina principale di \url{https://jder.it/}, sotto ogni schermata, il pulsante
+  \uielement{Scarica esempio} scarica un diagramma pronto, da aprire con \menu{File} $\to$
+  \menu{Apri Diagramma\ldots} nella scheda corrispondente. Gli stessi file sono nella cartella
+  \texttt{src/web/examples} del repository, e le figure di questa guida mostrano proprio loro.
 \end{tcolorbox}
 
 \subsection{Requisiti di sistema}
@@ -442,7 +443,8 @@ dedicata nell'interfaccia principale:
 Scaricare il file \texttt{JDER.jar} da una di queste pagine:
 \begin{itemize}
   \item Ultima release su GitHub: \url{https://github.com/LoryPelli/JDER/releases/latest}
-  \item Sito ufficiale: \url{https://jder.it/}
+  \item Pagina di download del sito, con anche la guida e il codice sorgente:
+        \url{https://jder.it/download}
 \end{itemize}
 
 Per avviare l'applicazione:
@@ -519,15 +521,18 @@ modo di gestire i file:
         \texttt{.json} dal computer;
   \item \menu{Salva}, \menu{Salva con nome\ldots} ed \menu{Esporta come PNG\ldots} chiedono il
         nome del file e lo scaricano (\menu{Salva} riusa il nome del file aperto o già salvato);
-  \item il salvataggio e l'esportazione automatici, il controllo degli aggiornamenti e le opzioni
-        da riga di comando sono disponibili solo nell'applicazione desktop;
+  \item il salvataggio automatico conserva il diagramma nella memoria del browser (vedi
+        sezione~\ref{sec:autosave});
+  \item l'esportazione automatica, il controllo degli aggiornamenti e le opzioni da riga di
+        comando sono disponibili solo nell'applicazione desktop;
   \item chiudendo o ricaricando la pagina con modifiche non salvate, il browser chiede conferma;
-  \item tema, palette e lingua vengono ricordati dal browser.
+  \item tema, palette e lingua vengono ricordati dal browser; tema e palette sono gli stessi del
+        sito \url{https://jder.it/}.
 \end{itemize}
 
 \begin{tcolorbox}[notebox, title={Nota}]
-  Alcune scorciatoie da tastiera (per esempio \key{Ctrl} + \key{N}) sono riservate dal browser e
-  non arrivano a \jder{}: in quel caso basta usare il menu \menu{File}.
+  Alcune scorciatoie da tastiera sono riservate dal browser e non arrivano a \jder{}: per un nuovo
+  diagramma, al posto di \key{Ctrl} + \key{N}, basta usare il menu \menu{File}.
 \end{tcolorbox}
 
 \subsubsection{Telefono e tablet}
@@ -575,7 +580,7 @@ principali:
 
 \subsection{Barra delle schede}
 
-La barra delle schede presenta otto schede, raggiungibili anche con \key{Ctrl} + \key{1}
+La barra delle schede presenta otto schede, ciascuna con la sua icona, raggiungibili anche con \key{Ctrl} + \key{1}
 \ldots{} \key{Ctrl} + \key{8}:
 
 \begin{itemize}
@@ -608,7 +613,7 @@ La barra dei menu contiene i comandi di tutta l'applicazione, con le relative sc
         Automatico, Esporta come PNG, Esportazione Automatica (e Esci su Windows e Linux).
   \item \menu{Modifica} --- Annulla, Ripristina, Elimina Elemento Selezionato.
   \item \menu{Vista} --- zoom, scelta del tipo di diagramma, Tema Scuro, Palette Colori, Lingua,
-        Schermo Intero.
+        Schermo Intero (nella versione web solo se il browser lo permette).
   \item \menu{Strumenti} --- Seleziona e Sposta e gli strumenti del diagramma attivo.
   \item \menu{Elemento} --- le azioni sull'elemento selezionato, le stesse del menu contestuale.
   \item \menu{Aiuto} --- Guida all'Uso, Sito Web di JDER, Segnala un Problema, Scrivi al Supporto
@@ -618,7 +623,7 @@ La barra dei menu contiene i comandi di tutta l'applicazione, con le relative sc
 
 Su macOS, il clic destro sull'icona di \jder{} nel Dock permette di creare subito un nuovo
 diagramma di qualsiasi tipo. Nella versione web la barra dei menu sta in cima alla pagina, senza
-Salvataggio Automatico ed Esportazione Automatica (vedi sezione~\ref{sec:web}).
+Esportazione Automatica (vedi sezione~\ref{sec:web}).
 
 \subsection{Barra degli strumenti principale}
 
@@ -627,10 +632,11 @@ La barra degli strumenti principale contiene, da sinistra a destra:
 \begin{itemize}
   \item \textbf{Titolo} --- mostra il nome del file aperto e un asterisco (\texttt{*}) se ci sono
         modifiche non salvate.
-  \item Solo su macOS, i pulsanti \uielement{File} (nuovo, apri, salva, salva con nome,
-        salvataggio automatico, esporta, esportazione automatica, elimina), \uielement{Vista}
-        (Zoom In, Zoom Out, Reimposta Zoom) ed \uielement{Esporta} (esportazione come immagine
-        PNG ed esportazione automatica).
+  \item Su macOS e nella versione web, i pulsanti \uielement{File} (nuovo, apri, salva, salva con
+        nome, salvataggio automatico, esporta, elimina), \uielement{Vista} (Zoom In, Zoom Out,
+        Reimposta Zoom) ed \uielement{Esporta} (esportazione come immagine PNG). Su macOS ci sono
+        anche le voci per l'esportazione automatica. Sugli schermi stretti questi pulsanti non
+        compaiono.
   \item \textbf{Selettori lingua e palette} --- un globo per la lingua dell'interfaccia
         (sezione~\ref{sec:lingua}) e un cerchio colorato per scegliere tra le 20 palette di
         colori Material.
@@ -710,9 +716,8 @@ colore ne indica il tipo:
         può salvare; scompare dopo dodici secondi.
 \end{itemize}
 
-Ogni messaggio si può chiudere prima del tempo con il pulsante \textbf{X}; avvisi ed errori, se
-\jder{} è stato avviato da terminale, vengono scritti anche lì. Più messaggi si impilano uno sopra
-l'altro: un nuovo messaggio verde sostituisce quello verde precedente, mentre avvisi ed errori
+Ogni messaggio si può chiudere prima del tempo con il pulsante \textbf{X}. Più messaggi si
+impilano uno sopra l'altro: un nuovo messaggio verde sostituisce quello verde precedente, mentre avvisi ed errori
 restano finché non scadono o non vengono chiusi.
 
 \subsection{Caratteri supportati}
@@ -764,7 +769,7 @@ dell'entità al centro.
 \textbf{Proprietà modificabili} (tramite menu contestuale o pannello proprietà):
 \begin{itemize}
   \item \textbf{Nome} --- il nome dell'entità.
-  \item \textbf{Tipo} --- Forte (predefinito) o Debole.
+  \item \textbf{Entità Debole} --- interruttore, spento per le entità forti.
   \item \textbf{Documentazione} --- testo libero di descrizione.
 \end{itemize}
 
@@ -773,8 +778,8 @@ dell'entità al centro.
 Un'entità debole è un'entità la cui identificazione dipende da un'altra entità. Viene
 rappresentata con un doppio rettangolo (bordo interno ed esterno).
 
-Per creare un'entità debole, editare le proprietà di un'entità esistente e attivare l'opzione
-\uielement{Tipo: Debole} nella finestra di dialogo.
+Per creare un'entità debole, modificare le proprietà di un'entità esistente e attivare
+l'interruttore \uielement{Entità Debole} nella finestra di dialogo.
 
 \subsection{Relazioni}
 
@@ -863,7 +868,7 @@ tipi di attributo:
           \item \textbf{Molteplicità} --- visibile solo per gli attributi Multivalore
                 (es.\@ \texttt{1..N}, \texttt{0..N}).
           \item \textbf{Componenti} --- visibile solo per gli attributi Composti; è possibile
-                aggiungere sotto-attributi con il pulsante \uielement{+ Aggiungi Componente}.
+                aggiungere sotto-attributi con il pulsante \uielement{+} accanto al loro elenco.
         \end{itemize}
 \end{enumerate}
 
@@ -1154,6 +1159,14 @@ menu contestuale.
   \item \textbf{Molteplicità destinazione} (opzionale) --- es.\@ \texttt{1..*}.
 \end{itemize}
 
+\subsection{Menu contestuale nel diagramma delle classi}
+
+\begin{itemize}
+  \item \textbf{Su una classe:} Modifica Proprietà, Aggiungi Attributo, Aggiungi Metodo, Elimina.
+  \item \textbf{Su una relazione:} Modifica Relazione, Elimina.
+  \item \textbf{Su una nota:} Modifica Testo, Elimina.
+\end{itemize}
+
 % =============================================================
 \sectionicon{usecase}
 \section{Diagramma dei Casi d'Uso}
@@ -1240,6 +1253,15 @@ casi d'uso appartenenti allo stesso sistema, separandoli dagli attori esterni.
 
 \textbf{Proprietà} (finestra \uielement{Proprietà Sistema}): nome del sistema (visualizzato in
 cima al rettangolo), larghezza e altezza del rettangolo.
+
+\subsection{Menu contestuale nei casi d'uso}
+
+\begin{itemize}
+  \item \textbf{Su un attore:} Modifica Nome, Elimina.
+  \item \textbf{Su un caso d'uso o un sistema:} Modifica Proprietà, Elimina.
+  \item \textbf{Su una relazione:} Modifica Tipo, Elimina.
+  \item \textbf{Su una nota:} Modifica Testo, Elimina.
+\end{itemize}
 
 % =============================================================
 \sectionicon{sequence}
@@ -1655,10 +1677,12 @@ indipendentemente dal tipo di diagramma.
 
 \begin{tcolorbox}[notebox, title={Nota}]
   Il titolo nella barra degli strumenti mostra un asterisco (\texttt{*}) dopo il nome del file
-  per indicare la presenza di modifiche non salvate.
+  per indicare la presenza di modifiche non salvate. L'asterisco scompare anche se con
+  \uielement{Annulla} si torna all'ultima versione salvata.
 \end{tcolorbox}
 
 \subsubsection{Salvataggio automatico}
+\label{sec:autosave}
 
 Nell'applicazione desktop, dopo aver salvato il diagramma almeno una volta si può attivare
 \menu{File} $\to$ \menu{Salvataggio Automatico}: da quel momento ogni modifica viene salvata da sola nello stesso
@@ -1668,6 +1692,12 @@ un file; si spegne creando un nuovo diagramma o aprendone un altro, mentre con \
 nome\ldots} continua sul nuovo file. Le modifiche ancora in attesa vengono salvate anche prima di
 creare o aprire un diagramma, cambiando scheda e chiudendo \jder{}, che quindi non chiede
 conferma per quelle modifiche.
+
+Nella versione web la stessa voce salva nella memoria del browser, senza aggiornare il file
+scaricato: ricaricando la pagina il diagramma viene ripristinato nella sua scheda. Poiché è una
+copia sola per tipo di diagramma, creandone uno nuovo o aprendone un altro viene eliminata, dopo
+una conferma se contiene modifiche non ancora scaricate con \menu{Salva}. La copia si perde anche
+cancellando i dati del sito.
 
 \subsection{Il Gestore File}
 \label{sec:filemanager}
@@ -1694,14 +1724,14 @@ L'applicazione desktop include un gestore file integrato che funziona sia in mod
 
 \begin{enumerate}
   \item Menu \menu{File} $\to$ \menu{Esporta come PNG\ldots} oppure \key{Ctrl} + \key{E} (su macOS
-        anche dal pulsante \uielement{Esporta} della barra degli strumenti).
+        e nella versione web anche dal pulsante \uielement{Esporta} della barra degli strumenti).
   \item Scegliere la cartella di destinazione e il nome del file nel Gestore File (nella versione
         web si sceglie solo il nome e l'immagine viene scaricata).
 \end{enumerate}
 
 L'immagine esportata cattura l'intero contenuto della lavagna, inclusi tutti gli elementi
-(anche quelli non visibili nell'area di viewport corrente): è ritagliata attorno al diagramma, su
-sfondo bianco e in alta risoluzione (scala doppia rispetto allo zoom al 100\%). Un diagramma
+(anche quelli non visibili nell'area di viewport corrente): è ritagliata attorno al diagramma, con
+i colori chiari della palette su sfondo bianco e in alta risoluzione (scala doppia rispetto allo zoom al 100\%). Un diagramma
 vuoto non può essere esportato.
 
 \begin{tcolorbox}[tipbox, title={Suggerimento}]
@@ -1724,6 +1754,13 @@ La voce resta disattivata finché il diagramma non è stato esportato; si spegne
 diagramma o aprendone un altro, e un'esportazione manuale in un altro file sposta l'esportazione
 automatica sul nuovo file. Si può attivare già all'avvio con l'opzione \texttt{-{}-png} (vedi
 sezione~\ref{sec:cli}).
+
+\subsection{Note e annotazioni}
+
+In tutti i tipi di diagramma si possono aggiungere note di testo libero in qualsiasi punto della
+lavagna, con lo strumento \uielement{Crea Nota}. Le note si spostano trascinandole e il testo si
+modifica con un doppio clic, dal menu contestuale o dal pannello Proprietà; vengono salvate nel
+file del diagramma e compaiono anche nell'immagine PNG.
 
 \subsection{Annulla e Ripristina}
 
@@ -1799,7 +1836,7 @@ Le palette disponibili sono:
 \end{itemize}
 
 La palette selezionata determina il colore principale (primary) dell'intera interfaccia,
-inclusi pulsanti, indicatori e accenti, e viene ricordata agli avvii successivi.
+inclusi pulsanti, indicatori, accenti e cursori del mouse, e viene ricordata agli avvii successivi.
 
 \subsection{Lingua dell'interfaccia}
 \label{sec:lingua}
@@ -1896,8 +1933,9 @@ UUID univoco generato automaticamente.
 
 \begin{tcolorbox}[warnbox, title={La versione web non si avvia}]
   \begin{itemize}
-    \item Se la pagina resta su \uielement{Caricamento di JDER\ldots}, aggiornare il browser:
-          serve il supporto a WebAssembly GC (vedi sezione~\ref{sec:web}).
+    \item Se compare \uielement{Impossibile avviare JDER}, o la pagina resta sul caricamento,
+          ricaricarla o aggiornare il browser: serve il supporto a WebAssembly GC (vedi
+          sezione~\ref{sec:web}).
     \item Verificare che JavaScript sia attivo per il sito \texttt{jder.it}.
   \end{itemize}
 \end{tcolorbox}
@@ -1926,6 +1964,15 @@ UUID univoco generato automaticamente.
 
 \jder{} è un progetto open-source rilasciato sotto licenza \textbf{MIT}.
 
+\subsection*{Storia}
+\begin{itemize}
+  \item \textbf{2003} --- Alessandro Ballini crea Java Diagrammi E/R in un tirocinio a Roma Tre.
+  \item \textbf{2005} --- esce la versione 1.3, l'ultima di Ballini.
+  \item \textbf{2009--2010} --- Gianvito Pio arriva alla versione 1.41: esportazione PNG, più
+        attributi e costrutti spaziali.
+  \item \textbf{2025} --- LoryPelli lo riscrive da zero, con nuovi diagrammi e la versione web.
+\end{itemize}
+
 \subsection*{Autori e ringraziamenti}
 \begin{itemize}
   \item \textbf{Versione attuale (Kotlin / Compose):} LoryPelli\\
@@ -1939,7 +1986,8 @@ UUID univoco generato automaticamente.
 \subsection*{Tecnologie utilizzate}
 \begin{itemize}
   \item \textbf{Kotlin} --- linguaggio di programmazione principale
-  \item \textbf{Jetpack Compose Multiplatform} --- framework UI dichiarativo
+  \item \textbf{Compose Multiplatform} --- framework UI dichiarativo
+  \item \textbf{Java 21} --- esecuzione dell'applicazione desktop
   \item \textbf{Material 3} --- sistema di design dell'interfaccia
   \item \textbf{kotlinx.serialization} --- serializzazione JSON
   \item \textbf{Kotlin/Wasm} --- versione web nel browser
@@ -1951,7 +1999,10 @@ UUID univoco generato automaticamente.
 \begin{itemize}
   \item Sito web ufficiale: \url{https://jder.it/}
   \item Versione web: \url{https://jder.it/app/}
-  \item Repository GitHub: \url{https://github.com/LoryPelli/JDER}
+  \item Repository GitHub, con il codice sorgente e le istruzioni per compilarlo:
+        \url{https://github.com/LoryPelli/JDER}
+  \item Domande e suggerimenti: il modulo \uielement{Contatti} in fondo alla pagina principale del
+        sito, oppure \url{support@jder.it}
   \item Segnalazione problemi: \url{https://github.com/LoryPelli/JDER/issues}
   \item Download ultima versione: \url{https://github.com/LoryPelli/JDER/releases/latest}
 \end{itemize}

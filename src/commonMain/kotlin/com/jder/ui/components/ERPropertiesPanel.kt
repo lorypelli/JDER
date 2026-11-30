@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -24,6 +23,8 @@ import com.jder.domain.model.Relationship
 import com.jder.domain.model.isManyToMany
 import com.jder.strings.CommonStrings
 import com.jder.strings.ERStrings
+import com.jder.ui.icons.AutoFixHigh
+import com.jder.ui.icons.Link
 
 @Composable
 fun ERPropertiesPanel(
@@ -90,7 +91,7 @@ private fun EntityPropertiesContent(
     onEditAttribute: (attribute: Attribute) -> Unit,
     onDeleteAttribute: (attributeId: String) -> Unit,
 ) {
-    PropertyCard("${ERStrings.ENTITY}: ${entity.name}") {
+    PropertyCard("${ERStrings.ENTITY}: ${entity.name}", CustomIcons.Rectangle) {
         PropertyDetail(
             "${CommonStrings.TYPE}: ${if (entity.isWeak) ERStrings.WEAK else ERStrings.STRONG}",
         )
@@ -116,7 +117,7 @@ private fun RelationshipPropertiesContent(
     onDeleteConnection: (entityId: String) -> Unit,
     onConvertToAssociativeEntity: () -> Unit,
 ) {
-    PropertyCard("${CommonStrings.RELATION}: ${relationship.name}") {
+    PropertyCard("${CommonStrings.RELATION}: ${relationship.name}", CustomIcons.Diamond) {
         PropertyDetail("${ERStrings.CONNECTIONS}: ${relationship.connections.size}")
         PropertyDetail("${CommonStrings.ATTRIBUTES}: ${relationship.attributes.size}")
     }
@@ -132,7 +133,7 @@ private fun RelationshipPropertiesContent(
     )
     AttributeList(relationship.attributes, onEditAttribute, onDeleteAttribute)
     if (relationship.connections.isNotEmpty()) {
-        PropertyListTitle("${ERStrings.CONNECTIONS}:")
+        PropertyListTitle("${ERStrings.CONNECTIONS}:", Icons.Default.Link)
         relationship.connections.forEach {
             PropertyItemCard(
                 title =
@@ -155,7 +156,7 @@ private fun AttributeList(
     onDelete: (attributeId: String) -> Unit,
 ) {
     if (attributes.isEmpty()) return
-    PropertyListTitle("${CommonStrings.ATTRIBUTES}:")
+    PropertyListTitle("${CommonStrings.ATTRIBUTES}:", Icons.AutoMirrored.Default.List)
     attributes.forEach {
         PropertyItemCard(
             title = it.name,

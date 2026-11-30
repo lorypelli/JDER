@@ -44,7 +44,7 @@ internal fun DrawScope.drawStateMachineDiagram(
 ) {
     val selectedEdge = layout.edgeOf(selectedId)
     layout.edges.forEach {
-        if (it !== selectedEdge) {
+        if (it != selectedEdge) {
             val isHovered = hoveredId in it.transitionIds
             drawTransitionEdge(it, palette.outline, if (isHovered) 2.2f else 1.6f)
         }

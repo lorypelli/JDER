@@ -16,12 +16,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ErrorOutline
-import androidx.compose.material.icons.filled.FileOpen
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
@@ -54,6 +52,12 @@ import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.jder.strings.CommonStrings
 import com.jder.strings.FileStrings
+import com.jder.ui.icons.ErrorOutline
+import com.jder.ui.icons.FileOpen
+import com.jder.ui.icons.Folder
+import com.jder.ui.icons.FolderOpen
+import com.jder.ui.icons.Image
+import com.jder.ui.icons.Save
 import java.io.File
 
 enum class FileManagerMode {
@@ -120,12 +124,26 @@ fun FileManagerDialog(
             tonalElevation = 6.dp,
         ) {
             Column(modifier = Modifier.fillMaxSize().padding(24.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
+                Row(
                     modifier = Modifier.padding(bottom = 16.dp),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        when {
+                            mode == FileManagerMode.OPEN -> Icons.Default.FolderOpen
+                            fileExtension == ".png" -> Icons.Default.Image
+                            else -> Icons.Default.Save
+                        },
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -344,7 +362,9 @@ fun FileManagerDialog(
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) }
+                    TextButton(onClick = onDismiss) {
+                        IconLabel(Icons.Default.Close, CommonStrings.CANCEL)
+                    }
                     Spacer(modifier = Modifier.width(8.dp))
                     Button(
                         onClick = {
@@ -377,14 +397,9 @@ fun FileManagerDialog(
                                     selectedFile != null && selectedFile?.isFile == true
                             },
                     ) {
-                        Icon(
+                        IconLabel(
                             if (mode == FileManagerMode.SAVE) Icons.Default.Save
                             else Icons.Default.FileOpen,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
                             if (mode == FileManagerMode.SAVE) CommonStrings.SAVE
                             else FileStrings.OPEN,
                         )
@@ -402,11 +417,7 @@ fun FileManagerDialog(
                     TextFieldValue(text = currentPath, selection = TextRange(currentPath.length))
             },
             title = {
-                Text(
-                    text = FileStrings.INVALID_PATH,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
+                DialogTitle(Icons.Default.ErrorOutline, FileStrings.INVALID_PATH)
             },
             text = { Text(text = invalidPathError, style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
@@ -421,7 +432,7 @@ fun FileManagerDialog(
                             )
                     },
                 ) {
-                    Text(CommonStrings.OK)
+                    IconLabel(Icons.Default.Check, CommonStrings.OK)
                 }
             },
             shape = RoundedCornerShape(28.dp),
@@ -434,11 +445,7 @@ fun FileManagerDialog(
                 fileToOverwrite = null
             },
             title = {
-                Text(
-                    text = FileStrings.CONFIRM_OVERWRITE,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
+                DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_OVERWRITE)
             },
             text = {
                 Text(
@@ -454,7 +461,7 @@ fun FileManagerDialog(
                         fileToOverwrite = null
                     },
                 ) {
-                    Text(FileStrings.OVERWRITE)
+                    IconLabel(Icons.Default.Save, FileStrings.OVERWRITE)
                 }
             },
             dismissButton = {
@@ -464,7 +471,7 @@ fun FileManagerDialog(
                         fileToOverwrite = null
                     },
                 ) {
-                    Text(CommonStrings.CANCEL)
+                    IconLabel(Icons.Default.Close, CommonStrings.CANCEL)
                 }
             },
             shape = RoundedCornerShape(28.dp),

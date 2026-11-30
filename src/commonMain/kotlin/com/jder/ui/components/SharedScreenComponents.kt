@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
@@ -69,10 +73,14 @@ fun <T> RadioOptionList(
 fun ConfirmNewDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(FileStrings.CONFIRM_NEW_DIAGRAM_TITLE) },
+        title = { DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_NEW_DIAGRAM_TITLE) },
         text = { Text(FileStrings.CONFIRM_NEW_DIAGRAM_MESSAGE) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(CommonStrings.YES) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.NO) } },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { IconLabel(Icons.Default.Check, CommonStrings.YES) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.NO) }
+        },
     )
 }
 
@@ -80,9 +88,13 @@ fun ConfirmNewDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 fun ConfirmOpenDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(FileStrings.CONFIRM_OPEN_DIAGRAM_TITLE) },
+        title = { DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_OPEN_DIAGRAM_TITLE) },
         text = { Text(FileStrings.CONFIRM_OPEN_DIAGRAM_MESSAGE) },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(CommonStrings.YES) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.NO) } },
+        confirmButton = {
+            TextButton(onClick = onConfirm) { IconLabel(Icons.Default.Check, CommonStrings.YES) }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.NO) }
+        },
     )
 }

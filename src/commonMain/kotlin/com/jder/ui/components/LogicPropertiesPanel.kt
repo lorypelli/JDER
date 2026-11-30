@@ -14,8 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.ToggleOn
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,8 @@ import com.jder.domain.model.MAX_GATE_INPUTS
 import com.jder.domain.model.MIN_GATE_INPUTS
 import com.jder.strings.CommonStrings
 import com.jder.strings.LogicStrings
+import com.jder.ui.icons.Remove
+import com.jder.ui.icons.ToggleOn
 
 fun logicValueLabel(value: Boolean?): String =
     when (value) {
@@ -90,7 +91,7 @@ private fun LogicComponentContent(
         }
     val valueLabel =
         if (type == LogicComponentType.INPUT) LogicStrings.VALUE else LogicStrings.CURRENT_VALUE
-    PropertyCard("${LogicStrings.COMPONENT}: ${component.displayName}") {
+    PropertyCard("${LogicStrings.COMPONENT}: ${component.displayName}", component.type.icon) {
         PropertyDetail("${CommonStrings.TYPE}: $kind")
         if (type.isGate) PropertyDetail("${LogicStrings.INPUTS}: ${component.inputPinCount}")
         PropertyDetail("$valueLabel: ${logicValueLabel(value)}", isEmphasized = true)
@@ -136,6 +137,7 @@ private fun LogicComponentContent(
         expression?.let {
             PropertyDetailCard(
                 "${LogicStrings.BOOLEAN_EXPRESSION}:",
+                Icons.Default.Info,
                 if (type == LogicComponentType.OUTPUT) "${component.label.ifBlank { "Y" }} = $it"
                 else it,
             )
@@ -150,7 +152,7 @@ private fun LogicWireContent(wire: LogicWire, state: LogicDiagramState) {
     val pin =
         if ((target?.inputPinCount ?: 0) > 1) " (${LogicStrings.inputNumber(wire.targetPin + 1)})"
         else ""
-    PropertyCard(LogicStrings.WIRE) {
+    PropertyCard(LogicStrings.WIRE, CustomIcons.Wire) {
         PropertyDetail("${CommonStrings.FROM}: ${source?.displayName ?: "?"}")
         PropertyDetail("${CommonStrings.TO}: ${target?.displayName ?: "?"}$pin")
         PropertyDetail(

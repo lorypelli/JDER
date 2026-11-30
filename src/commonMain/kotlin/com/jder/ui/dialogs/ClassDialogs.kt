@@ -5,6 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -27,7 +32,11 @@ import com.jder.domain.model.newId
 import com.jder.strings.ClassStrings
 import com.jder.strings.CommonStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
 import com.jder.ui.components.RadioOptionList
+import com.jder.ui.icons.ArrowRightAlt
 
 @Composable
 fun ClassPropertiesDialog(
@@ -46,7 +55,7 @@ fun ClassPropertiesDialog(
     var docs by remember(entityId) { mutableStateOf(documentation) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(ClassStrings.CLASS_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.Rectangle, ClassStrings.CLASS_PROPERTIES) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
@@ -90,10 +99,12 @@ fun ClassPropertiesDialog(
                 },
                 enabled = entityName.isNotBlank(),
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -118,7 +129,9 @@ fun ClassMemberDialog(
         }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(title) },
+        title = {
+            DialogTitle(if (initialMember == null) Icons.Default.Add else Icons.Default.Edit, title)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
@@ -184,10 +197,15 @@ fun ClassMemberDialog(
                 },
                 enabled = memberName.isNotBlank(),
             ) {
-                Text(if (initialMember == null) CommonStrings.ADD else CommonStrings.CONFIRM)
+                IconLabel(
+                    if (initialMember == null) Icons.Default.Add else Icons.Default.Check,
+                    if (initialMember == null) CommonStrings.ADD else CommonStrings.CONFIRM,
+                )
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -209,7 +227,9 @@ fun ClassRelationPropertiesDialog(
     var label by remember(relation.id) { mutableStateOf(relation.label) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(CommonStrings.EDIT_RELATION) },
+        title = {
+            DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, CommonStrings.EDIT_RELATION)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text("${CommonStrings.TYPE}:", style = MaterialTheme.typography.labelMedium)
@@ -246,10 +266,12 @@ fun ClassRelationPropertiesDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }
 
@@ -261,7 +283,9 @@ fun SelectClassRelationTypeDialog(
     var selected by remember { mutableStateOf(ClassRelationType.ASSOCIATION) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(CommonStrings.RELATION_TYPE) },
+        title = {
+            DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, CommonStrings.RELATION_TYPE)
+        },
         text = {
             RadioOptionList(ClassRelationType.entries, selected, { selected = it }) { it.display }
         },
@@ -272,9 +296,11 @@ fun SelectClassRelationTypeDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }

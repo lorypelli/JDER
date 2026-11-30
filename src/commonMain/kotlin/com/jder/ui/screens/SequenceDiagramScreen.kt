@@ -1,11 +1,9 @@
 package com.jder.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRightAlt
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -35,6 +33,8 @@ import com.jder.ui.dialogs.EditSequenceMessageDialog
 import com.jder.ui.dialogs.LifelinePropertiesDialog
 import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.SequenceFragmentPropertiesDialog
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.SwapHoriz
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderSequenceDiagramToBitmap
 

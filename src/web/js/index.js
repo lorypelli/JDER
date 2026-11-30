@@ -180,7 +180,7 @@ const contactForm = () =>
 const features = [
     {
         title: 'Diagramma E/R',
-        text: 'Crea entità, relazioni con cardinalità completa, attributi (chiave, multivalore, derivati, composti) ed entità deboli',
+        text: 'Entità anche deboli, relazioni con cardinalità completa, attributi (chiave, multivalore, derivati, composti) ed entità associative',
         icon: 'M14 9v2h-3V9H8.5V7H11V1H4v6h2.5v2H4v6h2.5v2H4v6h7v-6H8.5v-2H11v-2h3v2h7V9h-7z',
     },
     {
@@ -200,12 +200,12 @@ const features = [
     },
     {
         title: 'Diagramma di Sequenza',
-        text: 'Linee di vita, messaggi sincroni, asincroni, di risposta, creazione e distruzione, barre di attivazione automatiche e frammenti combinati',
+        text: 'Linee di vita, messaggi sincroni, asincroni, di risposta, di creazione e distruzione, barre di attivazione automatiche e frammenti combinati come alt, opt e loop',
         icon: 'm18 12 4-4-4-4v3H3v2h15zM6 12l-4 4 4 4v-3h15v-2H6z',
     },
     {
         title: 'Diagramma Logico',
-        text: 'Porte logiche AND, OR, NOT, NAND, NOR, XOR e XNOR con simulazione in tempo reale, tabella di verità ed espressioni booleane',
+        text: 'Porte AND, OR, NOT, NAND, NOR, XOR e XNOR con fili instradati da soli, simulazione in tempo reale, tabella di verità ed espressioni booleane',
         icon: 'M15 9H9v6h6V9zm-2 4h-2v-2h2v2zm8-2V9h-2V7c0-1.1-.9-2-2-2h-2V3h-2v2h-2V3H9v2H7c-1.1 0-2 .9-2 2v2H3v2h2v2H3v2h2v2c0 1.1.9 2 2 2h2v2h2v-2h2v2h2v-2h2c1.1 0 2-.9 2-2v-2h2v-2h-2v-2h2zm-4 6H7V7h10v10z',
     },
     {
@@ -220,23 +220,38 @@ const features = [
     },
     {
         title: 'Interfaccia Material 3',
-        text: 'Design pulito con tema chiaro/scuro, 20 palette di colori ufficiali selezionabili in tempo reale e interfaccia in italiano o in inglese',
+        text: 'Tema chiaro e scuro, 20 palette di colori selezionabili al volo, cursori nel colore della palette e interfaccia in italiano o in inglese',
         icon: 'M12 2C6.49 2 2 6.49 2 12s4.49 10 10 10a2.5 2.5 0 0 0 2.5-2.5c0-.61-.23-1.2-.64-1.67a.528.528 0 0 1-.13-.33c0-.28.22-.5.5-.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9zm5.5 11c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm-3-4c-.83 0-1.5-.67-1.5-1.5S13.67 6 14.5 6s1.5.67 1.5 1.5S15.33 9 14.5 9zM5 11.5c0-.83.67-1.5 1.5-1.5s1.5.67 1.5 1.5S7.33 13 6.5 13 5 12.33 5 11.5zm6-4c0 .83-.67 1.5-1.5 1.5S8 8.33 8 7.5 8.67 6 9.5 6s1.5.67 1.5 1.5z',
     },
     {
         title: 'Salva ed Esporta',
-        text: 'Salva i tuoi diagrammi in formato JSON o esportali come immagine PNG ad alta qualità',
+        text: 'Diagrammi in formato JSON, uguali su desktop e browser, ed esportazione in PNG ad alta risoluzione ritagliata sul contenuto',
         icon: 'M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z',
     },
     {
         title: 'Scorciatoie e Controlli',
-        text: 'Undo/Redo, zoom verso il cursore, pan trascinando la lavagna e scorciatoie da tastiera per un workflow efficiente',
+        text: 'Annulla e ripeti, zoom verso il cursore, vista trascinabile, menu contestuale e scorciatoie da tastiera',
         icon: 'M20 5H4c-1.1 0-1.99.9-1.99 2L2 17c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm-9 3h2v2h-2V8zm0 3h2v2h-2v-2zM8 8h2v2H8V8zm0 3h2v2H8v-2zm-1 2H5v-2h2v2zm0-3H5V8h2v2zm9 7H8v-2h8v2zm0-4h-2v-2h2v2zm0-3h-2V8h2v2zm3 3h-2v-2h2v2zm0-3h-2V8h2v2z',
     },
     {
         title: 'Note e Annotazioni',
         text: 'Aggiungi note e commenti testuali liberamente sul canvas in tutti i tipi di diagramma',
         icon: 'M19 3H4.99C3.89 3 3 3.9 3 5l.01 14c0 1.1.89 2 1.99 2h10l6-6V5c0-1.1-.9-2-2-2zM7 8h10v2H7V8zm5 6H7v-2h5v2zm2 5.5V14h5.5L14 19.5z',
+    },
+    {
+        title: 'Salvataggio Automatico',
+        text: "Ogni modifica si salva da sola, nel file o nel browser; sul desktop anche l'immagine PNG può restare sempre aggiornata",
+        icon: 'M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.954 8.954 0 0 0 13 21a9 9 0 0 0 0-18zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
+    },
+    {
+        title: 'Telefono e Tablet',
+        text: "Nel browser l'interfaccia si adatta allo schermo: tocco prolungato per il menu, due dita per scorrere e ingrandire",
+        icon: 'M17 1.01 7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z',
+    },
+    {
+        title: 'Riga di Comando',
+        text: "Sul desktop --json apre un diagramma all'avvio e --png ne tiene aggiornata l'immagine",
+        icon: 'M20 4H4c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm0 14H4V8h16v10zm-2-1h-6v-2h6v2zM7.5 17l-1.41-1.41L8.67 13l-2.59-2.59L7.5 9l4 4-4 4z',
     },
     {
         title: 'Multipiattaforma',
@@ -328,7 +343,7 @@ const actions = () => [
     h(
         'p',
         { style: styles.heroDescription },
-        'Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser',
+        "Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser. L'app desktop richiede Java 21 o superiore.",
     ),
     h('div', { style: styles.heroActions }, [
         h('mdui-button', { variant: 'filled', href: '/download' }, [

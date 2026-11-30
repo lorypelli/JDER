@@ -3,6 +3,9 @@ package com.jder.ui.dialogs
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,6 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jder.strings.CommonStrings
 import com.jder.ui.components.AppTextField
+import com.jder.ui.components.CustomIcons
+import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.IconLabel
 
 @Composable
 fun NotePropertiesDialog(
@@ -26,7 +32,7 @@ fun NotePropertiesDialog(
     var text by remember(noteId) { mutableStateOf(noteText) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(CommonStrings.NOTE_PROPERTIES) },
+        title = { DialogTitle(CustomIcons.StickyNote, CommonStrings.NOTE_PROPERTIES) },
         text = {
             Column {
                 AppTextField(
@@ -45,9 +51,11 @@ fun NotePropertiesDialog(
                     onDismiss()
                 },
             ) {
-                Text(CommonStrings.CONFIRM)
+                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(CommonStrings.CANCEL) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
+        },
     )
 }

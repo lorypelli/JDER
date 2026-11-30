@@ -1,5 +1,6 @@
 package com.jder.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -8,8 +9,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -31,6 +34,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -59,6 +63,7 @@ import com.jder.ui.components.DiagramTool
 import com.jder.ui.components.DiagramToolbar
 import com.jder.ui.components.LocalDiagramMenuHost
 import com.jder.ui.components.Toasts
+import com.jder.ui.components.icon
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.isCompactWidth
 import kotlin.time.Duration.Companion.milliseconds
@@ -89,6 +94,7 @@ fun <T> DiagramEditorScaffold(
             themeState = themeState,
             files = files,
             emptyHint = emptyHint,
+            emptyIcon = repository.type.icon,
             tools = tools,
             selectionMenu = selectionMenu,
             properties = properties,
@@ -104,6 +110,7 @@ private fun DiagramEditorContent(
     themeState: ThemeState,
     files: DiagramFileActions,
     emptyHint: String,
+    emptyIcon: ImageVector,
     tools: List<DiagramTool>,
     selectionMenu: () -> DiagramSelectionMenu?,
     properties: @Composable () -> Unit,
@@ -131,12 +138,14 @@ private fun DiagramEditorContent(
         if (!currentFiles.flushAutoSave() || state.isModified) showOpenDiagramConfirmDialog = true
         else currentFiles.open()
     }
+    fun startNewDiagram() {
+        currentFiles.discardAutoSave()
+        state.newDiagram()
+        Toasts.success(FileStrings.NEW_DIAGRAM_CREATED)
+    }
     fun requestNewDiagram() {
         if (!currentFiles.flushAutoSave() || state.isModified) showNewDiagramConfirmDialog = true
-        else {
-            state.newDiagram()
-            Toasts.success(FileStrings.NEW_DIAGRAM_CREATED)
-        }
+        else startNewDiagram()
     }
     fun requestExport() {
         if (state.isEmpty) Toasts.warning(FileStrings.NOTHING_TO_EXPORT) else currentFiles.export()
@@ -185,7 +194,7 @@ private fun DiagramEditorContent(
                     selectionMenu = { currentSelectionMenu() },
                 )
             menuHost.commands = commands
-            onDispose { if (menuHost.commands === commands) menuHost.commands = null }
+            onDispose { if (menuHost.commands == commands) menuHost.commands = null }
         }
     }
     Scaffold(
@@ -286,13 +295,26 @@ private fun DiagramEditorContent(
                 ) {
                     canvas()
                     if (state.isEmpty) {
-                        Text(
-                            text = emptyHint,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                            textAlign = TextAlign.Center,
+                        Column(
                             modifier = Modifier.align(Alignment.Center).padding(32.dp),
-                        )
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            val hintColor =
+                                MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                            Icon(
+                                emptyIcon,
+                                contentDescription = null,
+                                tint = hintColor,
+                                modifier = Modifier.size(48.dp),
+                            )
+                            Text(
+                                text = emptyHint,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = hintColor,
+                                textAlign = TextAlign.Center,
+                            )
+                        }
                     }
                 }
                 if (state.hasSelection && !isCompactWidth) {
@@ -321,8 +343,7 @@ private fun DiagramEditorContent(
             onDismiss = { showNewDiagramConfirmDialog = false },
             onConfirm = {
                 showNewDiagramConfirmDialog = false
-                state.newDiagram()
-                Toasts.success(FileStrings.NEW_DIAGRAM_CREATED)
+                startNewDiagram()
             },
         )
     }

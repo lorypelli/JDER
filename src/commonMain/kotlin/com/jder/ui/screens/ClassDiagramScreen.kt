@@ -1,11 +1,9 @@
 package com.jder.ui.screens
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowRightAlt
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,6 +32,8 @@ import com.jder.ui.dialogs.ClassPropertiesDialog
 import com.jder.ui.dialogs.ClassRelationPropertiesDialog
 import com.jder.ui.dialogs.NotePropertiesDialog
 import com.jder.ui.dialogs.SelectClassRelationTypeDialog
+import com.jder.ui.icons.ArrowRightAlt
+import com.jder.ui.icons.FormatListNumbered
 import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.renderClassDiagramToBitmap
 

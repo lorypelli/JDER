@@ -388,7 +388,7 @@ const messageItem = (item) => {
 const inboxSummary = () => {
     const { messages, next } = inbox;
     const unread = messages.filter(({ seen }) => !seen).length;
-    const total = `${messages.length}${next === null ? '' : '+'}`;
+    const total = `${messages.length}${next == null ? '' : '+'}`;
     const label = messages.length == 1 ? 'messaggio' : 'messaggi';
     return unread
         ? `${total} ${label} · ${unread} da leggere`
@@ -428,7 +428,7 @@ const messageList = () =>
                   ...inbox.messages.map(messageItem),
               ]
             : emptyInbox(),
-        inbox.next !== null &&
+        inbox.next != null &&
             h(
                 'mdui-button',
                 {

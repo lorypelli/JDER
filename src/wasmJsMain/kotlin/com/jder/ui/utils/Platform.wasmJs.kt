@@ -18,6 +18,8 @@ actual val usesSystemMenuBar: Boolean = false
 
 actual val showsToolbarMenus: Boolean = true
 
+actual val hasNewDiagramShortcut: Boolean = false
+
 actual val systemLanguage: String
     get() = browserLanguage().substringBefore('-')
 

@@ -20,6 +20,8 @@ internal external fun storageKey(key: String): String
 
 internal external fun focusApp()
 
+internal external fun hideLoading()
+
 internal external fun syncCursor()
 
 internal external fun writeClipboard(text: String, onFailed: () -> Unit)
@@ -28,7 +30,13 @@ internal external fun localStorageItem(key: String): String?
 
 internal external fun setLocalStorageItem(key: String, value: String)
 
+internal external fun removeLocalStorageItem(key: String)
+
 internal external fun warnBeforeUnload(hasUnsavedChanges: () -> Boolean)
+
+internal external fun onPageHidden(callback: () -> Unit)
+
+internal external fun isFullscreenSupported(): Boolean
 
 internal external fun isDocumentFullscreen(): Boolean
 

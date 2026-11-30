@@ -18,7 +18,7 @@ class WrongDiagramTypeException(found: DiagramType, expected: DiagramType) :
 
 open class DiagramFileRepository<T>(
     private val serializer: KSerializer<T>,
-    private val type: DiagramType,
+    val type: DiagramType,
     private val validate: (T) -> Unit = {},
 ) {
     fun encodeDiagram(diagram: T): String {
