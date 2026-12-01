@@ -7,8 +7,11 @@
         "pattern": "jder.it",
         "custom_domain": true
     },
+    "build": {
+        "command": "node build.mjs"
+    },
     "assets": {
-        "directory": "./src/web"
+        "directory": "build/site"
     },
     "dev": {
         "host": "localhost:5173",

@@ -16,6 +16,7 @@ export default async ({ command }) => {
             binding: 'ASSETS',
             run_worker_first: true,
         });
+        Object.assign(config.build, { cwd: process.env.PWD });
         await unstable_startWorker({
             config,
             bindings: {
