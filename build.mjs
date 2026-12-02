@@ -1,4 +1,5 @@
 import { cp, rm } from 'node:fs/promises';
+import { minify } from '@swc/html-wasm';
 import { build } from 'esbuild';
 import { replaceInFile } from 'replace-in-file';
 
@@ -26,6 +27,17 @@ await replaceInFile({
     files: '**/*.html',
     from: Object.values(outputs).map(({ entryPoint }) => entryPoint),
     to: Object.keys(outputs),
+});
+
+await replaceInFile({
+    files: '**/*.html',
+    processorAsync: (html) =>
+        minify(html, {
+            collapseWhitespaces: 'smart',
+            normalizeAttributes: false,
+            tagOmission: false,
+            quotes: true,
+        }).then(({ code }) => code),
 });
 
 await Promise.all(

@@ -201,6 +201,9 @@ importers:
       '@biomejs/biome':
         specifier: ^2.6.9
         version: 2.6.9
+      '@swc/html-wasm':
+        specifier: ^1.16.22
+        version: 1.16.22
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
@@ -683,6 +686,9 @@ packages:
 
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
+
+  '@swc/html-wasm@1.16.22':
+    resolution: {integrity: sha512-ElFGSArm/7AEoJfo/t8+uVQPxMPOXSo6xsCq5FAxeVl6rpOz9+myPeoBvixu57OISFKUiBT2fPS7rXUmAuR7rw==}
 
   '@types/node-fetch@2.6.13':
     resolution: {integrity: sha512-QGpRVpzSaUs30JBSGPjOg4Uveu384erbHBoT1zeONvyCfwQxIkUshLAOqN/k9EjGviPRmWTTe6aH2qySWKTVSw==}
@@ -1343,6 +1349,8 @@ snapshots:
   '@sindresorhus/is@7.2.0': {}
 
   '@speed-highlight/core@1.2.24': {}
+
+  '@swc/html-wasm@1.16.22': {}
 
   '@types/node-fetch@2.6.13':
     dependencies:
