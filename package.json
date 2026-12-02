@@ -21,7 +21,7 @@
         "@swc/html-wasm": "^1.16.22",
         "esbuild": "^0.28.2",
         "replace-in-file": "^9.0.0",
-        "wrangler": "^4.169.1"
+        "wrangler": "^4.170.0"
     },
     "packageManager": "pnpm@12.25.0"
 }

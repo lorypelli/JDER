@@ -1,12 +1,12 @@
 [versions]
-kotlin = "2.4.21"
-compose = "1.12.2"
+kotlin = "2.5.0"
+compose = "1.13.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
-compose-material3 = "org.jetbrains.compose.material3:material3:1.9.0"
+compose-material3 = "org.jetbrains.compose.material3:material3:1.13.0"
 compose-icons-core = "org.jetbrains.compose.material:material-icons-core:1.7.3"
 compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose" }
 compose-desktop-linux-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-linux-x64", version.ref = "compose" }

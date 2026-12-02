@@ -535,9 +535,9 @@ const conversationItem = (reply) =>
 const showEmail = (frame, html) => {
     const { body, documentElement } = frame.contentDocument;
     render(h('div', { innerHTML: html }), body);
-    body.querySelectorAll('*').forEach((el) => {
-        el.style.fontFamily = '"Roboto", sans-serif';
-    });
+    [...body.querySelectorAll('*')].map((el) =>
+        el.style.setProperty('font-family', '"Roboto", sans-serif'),
+    );
     new ResizeObserver(() => {
         frame.style.height = 0;
         frame.style.height = `${documentElement.scrollHeight}px`;

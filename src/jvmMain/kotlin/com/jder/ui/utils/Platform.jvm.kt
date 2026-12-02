@@ -39,9 +39,10 @@ actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight): Fo
 private fun resourceBytes(path: String): ByteArray = ClassLoader.getSystemResource(path).readBytes()
 
 fun setDockIcon(resourcePath: String) {
-    if (!isMacOS) return
-    runCatching {
-        Taskbar.getTaskbar().iconImage = ImageIO.read(ClassLoader.getSystemResource(resourcePath))
+    if (!isMacOS || !Taskbar.isTaskbarSupported()) return
+    val taskbar = Taskbar.getTaskbar()
+    if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
+        taskbar.iconImage = ImageIO.read(ClassLoader.getSystemResource(resourcePath))
     }
 }
 

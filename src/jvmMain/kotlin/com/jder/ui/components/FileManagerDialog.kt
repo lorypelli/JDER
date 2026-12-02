@@ -23,7 +23,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -67,7 +67,6 @@ enum class FileManagerMode {
 
 var lastUsedDirectory = File(System.getProperty("user.home"))
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FileManagerDialog(
     mode: FileManagerMode,
@@ -88,7 +87,7 @@ fun FileManagerDialog(
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var showInvalidPathDialog by remember { mutableStateOf(false) }
     var invalidPathError by remember { mutableStateOf("") }
-    var refreshTrigger by remember { mutableStateOf(0) }
+    var refreshTrigger by remember { mutableIntStateOf(0) }
     var showOnlySupportedFiles by remember { mutableStateOf(false) }
     var showOverwriteDialog by remember { mutableStateOf(false) }
     var fileToOverwrite by remember { mutableStateOf<File?>(null) }
@@ -235,7 +234,7 @@ fun FileManagerDialog(
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                     val files =
                         remember(currentDirectory, refreshTrigger, showOnlySupportedFiles) {
-                            try {
+                            runCatching {
                                 val allFiles =
                                     currentDirectory
                                         .listFiles()
@@ -248,9 +247,8 @@ fun FileManagerDialog(
                                 } else {
                                     allFiles
                                 }
-                            } catch (_: Exception) {
-                                null
                             }
+                                .getOrNull()
                         }
                     if (files.isNullOrEmpty()) {
                         val isUnreadable = files == null

@@ -67,19 +67,19 @@ internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout =
     cachedLayout?.takeIf { it.first == diagram }?.second
         ?: computeSequenceLayout(diagram).also { cachedLayout = diagram to it }
 
+private fun firstYByTarget(
+    messages: List<SequenceMessage>,
+    type: SequenceMessageType,
+): Map<String, Float> =
+    messages
+        .filter { !it.isSelfMessage && it.type == type }
+        .distinctBy { it.targetId }
+        .associate { it.targetId to it.y }
+
 private fun computeSequenceLayout(diagram: SequenceDiagram): SequenceLayout {
     val messages = diagram.messages.sortedBy { it.y }
-    val createdAt = HashMap<String, Float>()
-    val destroyedAt = HashMap<String, Float>()
-    messages
-        .filter { !it.isSelfMessage }
-        .forEach {
-            when (it.type) {
-                SequenceMessageType.CREATE -> createdAt.getOrPut(it.targetId) { it.y }
-                SequenceMessageType.DESTROY -> destroyedAt.getOrPut(it.targetId) { it.y }
-                else -> {}
-            }
-        }
+    val createdAt = firstYByTarget(messages, SequenceMessageType.CREATE)
+    val destroyedAt = firstYByTarget(messages, SequenceMessageType.DESTROY)
     val heads =
         diagram.lifelines.associate {
             val height = it.type.headHeight

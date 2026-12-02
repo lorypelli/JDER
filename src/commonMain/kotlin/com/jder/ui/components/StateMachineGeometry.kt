@@ -437,14 +437,12 @@ private fun edgeWithLabels(
 private fun freeDirection(occupied: List<Float>, preferred: Float, clearance: Float): Float {
     if (occupied.none { angleBetween(it, preferred) < clearance }) return preferred
     val sorted = occupied.map(::normalizeAngle).sorted()
-    var bestStart = sorted.last()
-    var bestGap = sorted.first() + TWO_PI - sorted.last()
-    sorted.zipWithNext { a, b ->
-        if (b - a > bestGap) {
-            bestGap = b - a
-            bestStart = a
+    val (bestStart, bestGap) =
+        sorted.zipWithNext().fold(sorted.last() to sorted.first() + TWO_PI - sorted.last()) {
+            best,
+            (a, b) ->
+            if (b - a > best.second) a to b - a else best
         }
-    }
     return bestStart + bestGap / 2
 }
 

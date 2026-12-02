@@ -7,20 +7,13 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 
-fun <T> DiagramFileRepository<T>.saveDiagram(diagram: T, file: File): Result<Unit> =
-    try {
-        file.writeBytesAtomically(encodeDiagram(diagram).toByteArray())
-        Result.success(Unit)
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
+fun <T> DiagramFileRepository<T>.saveDiagram(diagram: T, file: File): Result<Unit> = runCatching {
+    file.writeBytesAtomically(encodeDiagram(diagram).toByteArray())
+}
 
-fun <T> DiagramFileRepository<T>.loadDiagram(file: File): Result<T> =
-    try {
-        Result.success(decodeDiagram(file.readText()))
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
+fun <T> DiagramFileRepository<T>.loadDiagram(file: File): Result<T> = runCatching {
+    decodeDiagram(file.readText())
+}
 
 fun detectDiagramType(file: File): DiagramType? = detectDiagramType(file.readText())
 

@@ -70,6 +70,8 @@ class DiagramMenuCommands(
 
 class DiagramMenuHost {
     var commands by mutableStateOf<DiagramMenuCommands?>(null)
+
+    fun flushAutoSave(): Boolean = commands?.flushAutoSave?.invoke() != false
 }
 
 val LocalDiagramMenuHost = staticCompositionLocalOf<DiagramMenuHost?> { null }

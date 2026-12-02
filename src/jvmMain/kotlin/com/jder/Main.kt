@@ -108,8 +108,7 @@ fun main(args: Array<String>) {
             currentType = type
         }
         fun requestExit() {
-            val isFlushed = menuHost.commands?.flushAutoSave?.invoke() != false
-            if (!isFlushed || workspace.hasUnsavedChanges) {
+            if (!menuHost.flushAutoSave() || workspace.hasUnsavedChanges) {
                 showExitDialog = true
             } else {
                 exitApplication()

@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalFontFamilyResolver
+import androidx.compose.ui.platform.LocalLocaleList
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -19,6 +20,7 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -55,14 +57,22 @@ internal fun diagramTextStyle(
 @Composable
 internal fun rememberDiagramTextMeasurer(): TextMeasurer {
     val fontFamilyResolver = LocalFontFamilyResolver.current
-    return remember(fontFamilyResolver) {
-        TextMeasurer(fontFamilyResolver, Density(1f), LayoutDirection.Ltr, TEXT_MEASURER_CACHE_SIZE)
+    val localeList = LocalLocaleList.current
+    return remember(fontFamilyResolver, localeList) {
+        TextMeasurer(
+            fontFamilyResolver,
+            localeList,
+            Density(1f),
+            LayoutDirection.Ltr,
+            TEXT_MEASURER_CACHE_SIZE,
+        )
     }
 }
 
 internal fun createDiagramTextMeasurer(): TextMeasurer =
     TextMeasurer(
         createFontFamilyResolver(),
+        LocaleList.Empty,
         Density(1f),
         LayoutDirection.Ltr,
         TEXT_MEASURER_CACHE_SIZE,

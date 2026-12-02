@@ -28,13 +28,20 @@ internal fun writeAutoSave(type: DiagramType, autoSave: AutoSave) =
     setLocalStorageItem(autoSaveKey(type), Json.encodeToString(AutoSave.serializer(), autoSave))
 
 internal fun removeAutoSave(type: DiagramType) {
-    runCatching { removeLocalStorageItem(autoSaveKey(type)) }
+    if (readAutoSave(type) == null) return
+    try {
+        removeLocalStorageItem(autoSaveKey(type))
+    } catch (e: Throwable) {
+        Toasts.error(FileStrings.AUTO_SAVE_FAILED, e)
+    }
 }
 
 internal fun disableAutoSave(type: DiagramType) {
-    readAutoSave(type)?.let {
-        runCatching { writeAutoSave(type, AutoSave(it.fileName, false, it.diagram)) }
-            .onFailure { error -> Toasts.error(FileStrings.AUTO_SAVE_FAILED, error) }
+    val autoSave = readAutoSave(type) ?: return
+    try {
+        writeAutoSave(type, AutoSave(autoSave.fileName, false, autoSave.diagram))
+    } catch (e: Throwable) {
+        Toasts.error(FileStrings.AUTO_SAVE_FAILED, e)
     }
 }
 

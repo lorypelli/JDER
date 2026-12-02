@@ -6,7 +6,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.jder.domain.model.DiagramType
 import com.jder.strings.AppStrings
@@ -25,14 +24,13 @@ import com.jder.web.syncCursor
 import com.jder.web.warnBeforeUnload
 import kotlin.coroutines.cancellation.CancellationException
 
-@OptIn(ExperimentalComposeUiApi::class)
 fun main() {
     val workspace = DiagramWorkspace()
     val menuHost = DiagramMenuHost()
     restoreAutoSaves(workspace)
-    onPageHidden { menuHost.commands?.flushAutoSave?.invoke() }
+    onPageHidden { menuHost.flushAutoSave() }
     warnBeforeUnload {
-        menuHost.commands?.flushAutoSave?.invoke()
+        menuHost.flushAutoSave()
         workspace.hasUnsavedChanges
     }
     ComposeViewport("app") {

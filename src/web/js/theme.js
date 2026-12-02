@@ -56,24 +56,31 @@ const tint = (surface, primary, elevation) => {
 };
 
 const applyPalette = (palette) => {
-    for (const mode of modes) {
-        const colors = Object.fromEntries(
+    modes.map((mode) => {
+        const base = Object.fromEntries(
             roles.map((role, i) => [role, toRgb(palette[mode][i])]),
         );
-        for (const [role, elevation] of Object.entries(containerElevations)) {
-            colors[role] = tint(surfaceOf(mode), colors.primary, elevation);
-        }
-        colors['inverse-primary'] = toRgb(
-            palette[mode == 'light' ? 'dark' : 'light'][0],
+        const containers = Object.fromEntries(
+            Object.entries(containerElevations).map(([role, elevation]) => [
+                role,
+                tint(surfaceOf(mode), base.primary, elevation),
+            ]),
         );
-        colors['surface-tint-color'] = colors.primary;
-        for (const [role, rgb] of Object.entries(colors)) {
+        const colors = {
+            ...base,
+            ...containers,
+            'inverse-primary': toRgb(
+                palette[mode == 'light' ? 'dark' : 'light'][0],
+            ),
+            'surface-tint-color': base.primary,
+        };
+        return Object.entries(colors).map(([role, rgb]) =>
             root.style.setProperty(
                 `--mdui-color-${role}-${mode}`,
                 rgb.join(', '),
-            );
-        }
-    }
+            ),
+        );
+    });
     root.style.setProperty('--palette-swatch', `#${palette.light[0]}`);
 };
 
@@ -138,7 +145,7 @@ const applyCursor = ({ isDark, selected }) => {
         }),
     );
     showCursor(root, 'default');
-    cursorRoles.forEach((role, el) => showCursor(el, role));
+    [...cursorRoles].map(([el, role]) => showCursor(el, role));
 };
 
 const readSaved = () => ({
