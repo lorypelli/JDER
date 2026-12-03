@@ -33,7 +33,6 @@ body > div {
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 1rem;
         text-align: center;
         color-scheme: light dark;
         background-color: Window;

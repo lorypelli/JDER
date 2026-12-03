@@ -20,6 +20,11 @@ body {
     line-height: 1.5rem;
 }
 
+body > div {
+    height: 100dvh;
+    overflow: hidden;
+}
+
 .loading {
     position: fixed;
     inset: 0;
