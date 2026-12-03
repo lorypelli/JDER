@@ -434,7 +434,7 @@ admin.use('/api/*', async (ctx, next) => {
 admin.get('/api/messages', async (ctx) => {
     const offset = Number(ctx.req.query('offset') || 0);
     if (!Number.isInteger(offset) || offset < 0) {
-        throw new HTTPException(400);
+        return ctx.body(null, 400);
     }
     const query = new URLSearchParams({
         mailbox: 'INBOX',
@@ -479,7 +479,7 @@ admin.post('/api/messages/:id{[0-9]+}/reply', async (ctx) => {
         !replyAddress.test(msg.reply.to) ||
         !isName(sender)
     ) {
-        throw new HTTPException(400);
+        return ctx.body(null, 400);
     }
     await deliver(ctx, msg, await conversation(ctx, msg), {
         name: sender,
@@ -499,7 +499,7 @@ admin.post('/api/messages/:id{[0-9]+}/reply', async (ctx) => {
 admin.post('/webhook', async (ctx) => {
     const body = await ctx.req.text();
     if (!(await signed(ctx, body))) {
-        throw new HTTPException(401);
+        return ctx.body(null, 401);
     }
     const { event, message } = JSON.parse(body);
     if (event != 'message.received') {
