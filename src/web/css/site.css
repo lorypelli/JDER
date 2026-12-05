@@ -53,6 +53,19 @@ body {
     }
 }
 
+.mdui-theme-light {
+    --palette-text: var(--palette-text-light);
+}
+
+.mdui-theme-dark {
+    --palette-text: var(--palette-text-dark);
+}
+
+mdui-button:not([variant="filled"], [variant="tonal"]),
+mdui-text-field {
+    --mdui-color-primary: var(--palette-text);
+}
+
 ::selection,
 mdui-text-field::part(input)::selection {
     background-color: rgba(var(--mdui-color-primary), 0.4);

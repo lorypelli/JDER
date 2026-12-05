@@ -134,7 +134,6 @@ Object.assign(styles, {
     },
     bubbleDate: {
         alignSelf: 'flex-end',
-        opacity: 0.75,
         ...typescale('label-small'),
         lineHeight: '1rem',
     },

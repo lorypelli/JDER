@@ -41,11 +41,43 @@ const containerElevations = {
 const toRgb = (hex) =>
     [0, 2, 4].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
 
-const surfaceOf = (mode) =>
+const colorOf = (name, mode) =>
     getComputedStyle(root)
-        .getPropertyValue(`--mdui-color-surface-${mode}`)
+        .getPropertyValue(`--mdui-color-${name}-${mode}`)
         .split(',')
         .map(Number);
+
+const channel = (value) => {
+    const unit = value / 255;
+    return unit <= 0.03928 ? unit / 12.92 : ((unit + 0.055) / 1.055) ** 2.4;
+};
+
+const luminance = ([red, green, blue]) =>
+    0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
+
+const contrast = (first, second) => {
+    const [lighter, darker] = [luminance(first), luminance(second)].sort(
+        (a, b) => b - a,
+    );
+    return (lighter + 0.05) / (darker + 0.05);
+};
+
+const minContrast = 4.5;
+const blackAndWhite = [
+    [0, 0, 0],
+    [255, 255, 255],
+];
+
+const readableOn = (color, background) =>
+    contrast(color, background) >= minContrast
+        ? color
+        : blackAndWhite.reduce((best, candidate) =>
+              contrast(candidate, background) > contrast(best, background)
+                  ? candidate
+                  : best,
+          );
+
+const families = ['primary', 'secondary', 'tertiary'];
 
 const tint = (surface, primary, elevation) => {
     const alpha =
@@ -57,15 +89,47 @@ const tint = (surface, primary, elevation) => {
 
 const applyPalette = (palette) => {
     modes.map((mode) => {
-        const base = Object.fromEntries(
+        const original = Object.fromEntries(
             roles.map((role, i) => [role, toRgb(palette[mode][i])]),
         );
+        const base = {
+            ...original,
+            ...Object.fromEntries(
+                families.flatMap((name) => [
+                    [
+                        `on-${name}`,
+                        readableOn(original[`on-${name}`], original[name]),
+                    ],
+                    [
+                        `on-${name}-container`,
+                        readableOn(
+                            original[`on-${name}-container`],
+                            original[`${name}-container`],
+                        ),
+                    ],
+                ]),
+            ),
+        };
+        const surface = colorOf('surface', mode);
         const containers = Object.fromEntries(
             Object.entries(containerElevations).map(([role, elevation]) => [
                 role,
-                tint(surfaceOf(mode), base.primary, elevation),
+                tint(surface, base.primary, elevation),
             ]),
         );
+        const backgrounds = [
+            colorOf('background', mode),
+            surface,
+            ...Object.values(containers),
+        ];
+        const text = [
+            original.primary,
+            original['on-primary-container'],
+            colorOf('on-background', mode),
+        ].find((color) =>
+            backgrounds.every((bg) => contrast(color, bg) >= minContrast),
+        );
+        root.style.setProperty(`--palette-text-${mode}`, text.join(', '));
         const colors = {
             ...base,
             ...containers,

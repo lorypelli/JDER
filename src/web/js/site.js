@@ -24,7 +24,7 @@ const card = (basis) => ({ flex: `1 1 ${basis}`, minWidth: 0 });
 const styles = {
     none: { display: 'none' },
     brand: { color: 'inherit', textDecoration: 'none' },
-    link: primary,
+    link: { color: 'rgb(var(--palette-text))' },
     glyph: { fill: 'currentColor', width: '1.125rem', height: '1.125rem' },
     icon: { fill: 'currentColor', width: '1.5rem', height: '1.5rem' },
     rays: { fill: 'none', stroke: 'currentColor', strokeWidth: 2 },
