@@ -372,7 +372,12 @@ const messageItem = (item) => {
                         { style: [styles.ellipsis, !seen && styles.unread] },
                         title,
                     ),
-                    !seen && h('span', { style: styles.unreadDot }),
+                    !seen &&
+                        h(
+                            'span',
+                            { style: styles.unreadDot },
+                            hidden('Da leggere'),
+                        ),
                 ]),
                 h(
                     'span',
@@ -548,6 +553,7 @@ const email = (html) =>
     h('iframe', {
         key: inbox.message.item.id,
         sandbox: 'allow-same-origin',
+        title: 'Contenuto del messaggio',
         src: '/email',
         style: styles.email,
         onLoad: ({ target }) => showEmail(target, html),

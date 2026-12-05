@@ -123,6 +123,7 @@ const svg = (paths, props = {}) =>
         'svg',
         {
             viewBox: '0 0 24 24',
+            'aria-hidden': true,
             ...props,
             style: [styles.glyph, props.style],
         },
@@ -164,6 +165,7 @@ const paletteMenu = () =>
     h('mdui-dropdown', { placement: 'bottom-end' }, [
         h('mdui-button-icon', { slot: 'trigger' }, [
             h('span', {
+                'aria-hidden': true,
                 style: [
                     styles.swatch,
                     { backgroundColor: 'var(--palette-swatch)' },
@@ -183,6 +185,7 @@ const paletteMenu = () =>
                 h('mdui-menu-item', { value: palette.id }, [
                     h('span', {
                         slot: 'icon',
+                        'aria-hidden': true,
                         style: [
                             styles.swatch,
                             { backgroundColor: `#${palette.light[0]}` },
@@ -196,19 +199,23 @@ const paletteMenu = () =>
 
 const themeButton = () =>
     h('mdui-button-icon', { onClick: toggleTheme }, [
-        h('svg', { viewBox: '0 0 24 24', style: styles.icon }, [
-            h('g', { style: state.isDark && styles.none }, [
-                h('circle', { cx: 12, cy: 12, r: 4.2 }),
+        h(
+            'svg',
+            { viewBox: '0 0 24 24', 'aria-hidden': true, style: styles.icon },
+            [
+                h('g', { style: state.isDark && styles.none }, [
+                    h('circle', { cx: 12, cy: 12, r: 4.2 }),
+                    h('path', {
+                        style: styles.rays,
+                        d: 'M18 12h4.2M16.24 16.24l2.97 2.97M12 18v4.2M7.76 16.24l-2.97 2.97M6 12H1.8M7.76 7.76 4.79 4.79M12 6V1.8M16.24 7.76l2.97-2.97',
+                    }),
+                ]),
                 h('path', {
-                    style: styles.rays,
-                    d: 'M18 12h4.2M16.24 16.24l2.97 2.97M12 18v4.2M7.76 16.24l-2.97 2.97M6 12H1.8M7.76 7.76 4.79 4.79M12 6V1.8M16.24 7.76l2.97-2.97',
+                    style: !state.isDark && styles.none,
+                    d: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
                 }),
-            ]),
-            h('path', {
-                style: !state.isDark && styles.none,
-                d: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
-            }),
-        ]),
+            ],
+        ),
         hidden(state.isDark ? 'Tema Chiaro' : 'Tema Scuro'),
     ]);
 
@@ -230,7 +237,11 @@ const links = () => [
 const appBar = ({ links = [], account = adminButton() }) =>
     h(
         'mdui-top-app-bar',
-        { 'scroll-behavior': 'elevate', style: styles.appBar },
+        {
+            role: 'banner',
+            'scroll-behavior': 'elevate',
+            style: styles.appBar,
+        },
         [
             location.pathname != '/' && homeButton(),
             h('mdui-top-app-bar-title', [
@@ -291,6 +302,12 @@ const field = (model, key, props) =>
         name: key,
         value: model[key],
         disabled: model.sending,
+        ref: (el) =>
+            el?.updateComplete.then(() => {
+                el.renderRoot
+                    .querySelector('.input')
+                    .setAttribute('aria-label', props.label);
+            }),
         onInput: (e) => {
             model[key] = e.target.value;
         },
@@ -298,7 +315,7 @@ const field = (model, key, props) =>
     });
 
 const outcome = ({ icon: paths, color, title, text, action, onClick }) =>
-    h('div', { style: styles.outcome }, [
+    h('div', { role: 'status', style: styles.outcome }, [
         svg(paths, { style: [color, styles.outcomeIcon] }),
         h('h3', { style: styles.outcomeTitle }, title),
         h('p', { style: styles.formText }, text),
