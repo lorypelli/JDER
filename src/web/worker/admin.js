@@ -4,6 +4,7 @@ import { deleteCookie, getCookie, setCookie } from 'hono/cookie';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 import { jwt, sign, verifyWithJwks } from 'hono/jwt';
+import { secureHeaders } from 'hono/secure-headers';
 import PostalMime, { addressParser, decodeWords } from 'postal-mime';
 import { LogLevel, WorkerMailer } from 'worker-mailer';
 
@@ -368,6 +369,7 @@ const identify = async (ctx) => {
 
 const admin = new Hono();
 
+admin.use(secureHeaders());
 admin.use(csrf());
 
 admin.get('/login', async (ctx) => {

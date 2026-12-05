@@ -135,7 +135,16 @@ const icon = (paths) => svg(paths, { style: styles.icon });
 const hidden = (text) => h('span', { style: styles.hidden }, text);
 
 const link = (href, text) =>
-    h('a', { href, target: '_blank', style: styles.link }, text);
+    h(
+        'a',
+        {
+            href,
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            style: styles.link,
+        },
+        text,
+    );
 
 const section = (title, content) =>
     h('section', { style: styles.section }, [
@@ -228,7 +237,12 @@ const links = () => [
         h('mdui-button', { variant: 'text', href: '/app/' }, 'Versione Web'),
         h(
             'mdui-button',
-            { variant: 'text', href: '/guida.pdf', target: '_blank' },
+            {
+                variant: 'text',
+                href: '/guida.pdf',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            },
             'Guida',
         ),
     ]),

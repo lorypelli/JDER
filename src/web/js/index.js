@@ -116,7 +116,12 @@ const outcomes = {
 const formTab = () =>
     h(
         'a',
-        { href: 'https://polpomail.com', target: '_blank', style: styles.tab },
+        {
+            href: 'https://polpomail.com',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            style: styles.tab,
+        },
         'Modulo fornito da Polpo Mail',
     );
 
@@ -356,7 +361,12 @@ const actions = () => [
         ]),
         h(
             'mdui-button',
-            { variant: 'outlined', href: '/guida.pdf', target: '_blank' },
+            {
+                variant: 'outlined',
+                href: '/guida.pdf',
+                target: '_blank',
+                rel: 'noopener noreferrer',
+            },
             [svg(icons.book, { slot: 'icon' }), 'Guida Utente'],
         ),
     ]),
@@ -399,6 +409,7 @@ const screenshot = ({ key, example, title, alt }) => {
                 {
                     href: `/screenshots/${key}-${state.isDark ? 'dark' : 'light'}.png`,
                     target: '_blank',
+                    rel: 'noopener noreferrer',
                 },
                 [img('light', 'chiaro'), img('dark', 'scuro')],
             ),
