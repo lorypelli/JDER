@@ -15,7 +15,7 @@ app.get('/download/JDER.jar', async (ctx) => {
     const res = await fetch(`${repo}/releases/download/JDER/JDER.jar`, {
         method: ctx.req.method,
     });
-    return res.ok ? res : ctx.redirect(`${repo}/releases/latest`);
+    return res.ok ? res : ctx.redirect(`${repo}/releases/tag/JDER`);
 });
 
 app.route('/admin', admin);

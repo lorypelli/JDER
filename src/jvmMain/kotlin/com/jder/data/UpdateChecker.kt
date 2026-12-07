@@ -15,13 +15,13 @@ import java.time.Duration
 import java.util.HexFormat
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 private val latestReleaseUrl =
     "https://api.github.com/repos/${sharedValue("repository").substringAfter("github.com/")}" +
         "/releases/latest"
+private const val DOWNLOAD_URL = "https://jder.it/download/JDER.jar"
 private val requestTimeout = Duration.ofSeconds(10)
 
 private val releaseJson = Json { ignoreUnknownKeys = true }
@@ -33,7 +33,6 @@ private class GitHubAsset(
     val name: String,
     val size: Long,
     val digest: String? = null,
-    @SerialName("browser_download_url") val downloadUrl: String,
 )
 
 object UpdateChecker {
@@ -47,7 +46,7 @@ object UpdateChecker {
         val isDifferent =
             asset.size != jar.length() ||
                 (remoteSha256 != null && !remoteSha256.equals(sha256(jar), ignoreCase = true))
-        return if (isDifferent) asset.downloadUrl else null
+        return if (isDifferent) DOWNLOAD_URL else null
     }
 
     private fun runningJar(): File? {

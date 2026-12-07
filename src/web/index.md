@@ -12,7 +12,7 @@ url: https://jder.it/
 
 ## Il Tuo Editor di Diagrammi Moderno
 
-Nuova versione del software di [Alessandro Ballini](https://ballini.it/Software/ProgER), poi successivamente ripresa da [Gianvito Pio](https://gianvitopio.wordpress.com/jder), con una veste grafica più moderna e correzione di vari errori, riscritta completamente in Kotlin e Compose.
+Nuova versione del software di [Alessandro Ballini](https://ballini.it/Software/ProgER/), poi successivamente ripresa da [Gianvito Pio](https://gianvitopio.wordpress.com/jder/), con una veste grafica più moderna e correzione di vari errori, riscritta completamente in Kotlin e Compose.
 
 Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser. L'app desktop richiede Java 21 o superiore.
 

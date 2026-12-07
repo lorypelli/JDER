@@ -7,10 +7,10 @@
 **Java Diagrammi E/R** — editor gratuito e open source per diagrammi Entità-Relazione, schemi logici, diagrammi delle classi, dei casi d'uso, di sequenza e logici, e macchine a stati finiti di Mealy e di Moore.
 
 [![Website](https://img.shields.io/badge/Website-jder.it-blue?style=for-the-badge)](https://jder.it/)
-[![GitHub Release](https://img.shields.io/github/v/release/LoryPelli/JDER?style=for-the-badge)](https://github.com/LoryPelli/JDER/releases/latest)
+[![GitHub Release](https://img.shields.io/github/v/release/LoryPelli/JDER?style=for-the-badge)](https://github.com/LoryPelli/JDER/releases/tag/JDER)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.4-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
-[![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-orange?style=for-the-badge&logo=jetpackcompose)](https://www.jetbrains.com/lp/compose-multiplatform)
+[![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-orange?style=for-the-badge&logo=jetpackcompose)](https://kotlinlang.org/compose-multiplatform/)
 
 [**Apri nel browser**](https://jder.it/app/) · [**Scarica**](https://jder.it/download) · [**Guida utente (PDF)**](https://jder.it/guida.pdf) · [**Sito web**](https://jder.it/) · [**Segnala un problema**](https://github.com/LoryPelli/JDER/issues)
 
@@ -153,7 +153,7 @@
 
 ## Panoramica
 
-JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del software creato da [Alessandro Ballini](https://ballini.it/Software/ProgER) e successivamente mantenuto da [Gianvito Pio](https://gianvitopio.wordpress.com/jder), con un'interfaccia Material 3, nuovi tipi di diagramma e diversi errori corretti.
+JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del software creato da [Alessandro Ballini](https://ballini.it/Software/ProgER/) e successivamente mantenuto da [Gianvito Pio](https://gianvitopio.wordpress.com/jder/), con un'interfaccia Material 3, nuovi tipi di diagramma e diversi errori corretti.
 
 - **Otto tipi di diagramma**, ognuno nella sua scheda
 - **Desktop e browser**: un solo `JDER.jar` per Windows, macOS e Linux, oppure [jder.it/app/](https://jder.it/app/) senza installare nulla
@@ -170,7 +170,7 @@ Apri [jder.it/app/](https://jder.it/app/): non servono né Java né installazion
 ### App desktop
 
 1. Installa **Java 21** o una versione successiva. Sono supportati Windows (x64), macOS (Intel e Apple Silicon) e Linux (x64 e ARM).
-2. Scarica `JDER.jar` dalla [pagina di download](https://jder.it/download) o dall'[ultima release](https://github.com/LoryPelli/JDER/releases/latest).
+2. Scarica `JDER.jar` dalla [pagina di download](https://jder.it/download) o dall'[ultima release](https://github.com/LoryPelli/JDER/releases/tag/JDER).
 3. Aprilo con un doppio clic, oppure da terminale:
 
 ```bash
@@ -320,7 +320,7 @@ Su [jder.it/app/](https://jder.it/app/) ci sono gli stessi diagrammi, strumenti 
 Servono il JDK 21 o successivo e, per il sito e la web app, [pnpm](https://pnpm.io/).
 
 ```bash
-git clone https://github.com/LoryPelli/JDER.git
+git clone https://github.com/LoryPelli/JDER
 cd JDER
 pnpm install
 ```
@@ -374,14 +374,14 @@ vite/                                # Pagina e configurazione della web app
 | Tecnologia                                                                                       | Utilizzo                         |
 | ------------------------------------------------------------------------------------------------ | -------------------------------- |
 | [Kotlin](https://kotlinlang.org/) e Java 21                                                      | Linguaggio e piattaforma desktop |
-| [Compose Multiplatform](https://www.jetbrains.com/lp/compose-multiplatform)                      | Interfaccia                      |
+| [Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/)                           | Interfaccia                      |
 | [Material 3](https://m3.material.io/)                                                            | Sistema di design                |
 | [Kotlin/Wasm](https://kotlinlang.org/docs/wasm-overview.html) e [Vite](https://vite.dev/)        | Versione web                     |
 | [Skia](https://skia.org/)                                                                        | Disegno ed esportazione PNG      |
 | [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)                         | File JSON                        |
 | [Gradle](https://gradle.org/)                                                                    | Build                            |
-| [Cloudflare Workers](https://workers.cloudflare.com/) e [Hono](https://hono.dev/)                | Hosting e backend del sito       |
-| [mdui](https://www.mdui.org/) e [Vue](https://vuejs.org/)                                        | Pagine del sito                  |
+| [Cloudflare Workers](https://www.cloudflare.com/products/workers/) e [Hono](https://hono.dev/)   | Hosting e backend del sito       |
+| [mdui](https://www.mdui.org/it/) e [Vue](https://vuejs.org/)                                     | Pagine del sito                  |
 | [Roboto](https://github.com/googlefonts/roboto-3-classic) e [Noto](https://notofonts.github.io/) | Font di app e sito               |
 
 ## Storia, crediti e licenza
@@ -391,7 +391,7 @@ vite/                                # Pagina e configurazione della web app
 - **2009-2010**: Gianvito Pio lo estende fino alla versione 1.41, con l'esportazione PNG, più attributi e i costrutti spaziali
 - **2025**: LoryPelli lo riscrive da zero in Kotlin e Compose, con nuovi tipi di diagramma e la versione web
 
-Grazie ad **Alessandro Ballini** ([JDER originale](https://ballini.it/Software/ProgER)) e **Gianvito Pio** ([versione successiva](https://gianvitopio.wordpress.com/jder)).
+Grazie ad **Alessandro Ballini** ([JDER originale](https://ballini.it/Software/ProgER/)) e **Gianvito Pio** ([versione successiva](https://gianvitopio.wordpress.com/jder/)).
 
 Domande e suggerimenti: il modulo **Contatti** su [jder.it](https://jder.it/), [support@jder.it](mailto:support@jder.it) o le [issue](https://github.com/LoryPelli/JDER/issues).
 

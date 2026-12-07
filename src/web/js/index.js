@@ -441,11 +441,11 @@ const home = () =>
             description: [
                 'Nuova versione del software di ',
                 link(
-                    'https://ballini.it/Software/ProgER',
+                    'https://ballini.it/Software/ProgER/',
                     'Alessandro Ballini',
                 ),
                 ', poi successivamente ripresa da ',
-                link('https://gianvitopio.wordpress.com/jder', 'Gianvito Pio'),
+                link('https://gianvitopio.wordpress.com/jder/', 'Gianvito Pio'),
                 ', con una veste grafica più moderna e correzione di vari errori, riscritta completamente in Kotlin e Compose',
             ],
             actions: actions(),
