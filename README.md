@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/web/jder_icon.png" alt="" width="96">
+<img src="src/web/icon.png" alt="" width="96">
 
 # JDER
 

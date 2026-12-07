@@ -272,7 +272,7 @@ const hero = ({ subtitle, title, description, actions = [] }) =>
     h('section', { style: styles.hero }, [
         h('img', {
             style: styles.heroIcon,
-            src: 'jder_icon.png',
+            src: 'icon.png',
             alt: 'Logo di JDER',
             width: 72,
             height: 72,

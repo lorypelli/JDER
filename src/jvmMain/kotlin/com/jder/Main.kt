@@ -91,7 +91,7 @@ fun main(args: Array<String>) {
     val startup = prepareStartupDiagram(options, ::openStartupDiagramAs)
     (options.jsonFile ?: options.pngFile)?.parentFile?.let { lastUsedDirectory = it }
     System.setProperty("apple.awt.application.name", "JDER")
-    setDockIcon("jder_icon.png")
+    setDockIcon("icon.png")
     application {
         val windowState = rememberWindowState(placement = WindowPlacement.Maximized)
         val desktopWindow = remember(windowState) { DesktopWindow(windowState) }
@@ -123,7 +123,7 @@ fun main(args: Array<String>) {
             onCloseRequest = { requestExit() },
             title = "JDER - Java Diagrammi E/R",
             state = windowState,
-            icon = remember { resourcePainter("jder_icon.png") },
+            icon = remember { resourcePainter("icon.png") },
         ) {
             window.minimumSize = Dimension(800, 600)
             val scheme =

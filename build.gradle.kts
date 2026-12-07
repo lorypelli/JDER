@@ -35,7 +35,7 @@ kotlin {
 compose.desktop.application {
     mainClass = "com.jder.MainKt"
     nativeDistributions {
-        val icon = file("src/web/jder_icon.png")
+        val icon = file("src/web/icon.png")
         macOS.iconFile = icon
         windows.iconFile = icon
         linux.iconFile = icon
@@ -48,7 +48,7 @@ spotless {
     }
 }
 tasks.named<ProcessResources>("jvmProcessResources") {
-    from("src/web/jder_icon.png")
+    from("src/web/icon.png")
     from("src/web/js/shared.js")
     from("src/web/screenshots") { into("screenshots") }
     from("src/web/fonts") { into("fonts") }

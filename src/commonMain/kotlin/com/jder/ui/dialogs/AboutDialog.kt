@@ -22,7 +22,7 @@ import com.jder.ui.utils.loadImageResource
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {
-    val icon by produceState<ImageBitmap?>(null) { value = loadImageResource("jder_icon.png") }
+    val icon by produceState<ImageBitmap?>(null) { value = loadImageResource("icon.png") }
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {

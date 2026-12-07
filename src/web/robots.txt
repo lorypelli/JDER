@@ -6,6 +6,7 @@ Allow: /index.md
 Allow: /download
 Allow: /app/
 Allow: /guida.pdf
+Allow: /og.png
 Allow: /screenshots/er-light.png
 Allow: /screenshots/er-dark.png
 Allow: /screenshots/relational-light.png
