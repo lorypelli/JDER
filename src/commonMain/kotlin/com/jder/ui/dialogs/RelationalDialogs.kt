@@ -158,8 +158,8 @@ private fun ColumnDialog(
                         it.isUnique ||
                         RelationalReference(table.id, it.id) == initialColumn?.reference)
             }
-            .map {
-                ReferenceOption(RelationalReference(table.id, it.id), "${table.name}.${it.name}")
+            .map { (id, name) ->
+                ReferenceOption(RelationalReference(table.id, id), "${table.name}.$name")
             }
     }
     val selectedOption = options.find { it.reference == reference }
@@ -225,7 +225,7 @@ private fun ColumnDialog(
                                 expanded = false
                             },
                         )
-                        options.forEach { (optionReference, label) ->
+                        options.forEach { [optionReference, label] ->
                             DropdownMenuItem(
                                 text = { Text(label) },
                                 onClick = {
@@ -377,14 +377,14 @@ fun ForeignKeyDialog(
                 onClick = {
                     target?.let { (id) ->
                         onConfirm(
-                            keyColumns.map {
+                            keyColumns.map { (val keyId = id, val type) ->
                                 RelationalColumn(
                                     id = newId(),
-                                    name = columnNames[it.id].orEmpty().trim(),
-                                    type = it.type,
+                                    name = columnNames[keyId].orEmpty().trim(),
+                                    type = type,
                                     isPrimaryKey = isPartOfPrimaryKey,
                                     isNullable = isNullable && !isPartOfPrimaryKey,
-                                    reference = RelationalReference(id, it.id),
+                                    reference = RelationalReference(id, keyId),
                                 )
                             },
                         )

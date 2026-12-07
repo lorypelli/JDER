@@ -54,12 +54,14 @@ object StateMachineAnalyzer {
 
     fun isConflict(cell: List<MachineTransition>, kind: StateMachineKind): Boolean =
         cell
-            .distinctBy { it.targetId to it.output.trim().takeIf { kind.hasTransitionOutputs } }
+            .distinctBy { (val targetId, val output) ->
+                targetId to output.trim().takeIf { kind.hasTransitionOutputs }
+            }
             .size > 1
 
     fun issues(diagram: StateMachineDiagram, kind: StateMachineKind): List<String> = buildList {
         if (diagram.states.isEmpty()) return@buildList
-        val names = diagram.states.associate { it.id to it.name }
+        val names = diagram.states.associate { (id, name) -> id to name }
         val initial = diagram.states.find { it.id == diagram.initialStateId }
         if (initial == null) {
             add(StateMachineStrings.missingInitialState(StateMachineStrings.SET_INITIAL_STATE))
@@ -83,7 +85,7 @@ object StateMachineAnalyzer {
         val unlabeled =
             diagram.transitions
                 .filter { it.inputSymbols.isEmpty() }
-                .map { "${names[it.sourceId]} → ${names[it.targetId]}" }
+                .map { (val sourceId, val targetId) -> "${names[sourceId]} → ${names[targetId]}" }
         if (unlabeled.isNotEmpty())
             add(StateMachineStrings.transitionsWithoutInput(summarize(unlabeled)))
         val withoutOutput =
@@ -184,9 +186,9 @@ object StateMachineAnalyzer {
                         isAccepted = false.takeIf { isRejected },
                     )
                 }
-                val transition = candidates.first()
+                (val targetId, val transitionOutput = output) = candidates.first()
                 val next =
-                    statesById[transition.targetId]
+                    statesById[targetId]
                         ?: return StateMachineRun(
                             initial,
                             steps,
@@ -194,7 +196,7 @@ object StateMachineAnalyzer {
                             StateMachineStrings.transitionToMissingState(index),
                         )
                 val output =
-                    if (kind.hasStateOutputs) current.output.trim() else transition.output.trim()
+                    if (kind.hasStateOutputs) current.output.trim() else transitionOutput.trim()
                 steps += SimulationStep(current, input, output, next)
                 outputs += if (kind.hasStateOutputs) next.output.trim() else output
                 current = next

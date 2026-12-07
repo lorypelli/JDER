@@ -201,7 +201,10 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
         edit { d ->
             d.copy(
                 actors = d.actors.filter { it.id != actorId },
-                relations = d.relations.filter { it.sourceId != actorId && it.targetId != actorId },
+                relations =
+                    d.relations.filter { (val sourceId, val targetId) ->
+                        sourceId != actorId && targetId != actorId
+                    },
             )
         }
         if (selectedActorId == actorId) selectedActorId = null
@@ -213,7 +216,9 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
             d.copy(
                 useCases = d.useCases.filter { it.id != useCaseId },
                 relations =
-                    d.relations.filter { it.sourceId != useCaseId && it.targetId != useCaseId },
+                    d.relations.filter { (val sourceId, val targetId) ->
+                        sourceId != useCaseId && targetId != useCaseId
+                    },
             )
         }
         if (selectedUseCaseId == useCaseId) selectedUseCaseId = null

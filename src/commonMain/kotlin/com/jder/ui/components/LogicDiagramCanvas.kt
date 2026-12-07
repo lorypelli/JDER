@@ -114,11 +114,11 @@ fun LogicDiagramCanvas(
                             it.copy(x = it.x + delta.x, y = it.y + delta.y)
                         }
                     }
-                    val source = wireSource ?: return
+                    val [sourceId, sourcePin] = wireSource ?: return
                     val candidate =
-                        logicPinAt(state.diagram, position)?.takeIf {
-                            it.id != source.componentId &&
-                                (it.pin == LogicPin.Output) != (source.pin == LogicPin.Output)
+                        logicPinAt(state.diagram, position)?.takeIf { (id, pin) ->
+                            id != sourceId &&
+                                (pin == LogicPin.Output) != (sourcePin == LogicPin.Output)
                         }
                     wirePreview = wirePreview?.let {
                         LogicWirePreview(
@@ -136,7 +136,7 @@ fun LogicDiagramCanvas(
                 override fun onDragEnd(position: Offset) {
                     wireSource?.let { source ->
                         val target =
-                            wirePreview?.target?.let { LogicEndpoint(it.id, it.pin) }
+                            wirePreview?.target?.let { (id, pin) -> LogicEndpoint(id, pin) }
                                 ?: hitTestLogicDiagram(state.diagram, position).toEndpoint()
                         if (target != null && target.componentId != source.componentId) {
                             connectLogic(state, source, target, position)

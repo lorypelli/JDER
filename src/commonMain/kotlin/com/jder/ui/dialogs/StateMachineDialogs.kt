@@ -204,16 +204,16 @@ fun TransitionTableDialog(
         remember(diagram, kind, Localization.language) {
             StateMachineAnalyzer.issues(diagram, kind)
         }
-    val names = remember(diagram) { diagram.states.associate { it.id to it.name } }
+    val names = remember(diagram) { diagram.states.associate { (id, name) -> id to name } }
     val hasStates = diagram.states.isNotEmpty()
     fun cellText(cell: List<MachineTransition>): String =
         if (cell.isEmpty()) MISSING
         else
             cell
-                .map {
-                    val target = names[it.targetId].orEmpty()
+                .map { (val targetId, val output) ->
+                    val target = names[targetId].orEmpty()
                     if (kind.hasTransitionOutputs) {
-                        "$target/${it.output.trim().ifEmpty { "?" }}"
+                        "$target/${output.trim().ifEmpty { "?" }}"
                     } else {
                         target
                     }
@@ -504,8 +504,8 @@ private fun simulationRows(run: StateMachineRun, kind: StateMachineKind): List<L
             }
         }
     if (!kind.hasStateOutputs) return rows.map { row -> row.map { it.ifEmpty { "?" } } }
-    val reached = run.reachedState ?: initial
-    val last = listOf("${run.steps.size}", reached.name, reached.output.trim(), MISSING, MISSING)
+    (val name, val output) = run.reachedState ?: initial
+    val last = listOf("${run.steps.size}", name, output.trim(), MISSING, MISSING)
     return (rows + listOf(last)).map { row -> row.map { it.ifEmpty { "?" } } }
 }
 

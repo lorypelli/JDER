@@ -41,7 +41,7 @@ private class CursorShape(val icon: PointerIcon, val path: String, val x: Int, v
 private class CursorMetrics(val size: Int, val padding: Float, val stroke: Float)
 
 private val metrics by lazy {
-    val (size, padding, stroke) = sharedList("cursorMetrics").map(String::toInt)
+    val [size, padding, stroke] = sharedList("cursorMetrics").map(String::toInt)
     CursorMetrics(size, padding.toFloat(), stroke.toFloat())
 }
 
@@ -55,7 +55,7 @@ fun FrameWindowScope.ThemedCursors() {
 private fun installCursors(color: Color, outline: Color): Cursor =
     sharedList("cursors")
         .associate {
-            val (role, path, x, y) = it.split('|')
+            val [role, path, x, y] = it.split('|')
             val shape = CursorShape(roles.getValue(role), path, x.toInt(), y.toInt())
             role to shape.install(color, outline)
         }

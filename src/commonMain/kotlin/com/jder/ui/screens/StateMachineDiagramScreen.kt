@@ -55,9 +55,9 @@ fun StateMachineDiagramScreen(
         mutableStateOf<ContextMenuRequest<StateMachineContextMenuType>?>(null)
     }
     fun stateName(stateId: String): String = state.machineState(stateId)?.name.orEmpty()
-    fun usedSymbols(sourceId: String, excludedId: String?): Set<String> =
+    fun usedSymbols(stateId: String, excludedId: String?): Set<String> =
         state.diagram.transitions
-            .filter { it.sourceId == sourceId && it.id != excludedId }
+            .filter { (id, sourceId) -> sourceId == stateId && id != excludedId }
             .flatMapTo(mutableSetOf()) { it.inputSymbols }
     fun editTransition(transitionId: String) {
         state.selectTransition(transitionId)
@@ -112,10 +112,10 @@ fun StateMachineDiagramScreen(
                         CustomIcons.FinalState,
                         enabled = machineState != null,
                     ) {
-                        machineState?.let {
-                            state.setFinalState(it.id, !it.isFinal)
+                        machineState?.let { (val id, val isFinal) ->
+                            state.setFinalState(id, !isFinal)
                             Toasts.success(
-                                if (it.isFinal) StateMachineStrings.STATE_REMOVED_FROM_FINAL
+                                if (isFinal) StateMachineStrings.STATE_REMOVED_FROM_FINAL
                                 else StateMachineStrings.FINAL_STATE_SET,
                             )
                         }

@@ -613,7 +613,7 @@ private fun ConnectionDialog(
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 IconLabel(
-                    if (entities.isEmpty()) Icons.Default.Close else Icons.Default.Close,
+                    Icons.Default.Close,
                     if (entities.isEmpty()) CommonStrings.CLOSE else CommonStrings.CANCEL,
                 )
             }

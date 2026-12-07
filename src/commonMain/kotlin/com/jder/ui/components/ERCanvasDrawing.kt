@@ -224,8 +224,8 @@ internal fun DrawScope.drawConnectionsForRelationship(
     val centerX = relationship.x + relationship.width / 2
     val centerY = relationship.y + relationship.height / 2
     val cardinalityColor = palette.tertiary
-    relationship.connections.forEach {
-        val entity = entitiesById[it.entityId] ?: return@forEach
+    relationship.connections.forEach { (entityId, cardinality) ->
+        val entity = entitiesById[entityId] ?: return@forEach
         val entityCenterX = entity.x + entity.width / 2
         val entityCenterY = entity.y + entity.height / 2
         drawLine(
@@ -236,7 +236,7 @@ internal fun DrawScope.drawConnectionsForRelationship(
         )
         val textLayoutResult =
             textMeasurer.measure(
-                text = it.cardinality.display,
+                text = cardinality.display,
                 style =
                     diagramTextStyle(
                         color = cardinalityColor,

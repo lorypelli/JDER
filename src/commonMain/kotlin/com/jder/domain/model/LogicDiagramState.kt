@@ -152,8 +152,9 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
         edit { d ->
             d.copy(
                 wires =
-                    d.wires.filterNot { it.targetId == targetId && it.targetPin == targetPin } +
-                        wire,
+                    d.wires.filterNot { (val to = targetId, val pin = targetPin) ->
+                        to == targetId && pin == targetPin
+                    } + wire,
             )
         }
         return true
@@ -179,7 +180,10 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
         edit { d ->
             d.copy(
                 components = d.components.filter { it.id != componentId },
-                wires = d.wires.filter { it.sourceId != componentId && it.targetId != componentId },
+                wires =
+                    d.wires.filter { (val sourceId, val targetId) ->
+                        sourceId != componentId && targetId != componentId
+                    },
             )
         }
         pruneSelection()

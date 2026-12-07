@@ -130,7 +130,7 @@ class RelationalDiagramState :
                             }
                         },
                 )
-                .withoutReferences { it.tableId == tableId && it.columnId == columnId }
+                .withoutReferences { it == RelationalReference(tableId, columnId) }
         }
         pruneSelection()
     }

@@ -296,10 +296,12 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
                 attributes = relationship.attributes,
                 documentation = relationship.documentation,
             )
-        val entity1CenterX = entity1?.let { it.x + it.width / 2 } ?: (centerX - 200f)
-        val entity1CenterY = entity1?.let { it.y + it.height / 2 } ?: centerY
-        val entity2CenterX = entity2?.let { it.x + it.width / 2 } ?: (centerX + 200f)
-        val entity2CenterY = entity2?.let { it.y + it.height / 2 } ?: centerY
+        val entity1CenterX =
+            entity1?.let { (val x, val width) -> x + width / 2 } ?: (centerX - 200f)
+        val entity1CenterY = entity1?.let { (val y, val height) -> y + height / 2 } ?: centerY
+        val entity2CenterX =
+            entity2?.let { (val x, val width) -> x + width / 2 } ?: (centerX + 200f)
+        val entity2CenterY = entity2?.let { (val y, val height) -> y + height / 2 } ?: centerY
         val rel1X = (entity1CenterX + centerX) / 2 - 60f
         val rel1Y = (entity1CenterY + centerY) / 2 - 60f
         val rel2X = (entity2CenterX + centerX) / 2 - 60f
@@ -314,7 +316,7 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
                     connections =
                         listOf(
                             Connection(entityId = newEntity.id, cardinality = Cardinality.ONE_ONE),
-                            Connection(entityId = conn1.entityId, cardinality = conn1.cardinality),
+                            conn1,
                         ),
                 ),
                 Relationship(
@@ -325,7 +327,7 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
                     connections =
                         listOf(
                             Connection(entityId = newEntity.id, cardinality = Cardinality.ONE_ONE),
-                            Connection(entityId = conn2.entityId, cardinality = conn2.cardinality),
+                            conn2,
                         ),
                 ),
             )

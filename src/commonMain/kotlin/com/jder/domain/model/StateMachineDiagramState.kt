@@ -90,7 +90,10 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
 
     fun addTransition(sourceId: String, targetId: String, input: String, output: String) {
         if (machineState(sourceId) == null || machineState(targetId) == null) return
-        val arrow = diagram.transitions.find { it.sourceId == sourceId && it.targetId == targetId }
+        val arrow =
+            diagram.transitions.find { (val from = sourceId, val to = targetId) ->
+                from == sourceId && to == targetId
+            }
         val transition =
             MachineTransition(
                 id = newId(),
@@ -166,8 +169,8 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
         val transition = transition(transitionId) ?: return
         if (transition.isLoop) return
         val reverseArrow =
-            diagram.transitions.find {
-                it.sourceId == transition.targetId && it.targetId == transition.sourceId
+            diagram.transitions.find { (val sourceId, val targetId) ->
+                sourceId == transition.targetId && targetId == transition.sourceId
             }
         updateTransition(transitionId) {
             it.copy(
@@ -222,7 +225,9 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
             d.copy(
                 states = d.states.filter { it.id != stateId },
                 transitions =
-                    d.transitions.filter { it.sourceId != stateId && it.targetId != stateId },
+                    d.transitions.filter { (val sourceId, val targetId) ->
+                        sourceId != stateId && targetId != stateId
+                    },
                 initialStateId = d.initialStateId?.takeIf { it != stateId },
             )
         }

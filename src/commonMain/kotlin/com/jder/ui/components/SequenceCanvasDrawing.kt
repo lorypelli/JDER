@@ -280,7 +280,7 @@ private fun DrawScope.drawLifelineHead(
     palette: DiagramPalette,
     textMeasurer: TextMeasurer,
 ) {
-    val lifeline = layout.lifeline
+    (val title = name, val type) = layout.lifeline
     val head = layout.head
     val selectedColor = palette.selected
     val color =
@@ -323,7 +323,7 @@ private fun DrawScope.drawLifelineHead(
             fontSize = 13.sp,
             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
         )
-    if (lifeline.type == SequenceLifelineType.OBJECT) {
+    if (type == SequenceLifelineType.OBJECT) {
         drawRect(color = palette.surface, topLeft = head.topLeft, size = head.size)
         if (isHovered && !isSelected) {
             drawRect(
@@ -340,7 +340,7 @@ private fun DrawScope.drawLifelineHead(
         )
         val name =
             textMeasurer.measureBlock(
-                text = lifeline.name,
+                text = title,
                 style = nameStyle,
                 maxWidth = head.width - 12f,
                 maxLines = 2,
@@ -350,14 +350,14 @@ private fun DrawScope.drawLifelineHead(
     }
     val centerX = head.center.x
     val nameTop =
-        if (lifeline.type == SequenceLifelineType.ACTOR) {
+        if (type == SequenceLifelineType.ACTOR) {
             drawStickFigure(centerX, head.top, color, strokeWidth)
             head.top + 52f
         } else {
-            drawStereotypeIcon(lifeline.type, centerX, head.top, color, strokeWidth, palette)
+            drawStereotypeIcon(type, centerX, head.top, color, strokeWidth, palette)
             head.top + 38f
         }
-    val name = textMeasurer.measureLine(lifeline.name, nameStyle, maxWidth = head.width)
+    val name = textMeasurer.measureLine(title, nameStyle, maxWidth = head.width)
     drawText(name, topLeft = Offset(centerX - name.size.width / 2f, nameTop))
 }
 

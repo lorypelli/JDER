@@ -129,7 +129,10 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
         edit { d ->
             d.copy(
                 classes = d.classes.filter { it.id != classId },
-                relations = d.relations.filter { it.sourceId != classId && it.targetId != classId },
+                relations =
+                    d.relations.filter { (val sourceId, val targetId) ->
+                        sourceId != classId && targetId != classId
+                    },
             )
         }
         if (selectedClassId == classId) selectedClassId = null

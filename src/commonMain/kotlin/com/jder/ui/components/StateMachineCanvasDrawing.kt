@@ -96,7 +96,7 @@ internal fun stateMachineDiagramBounds(
 
 internal fun DrawScope.drawTransitionPreview(shape: TransitionShape, palette: DiagramPalette) {
     val color = palette.selected
-    val (tip, direction) = shape.arrow()
+    val [tip, direction] = shape.arrow()
     drawTransitionShape(shape, color, Stroke(width = 2f, pathEffect = previewDash), tip, direction)
     drawArrowHead(tip, direction, color, null, size = TRANSITION_ARROW_SIZE)
 }

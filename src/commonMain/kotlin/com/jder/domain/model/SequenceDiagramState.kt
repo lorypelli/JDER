@@ -203,7 +203,9 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
             d.copy(
                 lifelines = d.lifelines.filter { it.id != lifelineId },
                 messages =
-                    d.messages.filter { it.sourceId != lifelineId && it.targetId != lifelineId },
+                    d.messages.filter { (val sourceId, val targetId) ->
+                        sourceId != lifelineId && targetId != lifelineId
+                    },
             )
         }
         pruneSelection()

@@ -74,7 +74,7 @@ private fun firstYByTarget(
     messages
         .filter { !it.isSelfMessage && it.type == type }
         .distinctBy { it.targetId }
-        .associate { it.targetId to it.y }
+        .associate { (val targetId, val y) -> targetId to y }
 
 private fun computeSequenceLayout(diagram: SequenceDiagram): SequenceLayout {
     val messages = diagram.messages.sortedBy { it.y }
@@ -106,7 +106,7 @@ private fun computeSequenceLayout(diagram: SequenceDiagram): SequenceLayout {
                 heads.values.maxOfOrNull { it.bottom + MIN_LIFELINE_LENGTH },
                 messages.maxOfOrNull { it.y + if (it.isSelfMessage) 84f else 60f },
                 activations.maxOfOrNull { it.bounds.bottom + 20f },
-                diagram.fragments.maxOfOrNull { it.y + it.height + 20f },
+                diagram.fragments.maxOfOrNull { (val y, val height) -> y + height + 20f },
             )
             .maxOrNull() ?: 0f
     val lifelines =

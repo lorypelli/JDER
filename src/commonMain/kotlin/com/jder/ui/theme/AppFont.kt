@@ -19,7 +19,7 @@ object AppFont {
             FontFamily(
                 coroutineScope {
                     fonts
-                        .map { (name, weight) ->
+                        .map { [name, weight] ->
                             async { fontFromBytes(name, readResource("fonts/$name.woff2"), weight) }
                         }
                         .awaitAll()

@@ -40,15 +40,15 @@ data class RelationalDiagram(
 fun RelationalDiagram.validateReferences() {
     val tablesById = tables.associateBy { it.id }
     val errors = mutableListOf<String>()
-    tables.forEach tableLoop@{ table ->
-        table.columns.forEach columnLoop@{ column ->
-            val (tableId, columnId) = column.reference ?: return@columnLoop
+    tables.forEach tableLoop@{ (val ownerId = id, val columns) ->
+        columns.forEach columnLoop@{ (val id, val reference) ->
+            val (tableId, columnId) = reference ?: return@columnLoop
             val referencedTable =
                 tablesById[tableId]
                     ?: run {
                         errors +=
                             RelationalStrings.columnReferencesMissingTable(
-                                "${table.id}.${column.id}",
+                                "$ownerId.$id",
                                 tableId,
                             )
                         return@columnLoop
@@ -56,7 +56,7 @@ fun RelationalDiagram.validateReferences() {
             if (referencedTable.columns.none { it.id == columnId }) {
                 errors +=
                     RelationalStrings.columnReferencesMissingColumn(
-                        "${table.id}.${column.id}",
+                        "$ownerId.$id",
                         "$tableId.$columnId",
                     )
             }
@@ -96,7 +96,7 @@ fun RelationalDiagram.foreignKey(columnId: String?): RelationalForeignKey? =
     foreignKeys().find { it.column.id == columnId }
 
 fun RelationalDiagram.qualifiedColumnName(reference: RelationalReference): String? {
-    val table = tables.find { it.id == reference.tableId } ?: return null
-    val column = table.columns.find { it.id == reference.columnId } ?: return null
-    return "${table.name}.${column.name}"
+    (val tableName = name, val columns) = tables.find { it.id == reference.tableId } ?: return null
+    val column = columns.find { it.id == reference.columnId } ?: return null
+    return "$tableName.${column.name}"
 }

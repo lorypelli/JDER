@@ -130,10 +130,10 @@ fun StateMachineDiagramCanvas(
                 override fun onDrag(position: Offset, delta: Offset) {
                     dragged?.let { handleStateMachineDrag(state, it, delta) }
                     draggedEdge?.let { reshapeTransitionArrow(state, it, position) }
-                    val preview = dragPreview ?: return
-                    val source = state.machineState(preview.sourceId) ?: return
+                    (val sourceId, val wasOutside = hasLeftSource) = dragPreview ?: return
+                    val source = state.machineState(sourceId) ?: return
                     val hasLeftSource =
-                        preview.hasLeftSource ||
+                        wasOutside ||
                             (position - source.center).getDistance() >
                                 MACHINE_STATE_RADIUS + MACHINE_RING_HIT
                     val target =

@@ -28,7 +28,7 @@ object ColorPalettes {
         row.split(' ').map { Color(0xFF000000 or it.toLong(16)) }
 
     private fun createPalette(row: String): ColorPalette {
-        val (id, italian, english, light, dark) = row.split('|')
+        val [id, italian, english, light, dark] = row.split('|')
         val lightColors = colors(light)
         val darkColors = colors(dark)
         return ColorPalette(

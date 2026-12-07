@@ -124,13 +124,15 @@ internal fun stateMachineLayout(
     val statesById = diagram.states.associateBy { it.id }
     val groups =
         diagram.transitions
-            .filter { it.sourceId in statesById && it.targetId in statesById }
+            .filter { (val sourceId, val targetId) ->
+                sourceId in statesById && targetId in statesById
+            }
             .groupBy { ArrowKey(it.sourceId, it.targetId, it.bend, it.loopAngle) }
-    val pairs = groups.keys.mapTo(mutableSetOf()) { it.sourceId to it.targetId }
+    val pairs = groups.keys.mapTo(mutableSetOf()) { (sourceId, targetId) -> sourceId to targetId }
     val occupied = mutableMapOf<String, MutableList<Float>>()
     fun angles(stateId: String) = occupied.getOrPut(stateId) { mutableListOf() }
     val edges = mutableListOf<TransitionEdge>()
-    groups.forEach { (key, transitions) ->
+    groups.forEach { [key, transitions] ->
         if (key.isLoop) return@forEach
         val source = statesById.getValue(key.sourceId)
         val target = statesById.getValue(key.targetId)
@@ -166,7 +168,7 @@ internal fun stateMachineLayout(
     groups.entries
         .filter { it.key.isLoop }
         .sortedBy { it.key.loopAngle == null }
-        .forEach { (key, transitions) ->
+        .forEach { [key, transitions] ->
             val state = statesById.getValue(key.sourceId)
             val stateAngles = angles(state.id)
             val angle =
@@ -340,7 +342,7 @@ private fun avoidingOffset(
     val constraints = mutableSetOf<Pair<Float, Float>>()
     var offset = 0f
     repeat(AVOID_ITERATIONS) {
-        val hits = obstacles.filter { (position, side) ->
+        val hits = obstacles.filter { [position, side] ->
             (position to side) !in constraints &&
                 abs(2 * position * (1 - position) * offset - side) < clearance
         }
@@ -348,7 +350,7 @@ private fun avoidingOffset(
         constraints += hits
         var above = 0f
         var below = 0f
-        constraints.forEach { (position, side) ->
+        constraints.forEach { [position, side] ->
             val factor = 2 * position * (1 - position)
             above = max(above, (side + clearance) / factor)
             below = min(below, (side - clearance) / factor)
@@ -416,12 +418,12 @@ private fun edgeWithLabels(
     val extent = abs(normal.x) * width / 2 + abs(normal.y) * height / 2
     val center = anchor + normal * (LABEL_GAP + extent)
     var top = center.y - height / 2
-    val labels = layouts.map { (id, layout) ->
+    val labels = layouts.map { [id, layout] ->
         val line = TransitionLabelLine(id, layout, Offset(center.x - layout.size.width / 2f, top))
         top += layout.size.height
         line
     }
-    val (tip, direction) = shape.arrow()
+    val [tip, direction] = shape.arrow()
     return TransitionEdge(
         transitionIds = transitions.map { it.id },
         sourceCenter = sourceCenter,
@@ -437,10 +439,10 @@ private fun edgeWithLabels(
 private fun freeDirection(occupied: List<Float>, preferred: Float, clearance: Float): Float {
     if (occupied.none { angleBetween(it, preferred) < clearance }) return preferred
     val sorted = occupied.map(::normalizeAngle).sorted()
-    val (bestStart, bestGap) =
+    val [bestStart, bestGap] =
         sorted.zipWithNext().fold(sorted.last() to sorted.first() + TWO_PI - sorted.last()) {
             best,
-            (a, b) ->
+            [a, b] ->
             if (b - a > best.second) a to b - a else best
         }
     return bestStart + bestGap / 2
