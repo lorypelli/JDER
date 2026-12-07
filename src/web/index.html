@@ -29,6 +29,12 @@
             content="https://jder.it/screenshots/er-light.png"
             property="og:image"
         >
+        <meta content="1600" property="og:image:width">
+        <meta content="900" property="og:image:height">
+        <meta
+            content="Un diagramma Entity-Relationship aperto in JDER"
+            property="og:image:alt"
+        >
         <meta content="summary_large_image" name="twitter:card">
         <meta
             content="JDER - Editor di Diagrammi ER, Schemi Logici, Use Case, Class, Sequenza, Logici e Macchine a Stati"
@@ -42,7 +48,16 @@
             content="https://jder.it/screenshots/er-light.png"
             name="twitter:image"
         >
+        <meta
+            content="Un diagramma Entity-Relationship aperto in JDER"
+            name="twitter:image:alt"
+        >
+        <meta content="Prezzo" name="twitter:label1">
+        <meta content="Gratis e open source" name="twitter:data1">
+        <meta content="Piattaforme" name="twitter:label2">
+        <meta content="Windows, macOS, Linux, Web" name="twitter:data2">
         <link rel="icon" href="jder_icon.png">
+        <link rel="apple-touch-icon" href="jder_icon.png">
         <link rel="canonical" href="https://jder.it/">
         <link rel="alternate" href="index.md" type="text/markdown">
         <link rel="preconnect" href="https://cdnjs.cloudflare.com/" crossorigin>
@@ -74,6 +89,88 @@
         ></script>
         <script src="js/site.js" defer></script>
         <script src="js/index.js" defer></script>
+        <script id="discord:component-embed" type="application/json">
+        {
+            "component": {
+                "type": 17,
+                "accent_color": 2201331,
+                "components": [
+                    {
+                        "type": 9,
+                        "components": [
+                            {
+                                "type": 10,
+                                "content": "## [JDER](https://jder.it/)\nEditor gratuito e open source per diagrammi E/R, schemi logici, Use Case, Class, sequenza, diagrammi logici e macchine di Mealy e di Moore."
+                            }
+                        ],
+                        "accessory": {
+                            "type": 11,
+                            "media": { "url": "https://jder.it/jder_icon.png" }
+                        }
+                    },
+                    {
+                        "type": 12,
+                        "items": [
+                            {
+                                "media": {
+                                    "url": "https://jder.it/screenshots/er-dark.png"
+                                },
+                                "description": "Diagramma E/R"
+                            },
+                            {
+                                "media": {
+                                    "url": "https://jder.it/screenshots/relational-dark.png"
+                                },
+                                "description": "Schema logico"
+                            },
+                            {
+                                "media": {
+                                    "url": "https://jder.it/screenshots/class-dark.png"
+                                },
+                                "description": "Class Diagram"
+                            },
+                            {
+                                "media": {
+                                    "url": "https://jder.it/screenshots/mealy-dark.png"
+                                },
+                                "description": "Macchina di Mealy"
+                            }
+                        ]
+                    },
+                    { "type": 14 },
+                    {
+                        "type": 1,
+                        "components": [
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Apri nel browser",
+                                "url": "https://jder.it/app/"
+                            },
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Scarica",
+                                "url": "https://jder.it/download"
+                            },
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Guida PDF",
+                                "url": "https://jder.it/guida.pdf"
+                            },
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "GitHub",
+                                "url": "https://github.com/LoryPelli/JDER"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+        </script>
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org/",
@@ -110,6 +207,14 @@
                     "name": "LoryPelli",
                     "url": "https://github.com/LoryPelli"
                 },
+                "url": "https://jder.it/"
+            }
+        </script>
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org/",
+                "@type": "WebSite",
+                "name": "JDER",
                 "url": "https://jder.it/"
             }
         </script>

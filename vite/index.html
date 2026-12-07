@@ -26,6 +26,9 @@
         >
         <meta content="https://jder.it/app/" property="og:url">
         <meta content="https://jder.it/jder_icon.png" property="og:image">
+        <meta content="500" property="og:image:width">
+        <meta content="500" property="og:image:height">
+        <meta content="Il logo di JDER" property="og:image:alt">
         <meta content="summary" name="twitter:card">
         <meta
             content="JDER nel browser - Editor di diagrammi senza installare nulla"
@@ -36,7 +39,13 @@
             name="twitter:description"
         >
         <meta content="https://jder.it/jder_icon.png" name="twitter:image">
+        <meta content="Il logo di JDER" name="twitter:image:alt">
+        <meta content="Prezzo" name="twitter:label1">
+        <meta content="Gratis e open source" name="twitter:data1">
+        <meta content="Installazione" name="twitter:label2">
+        <meta content="Nessuna" name="twitter:data2">
         <link rel="icon" href="/jder_icon.png">
+        <link rel="apple-touch-icon" href="/jder_icon.png">
         <link rel="canonical" href="https://jder.it/app/">
         <link rel="stylesheet" href="/css/fonts.css">
         <link rel="stylesheet" href="/css/theme.css">
@@ -45,6 +54,53 @@
         <script src="/js/theme.js"></script>
         <script src="/js/app.js" defer></script>
         <script src="%VITE_SRC%" type="module"></script>
+        <script id="discord:component-embed" type="application/json">
+        {
+            "component": {
+                "type": 17,
+                "accent_color": 2201331,
+                "components": [
+                    {
+                        "type": 9,
+                        "components": [
+                            {
+                                "type": 10,
+                                "content": "## [JDER nel browser](https://jder.it/app/)\nEditor di diagrammi E/R, schemi logici, Use Case, Class, sequenza, diagrammi logici e macchine di Mealy e di Moore, senza installare nulla."
+                            }
+                        ],
+                        "accessory": {
+                            "type": 11,
+                            "media": { "url": "https://jder.it/jder_icon.png" }
+                        }
+                    },
+                    { "type": 14 },
+                    {
+                        "type": 1,
+                        "components": [
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Apri JDER",
+                                "url": "https://jder.it/app/"
+                            },
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Scarica",
+                                "url": "https://jder.it/download"
+                            },
+                            {
+                                "type": 2,
+                                "style": 5,
+                                "label": "Guida PDF",
+                                "url": "https://jder.it/guida.pdf"
+                            }
+                        ]
+                    }
+                ]
+            }
+        }
+        </script>
         <script type="application/ld+json">
             {
                 "@context": "https://schema.org/",
