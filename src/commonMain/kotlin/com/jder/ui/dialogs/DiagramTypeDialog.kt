@@ -221,8 +221,7 @@ private fun DiagramTypeCard(
                 } else {
                     Box(
                         modifier =
-                            Modifier.fillMaxSize()
-                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background),
                     )
                 }
             }

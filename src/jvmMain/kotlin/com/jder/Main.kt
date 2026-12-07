@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -43,6 +44,7 @@ import com.jder.ui.utils.bringToFront
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.resourcePainter
 import com.jder.ui.utils.setDockIcon
+import java.awt.Color
 import java.awt.Dimension
 import kotlinx.coroutines.runBlocking
 
@@ -124,6 +126,12 @@ fun main(args: Array<String>) {
             icon = remember { resourcePainter("jder_icon.png") },
         ) {
             window.minimumSize = Dimension(800, 600)
+            val scheme =
+                with(themeState.selectedPalette) {
+                    if (themeState.isDarkTheme) darkScheme else lightScheme
+                }
+            window.background = Color(scheme.background.toArgb())
+            window.contentPane.background = window.background
             val isModified = workspace.hasUnsavedChanges
             LaunchedEffect(isModified) {
                 window.rootPane.putClientProperty("Window.documentModified", isModified)
