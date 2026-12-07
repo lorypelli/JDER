@@ -34,6 +34,7 @@ body > div {
     justify-content: center;
     gap: 1rem;
     text-align: center;
+    background-color: rgb(var(--mdui-color-background));
 }
 
 .loading progress {
