@@ -1,0 +1,164 @@
+import io.ktor.http.HttpStatusCode
+import io.ktor.serialization.kotlinx.json.json
+import io.ktor.server.application.Application
+import io.ktor.server.application.install
+import io.ktor.server.plugins.BadRequestException
+import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.csrf.CSRF
+import io.ktor.server.plugins.csrf.CSRFConfig
+import io.ktor.server.plugins.defaultheaders.DefaultHeaders
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.request.receive
+import io.ktor.server.request.receiveText
+import io.ktor.server.response.respond
+import io.ktor.server.routing.RoutingContext
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.route
+import io.ktor.server.routing.routing
+import kotlin.time.Clock
+import kotlinx.serialization.Serializable
+
+private val replyAddress = Regex("""[^\s<>"]+@[^\s<>"]+""")
+private val senderName = Regex("""(?:(?!["<>\\])[ -~]){1,50}""")
+
+private const val receipt =
+    "Hi,\n\nthank you for your feedback! We have received your message and will get back to you as soon as possible.\n\nIf you have any further questions or want to add something, just reply to this email.\n\nJDER Support"
+
+private val securityHeaders =
+    mapOf(
+        "Cross-Origin-Resource-Policy" to "same-origin",
+        "Cross-Origin-Opener-Policy" to "same-origin",
+        "Origin-Agent-Cluster" to "?1",
+        "Referrer-Policy" to "no-referrer",
+        "Strict-Transport-Security" to "max-age=15552000; includeSubDomains",
+        "X-Content-Type-Options" to "nosniff",
+        "X-DNS-Prefetch-Control" to "off",
+        "X-Download-Options" to "noopen",
+        "X-Frame-Options" to "SAMEORIGIN",
+        "X-Permitted-Cross-Domain-Policies" to "none",
+        "X-XSS-Protection" to "0",
+    )
+
+@Serializable private data class Draft(val text: String = "", val name: String = "")
+
+@Serializable private data class Hook(val event: String, val message: Target? = null)
+
+@Serializable private data class Target(val id: Long = 0)
+
+private fun CSRFConfig.sameOrigin() {
+    originMatchesHost()
+    onFailure { respond(HttpStatusCode.Forbidden) }
+}
+
+private fun RoutingContext.id() =
+    call.parameters["id"]?.toLongOrNull() ?: throw Failure(HttpStatusCode.NotFound)
+
+fun Application.admin() {
+    install(DefaultHeaders) { securityHeaders.forEach { [name, value] -> header(name, value) } }
+    install(ContentNegotiation) { json(codec) }
+    install(StatusPages) {
+        exception<Failure> { call, failure -> call.respond(failure.status) }
+        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest) }
+        exception<Throwable> { call, _ -> call.respond(HttpStatusCode.InternalServerError) }
+    }
+    routing {
+        route("/admin") {
+            get("/login") { call.login() }
+
+            get("/callback") { call.callback() }
+
+            route("/logout") {
+                install(CSRF) { sameOrigin() }
+                post {
+                    call.removeCookie("jder-admin")
+                    call.respond(HttpStatusCode.NoContent)
+                }
+            }
+
+            route("/api/messages") {
+                install(Session)
+
+                get {
+                    val offset = (call.parameters["offset"]?.ifEmpty { null } ?: "0").toIntOrNull()
+                    if (offset == null || offset < 0) {
+                        call.respond(HttpStatusCode.BadRequest)
+                    } else {
+                        call.respond(inbox(call.env, offset))
+                    }
+                }
+
+                route("/{id}") {
+                    get {
+                        val form = read(call.env, id())
+                        val thread = conversation(call.env, form)
+                        val unread = thread.filter { it.unread }.mapNotNull { it.id }
+                        (listOf(form.id) + unread).parallel { mark(call.env, it, seen = true) }
+                        call.respond(form.copy(conversation = thread))
+                    }
+
+                    route("/reply") {
+                        install(CSRF) { sameOrigin() }
+                        post { answer() }
+                    }
+                }
+            }
+
+            post("/webhook") { webhook() }
+        }
+    }
+}
+
+private suspend fun RoutingContext.answer() {
+    (val text, val name) = call.receive<Draft>()
+    val form = read(call.env, id())
+    val sender = name.trim()
+    if (
+        text.isBlank() ||
+            !replyAddress.matches(form.reply.to.orEmpty()) ||
+            !senderName.matches(sender)
+    ) {
+        return call.respond(HttpStatusCode.BadRequest)
+    }
+    deliver(call.env, form, conversation(call.env, form), sender, text)
+    call.respond(
+        Turn(
+            mine = true,
+            auto = false,
+            unread = false,
+            name = sender,
+            to = form.reply.to,
+            date = Clock.System.now(),
+            text = text,
+        ),
+    )
+}
+
+private suspend fun RoutingContext.webhook() {
+    val body = call.receiveText()
+    if (!call.signed(body)) return call.respond(HttpStatusCode.Unauthorized)
+    val [event, message] = codec.decodeFromString<Hook>(body)
+    if (event == "message.received" && message != null) {
+        val form =
+            try {
+                read(call.env, message.id)
+            } catch (failure: Failure) {
+                if (failure.status != HttpStatusCode.NotFound) throw failure
+                null
+            }
+        if (form != null && replyAddress.matches(form.reply.to.orEmpty())) {
+            val thread = conversation(call.env, form)
+            if (thread.isEmpty()) {
+                deliver(
+                    call.env,
+                    form,
+                    thread,
+                    "JDER Support",
+                    receipt,
+                    mapOf("Auto-Submitted" to "auto-replied"),
+                )
+            }
+        }
+    }
+    call.respond(HttpStatusCode.NoContent)
+}

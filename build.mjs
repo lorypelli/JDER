@@ -10,6 +10,16 @@ const options = { recursive: true, force: true };
 await rm(output, options);
 await cp(input, output, options);
 
+await build({
+    entryPoints: ['build/js/app/app.mjs'],
+    outdir: `${output}/app`,
+    bundle: true,
+    format: 'esm',
+    minify: true,
+});
+
+await cp('build/js/app/skiko.wasm', `${output}/app/skiko.wasm`);
+
 process.chdir(output);
 
 const {
@@ -41,7 +51,5 @@ await replaceInFile({
 });
 
 await Promise.all(
-    ['css/', 'js/', 'worker/', 'GuidaJDER.tex'].map((path) =>
-        rm(path, options),
-    ),
+    ['css/', 'js/', 'GuidaJDER.tex'].map((path) => rm(path, options)),
 );

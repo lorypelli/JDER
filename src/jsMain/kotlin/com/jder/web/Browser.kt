@@ -56,7 +56,7 @@ internal fun downloadFile(name: String, type: String, bytes: ByteArray) =
     downloadBlob(name, type, bytes.toInt8Array())
 
 internal suspend fun fetchBytes(path: String): ByteArray {
-    val response = window.fetch(path).await<Response>()
+    val response = window.fetch(path, js("({})")).await<Response>()
     if (!response.ok) error("${response.status} $path")
     return Int8Array(response.arrayBuffer().await<ArrayBuffer>()).toByteArray()
 }

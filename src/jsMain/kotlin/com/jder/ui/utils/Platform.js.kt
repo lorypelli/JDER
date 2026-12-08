@@ -31,5 +31,4 @@ actual suspend fun readResource(path: String): ByteArray = fetchBytes("/$path")
 actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight): Font =
     Font(name, bytes, weight)
 
-actual fun sharedList(name: String): List<String> =
-    sharedValues(name).toList().map { it.toString() }
+actual fun sharedList(name: String): List<String> = sharedValues(name).toList()

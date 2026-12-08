@@ -2,19 +2,21 @@
     "$schema": "node_modules/wrangler/config-schema.json",
     "name": "jder",
     "compatibility_date": "2026-03-20",
-    "main": "src/web/worker/index.js",
+    "compatibility_flags": ["nodejs_compat"],
+    "main": "build/worker/JDER.mjs",
     "route": {
         "pattern": "jder.it",
         "custom_domain": true
     },
     "build": {
-        "command": "node build.mjs"
+        "command": "./gradlew webApp && node build.mjs",
+        "watch_dir": ["src", "worker/src"]
     },
     "assets": {
         "directory": "build/site"
     },
     "dev": {
-        "host": "localhost:5173",
+        "host": "localhost:3000",
         "port": 3000
     }
 }

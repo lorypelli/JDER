@@ -7,7 +7,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.compose)
     alias(libs.plugins.spotless)
-    alias(libs.plugins.kfc.application)
 }
 group = "com.jder"
 repositories {
@@ -15,6 +14,16 @@ repositories {
     mavenCentral()
 }
 kotlin {
+    js {
+        outputModuleName = "app"
+        browser()
+        useEsModules()
+        binaries.executable()
+        compilerOptions {
+            target = "es2020"
+            optIn.add("kotlin.js.ExperimentalWasmJsInterop")
+        }
+    }
     jvm {
         compilerOptions {
             jvmTarget = JvmTarget.JVM_21
@@ -43,7 +52,7 @@ compose.desktop.application {
 }
 spotless {
     kotlin {
-        target("src/*/kotlin/**/*.kt")
+        target("src/*/kotlin/**/*.kt", "worker/src/*/kotlin/**/*.kt")
         ktfmt().kotlinlangStyle()
     }
 }
@@ -59,15 +68,8 @@ tasks.named<Jar>("jvmJar") {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from({ configurations["jvmRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
 }
-listOf("wasmJsBrowserDevelopmentVite", "wasmJsBrowserProductionVite").forEach {
-    tasks.named(it) {
-        inputs
-            .files(fileTree("vite"))
-            .withPropertyName("viteSources")
-            .withPathSensitivity(PathSensitivity.RELATIVE)
-    }
-}
 tasks.register<Sync>("webApp") {
-    from(tasks.named("wasmJsBrowserProductionVite"))
-    into("src/web/app")
+    from(tasks.named("jsProductionExecutableCompileSync"))
+    into("build/js/app")
+    dependsOn(":kotlinNpmInstall")
 }

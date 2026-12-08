@@ -165,7 +165,7 @@ JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del s
 
 ### Nel browser
 
-Apri [jder.it/app/](https://jder.it/app/): non servono né Java né installazioni. Serve un browser recente con WebAssembly GC (Chrome o Edge 119+, Firefox 120+, Safari 18.2+).
+Apri [jder.it/app/](https://jder.it/app/): non servono né Java né installazioni. Serve un browser recente (Chrome o Edge 119+, Firefox 120+, Safari 18.2+).
 
 ### App desktop
 
@@ -325,14 +325,14 @@ cd JDER
 pnpm install
 ```
 
-| Comando                  | Cosa fa                                                           |
-| ------------------------ | ----------------------------------------------------------------- |
-| `./gradlew run`          | Avvia l'app desktop                                               |
-| `./gradlew jvmJar`       | Crea `build/libs/JDER.jar`                                        |
-| `./gradlew webApp`       | Compila la web app in `src/web/app/`, pubblicata su `/app/`       |
-| `pnpm dev`               | Sviluppo web su `http://localhost:5173` (Vite e Wrangler insieme) |
-| `pnpm exec wrangler dev` | Prova il sito in locale                                           |
-| `pnpm format`            | Formatta con Biome e Spotless                                     |
+| Comando                  | Cosa fa                                         |
+| ------------------------ | ----------------------------------------------- |
+| `./gradlew run`          | Avvia l'app desktop                             |
+| `./gradlew jvmJar`       | Crea `build/libs/JDER.jar`                      |
+| `./gradlew webApp`       | Compila web app e backend del sito in `build/`  |
+| `pnpm dev`               | Avvia l'app desktop e il sito con la web app    |
+| `pnpm exec wrangler dev` | Prova sito e web app su `http://localhost:3000` |
+| `pnpm format`            | Formatta con Biome e Spotless                   |
 
 Ogni push su `main` aggiorna la release con il nuovo `JDER.jar` e pubblica il sito.
 
@@ -355,34 +355,34 @@ src/
 │   ├── Main.kt, CommandLine.kt      # Finestra e opzioni da riga di comando
 │   ├── data/                        # File, preferenze Java, controllo aggiornamenti
 │   └── ui/                          # File manager, menu di sistema, cursori, salvataggio
-├── wasmJsMain/kotlin/com/jder/      # Browser
+├── jsMain/kotlin/com/jder/          # Browser
 │   ├── Main.kt                      # Avvio
 │   ├── web/                         # Collegamento alle API del browser
 │   └── ui/                          # Apertura, download e salvataggio automatico
 └── web/                             # Sito jder.it
     ├── index.html, download.html    # Pagine pubbliche (index.md è la versione Markdown)
     ├── js/, css/                    # Script e stili; shared.js unisce app e sito
-    ├── worker/                      # Hono: download del JAR e area riservata /admin
+    ├── app/                         # Pagina della web app
     ├── examples/, screenshots/      # Diagrammi di esempio e anteprime
     ├── fonts/                       # Roboto con i simboli di Noto
     └── GuidaJDER.tex, guida.pdf     # Guida utente
-vite/                                # Pagina e configurazione della web app
+worker/                              # Backend in Kotlin/JS: download del JAR e area riservata /admin
 ```
 
 ### Tecnologie
 
-| Tecnologia                                                                                       | Utilizzo                         |
-| ------------------------------------------------------------------------------------------------ | -------------------------------- |
-| [Kotlin](https://kotlinlang.org/) e Java 21                                                      | Linguaggio e piattaforma desktop |
-| [Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/)                           | Interfaccia                      |
-| [Material 3](https://m3.material.io/)                                                            | Sistema di design                |
-| [Kotlin/Wasm](https://kotlinlang.org/docs/wasm-overview.html) e [Vite](https://vite.dev/)        | Versione web                     |
-| [Skia](https://skia.org/)                                                                        | Disegno ed esportazione PNG      |
-| [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)                         | File JSON                        |
-| [Gradle](https://gradle.org/)                                                                    | Build                            |
-| [Cloudflare Workers](https://www.cloudflare.com/products/workers/) e [Hono](https://hono.dev/)   | Hosting e backend del sito       |
-| [mdui](https://www.mdui.org/it/) e [Vue](https://vuejs.org/)                                     | Pagine del sito                  |
-| [Roboto](https://github.com/googlefonts/roboto-3-classic) e [Noto](https://notofonts.github.io/) | Font di app e sito               |
+| Tecnologia                                                                                        | Utilizzo                         |
+| ------------------------------------------------------------------------------------------------- | -------------------------------- |
+| [Kotlin](https://kotlinlang.org/) e Java 21                                                       | Linguaggio e piattaforma desktop |
+| [Compose Multiplatform](https://kotlinlang.org/compose-multiplatform/)                            | Interfaccia                      |
+| [Material 3](https://m3.material.io/)                                                             | Sistema di design                |
+| [Kotlin/JS](https://kotlinlang.org/docs/js-overview.html) e [esbuild](https://esbuild.github.io/) | Versione web                     |
+| [Skia](https://skia.org/)                                                                         | Disegno ed esportazione PNG      |
+| [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization)                          | File JSON                        |
+| [Gradle](https://gradle.org/)                                                                     | Build                            |
+| [Cloudflare Workers](https://www.cloudflare.com/products/workers/) e [Ktor](https://ktor.io/)     | Hosting e backend del sito       |
+| [mdui](https://www.mdui.org/it/) e [Vue](https://vuejs.org/)                                      | Pagine del sito                  |
+| [Roboto](https://github.com/googlefonts/roboto-3-classic) e [Noto](https://notofonts.github.io/)  | Font di app e sito               |
 
 ## Storia, crediti e licenza
 

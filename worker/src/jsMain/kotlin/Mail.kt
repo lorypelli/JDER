@@ -1,0 +1,410 @@
+import externals.EmailReplyParser
+import externals.Env
+import externals.LogLevel
+import externals.WorkerMailer
+import externals.fetch
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.formUrlEncode
+import io.ktor.http.toHttpDate
+import io.ktor.util.date.GMTDate
+import kotlin.js.json
+import kotlin.time.Instant
+import kotlinx.coroutines.async
+import kotlinx.coroutines.await
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
+import org.w3c.fetch.RequestInit
+import org.w3c.fetch.Response
+
+private const val mailbox = "support@jder.it"
+private const val smtpHost = "mx.polpomail.com"
+private const val formAddress = "no-reply@mx.polpomail.com"
+
+private val formSender =
+    Regex(
+        """^"?(.*?)\s*\(web form\).*<${Regex.escape(formAddress)}>$""",
+        RegexOption.IGNORE_CASE,
+    )
+private val automatic =
+    Regex(
+        """^auto-submitted:[ \t]*(?!no[ \t]*(?:;|$))\S""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
+    )
+private val headerEnd = Regex("""\r?\n\r?\n""")
+private val quotedName = Regex(""""(?:\\.|[^"\\])*"""")
+private val bracketed = Regex("""<([^<>]*)>""")
+private val plain = Regex("""[^\s<>"'(),;:]+@[^\s<>"'(),;:]+""")
+private val messageIds = Regex("""[^\s<>,]+""")
+
+class Failure(val status: HttpStatusCode) : Exception()
+
+@Serializable
+data class Summary(
+    val id: Long,
+    val date: Instant,
+    val mailbox: String = "",
+    val from: String = "",
+    val to: String = "",
+    val subject: String = "",
+    val seen: Boolean = false,
+)
+
+@Serializable
+private data class Detail(
+    val message: Summary,
+    val text: String = "",
+    val html: String = "",
+    @SerialName("message_id") val messageId: String = "",
+    @SerialName("in_reply_to") val inReplyTo: String = "",
+    val references: String = "",
+    @SerialName("reply_to") val replyTo: String = "",
+    @SerialName("sent_at") val sentAt: Instant? = null,
+) {
+    val date
+        get() = sentAt ?: message.date
+}
+
+@Serializable private data class Listing(val messages: List<Summary>, val total: Int)
+
+@Serializable private data class Mailbox(val name: String, val role: String = "")
+
+@Serializable private data class Mailboxes(val mailboxes: List<Mailbox>)
+
+@Serializable
+data class Item(
+    val id: Long,
+    val date: Instant,
+    val subject: String,
+    val address: String?,
+    val name: String?,
+    val updated: Instant,
+    val seen: Boolean,
+)
+
+@Serializable data class Page(val messages: List<Item>, val next: Int?)
+
+@Serializable data class Reply(val to: String?, val subject: String)
+
+@Serializable
+data class Form(
+    val id: Long,
+    val text: String?,
+    val html: String?,
+    val messageId: String?,
+    val date: Instant,
+    val title: String,
+    val reply: Reply,
+    val conversation: List<Turn> = emptyList(),
+)
+
+@Serializable
+data class Turn(
+    val id: Long? = null,
+    val messageId: String? = null,
+    val mine: Boolean,
+    val auto: Boolean,
+    val unread: Boolean,
+    val name: String?,
+    val to: String?,
+    val date: Instant,
+    val text: String,
+)
+
+@Serializable private data class Sender(val name: String, val email: String)
+
+@Serializable
+private data class Mail(
+    val from: Sender,
+    val to: String,
+    val subject: String,
+    val text: String?,
+    val html: String? = null,
+    val bcc: String? = null,
+    val headers: Map<String, String>,
+)
+
+@Serializable private data class Credentials(val username: String, val password: String)
+
+@Serializable
+private data class Smtp(
+    val credentials: Credentials,
+    val logLevel: Int,
+    val host: String = smtpHost,
+    val port: Int = 465,
+    val secure: Boolean = true,
+    val authType: String = "plain",
+)
+
+private class Candidate(val summary: Summary, val detail: Detail) {
+    val messageId = ids(detail.messageId).firstOrNull()
+    val refs = ids("${detail.inReplyTo} ${detail.references}")
+}
+
+private inline fun <reified T> T.toJs(): Any = JSON.parse(codec.encodeToString(this))
+
+suspend fun <T, R> List<T>.parallel(block: suspend (T) -> R): List<R> = coroutineScope {
+    map { async { block(it) } }.awaitAll()
+}
+
+private fun ids(header: String) = messageIds.findAll(header).map { "<${it.value}>" }.toList()
+
+private fun address(header: String): String? {
+    val unquoted = header.replace(quotedName, "")
+    return bracketed.find(unquoted)?.groupValues?.get(1) ?: plain.find(unquoted)?.value
+}
+
+private fun displayName(header: String) =
+    header.substringBeforeLast('<', "").trim().removeSurrounding("\"")
+
+private suspend fun polpo(
+    env: Env,
+    path: String,
+    method: String = "GET",
+    body: String? = null,
+): Response {
+    val headers =
+        json(
+            "Authorization" to "Bearer ${env.accessToken}",
+            "Content-Type" to "application/json",
+        )
+    val init =
+        if (body == null) RequestInit(method = method, headers = headers)
+        else RequestInit(method = method, headers = headers, body = body)
+    val res = fetch("$issuer/api/v1/$path", init).await()
+    if (!res.ok) {
+        throw Failure(
+            if (res.status.toInt() == 404) HttpStatusCode.NotFound else HttpStatusCode.BadGateway,
+        )
+    }
+    return res
+}
+
+private suspend inline fun <reified T> get(env: Env, path: String): T =
+    codec.decodeFromString(polpo(env, path).text().await())
+
+suspend fun mark(
+    env: Env,
+    id: Long,
+    seen: Boolean? = null,
+    answered: Boolean? = null,
+    box: String? = null,
+) = runCatching {
+    val flags = buildJsonObject {
+        seen?.let { put("seen", it) }
+        answered?.let { put("answered", it) }
+        box?.let { put("mailbox", it) }
+    }
+    polpo(env, "messages/$id", "PATCH", flags.toString())
+}
+
+private suspend fun smtp(env: Env, mails: List<Mail>) {
+    val options = Smtp(Credentials(mailbox, env.accessToken), LogLevel.NONE)
+    val mailer = runCatching {
+        WorkerMailer.connect(options.toJs()).await()
+    }
+        .getOrElse { throw Failure(HttpStatusCode.BadGateway) }
+    try {
+        mails.parallel { mailer.send(it.toJs()).await() }
+    } catch (_: Throwable) {
+        throw Failure(HttpStatusCode.BadGateway)
+    } finally {
+        mailer.close().await()
+    }
+}
+
+private fun isForm(from: String) = formSender.containsMatchIn(from)
+
+private fun formTitle(from: String) = formSender.find(from)?.groupValues?.get(1)
+
+private fun submitter(subject: String) =
+    plain.findAll(subject.substringAfterLast('(').substringBefore(')')).singleOrNull()?.value
+
+private fun headline(subject: String, title: String) =
+    subject.substring(subject.indexOf(title).coerceAtLeast(0))
+
+suspend fun read(env: Env, id: Long): Form {
+    val detail = get<Detail>(env, "messages/$id")
+    val title = formTitle(detail.message.from) ?: throw Failure(HttpStatusCode.NotFound)
+    val subject = detail.message.subject
+    return Form(
+        id = id,
+        text = detail.text.ifEmpty { null },
+        html = detail.html.ifEmpty { null },
+        messageId = ids(detail.messageId).firstOrNull(),
+        date = detail.date,
+        title = title,
+        reply = Reply(address(detail.replyTo) ?: submitter(subject), headline(subject, title)),
+    )
+}
+
+private suspend fun listing(
+    env: Env,
+    vararg filters: Pair<String, String>,
+    since: Instant = Instant.DISTANT_PAST,
+    offset: Int = 0,
+): List<Summary> {
+    val query = listOf(*filters, "limit" to "50", "offset" to "$offset").formUrlEncode()
+    val [messages, total] = get<Listing>(env, "messages?$query")
+    val next = offset + messages.size
+    val reached = messages.any { it.date < since }
+    return if (messages.isNotEmpty() && next < total && !reached) {
+        messages + listing(env, *filters, since = since, offset = next)
+    } else {
+        messages
+    }
+}
+
+private suspend fun boxes(env: Env) =
+    get<Mailboxes>(env, "mailboxes")
+        .mailboxes
+        .filter { it.role !in setOf("drafts", "trash") }
+        .map { it.name }
+
+private fun related(candidates: List<Candidate>, form: Form): List<Candidate> {
+    tailrec fun grow(joined: List<Candidate>): List<Candidate> {
+        val known = listOfNotNull(form.messageId) + joined.mapNotNull { it.messageId }
+        val found = candidates.filter { it !in joined && known.any(it.refs::contains) }
+        return if (found.isEmpty()) joined else grow(joined + found)
+    }
+    return grow(
+        candidates.filter {
+            it.refs.isEmpty() &&
+                form.reply.subject in it.detail.message.subject &&
+                it.detail.date >= form.date
+        },
+    )
+}
+
+private suspend fun isAutomatic(env: Env, id: Long): Boolean {
+    val raw = polpo(env, "messages/$id/raw").text().await()
+    return automatic.containsMatchIn(headerEnd.split(raw, 2).first())
+}
+
+suspend fun conversation(env: Env, form: Form): List<Turn> {
+    val to = form.reply.to ?: return emptyList()
+    val candidates =
+        boxes(env)
+            .parallel { listing(env, "mailbox" to it, "q" to to) }
+            .flatten()
+            .filter { !isForm(it.from) }
+            .parallel { Candidate(it, get(env, "messages/${it.id}")) }
+    val thread =
+        related(candidates.filter { it.messageId != form.messageId }, form).sortedBy {
+            it.detail.date
+        }
+    thread
+        .filter { it.summary.mailbox == "INBOX" && address(it.summary.from) == mailbox }
+        .parallel { mark(env, it.summary.id, seen = true, box = "Sent") }
+    val parser = EmailReplyParser()
+    return thread
+        .associateBy { it.messageId }
+        .values
+        .toList()
+        .parallel {
+            val from = it.summary.from
+            val mine = address(from) == mailbox
+            Turn(
+                id = it.summary.id,
+                messageId = it.messageId,
+                mine = mine,
+                auto = isAutomatic(env, it.summary.id),
+                unread = !mine && !it.summary.seen,
+                name = displayName(from).ifEmpty { address(from) },
+                to = address(it.summary.to),
+                date = it.detail.date,
+                text = parser.parseReply(it.detail.text).trim(),
+            )
+        }
+}
+
+suspend fun inbox(env: Env, offset: Int): Page {
+    val query =
+        listOf("mailbox" to "INBOX", "q" to formAddress, "limit" to "50", "offset" to "$offset")
+            .formUrlEncode()
+    val [messages, total] = get<Listing>(env, "messages?$query")
+    val next = offset + messages.size
+    val forms = messages.filter { isForm(it.from) }
+    val others =
+        forms
+            .minOfOrNull { it.date }
+            ?.let { since ->
+                boxes(env)
+                    .parallel { listing(env, "mailbox" to it, since = since) }
+                    .flatten()
+                    .filter { !isForm(it.from) }
+            }
+            .orEmpty()
+    return Page(
+        forms.map { item(it, others) },
+        next.takeIf { messages.isNotEmpty() && next < total },
+    )
+}
+
+private fun item(form: Summary, others: List<Summary>): Item {
+    val address = submitter(form.subject)
+    val original = headline(form.subject, formTitle(form.from).orEmpty())
+    val thread = others.filter {
+        address != null &&
+            "${it.from} ${it.to}".contains(address, ignoreCase = true) &&
+            it.date >= form.date &&
+            original in it.subject
+    }
+    return Item(
+        id = form.id,
+        date = form.date,
+        subject = form.subject,
+        address = address,
+        name =
+            address?.let {
+                form.subject.substringBeforeLast('(').substringAfter(" from ", "").trim()
+            },
+        updated = (thread + form).maxOf { it.date },
+        seen = form.seen && thread.all { (val seen, val from) -> seen || address(from) == mailbox },
+    )
+}
+
+suspend fun deliver(
+    env: Env,
+    form: Form,
+    thread: List<Turn>,
+    name: String,
+    text: String,
+    headers: Map<String, String> = emptyMap(),
+) {
+    val ids = thread.mapNotNull { it.messageId }
+    val root = listOfNotNull(form.messageId)
+    val to = form.reply.to.orEmpty()
+    val copy =
+        Mail(
+            from = Sender(form.title, mailbox),
+            to = to,
+            subject = form.reply.subject,
+            text = form.text,
+            html = form.html,
+            headers =
+                buildMap {
+                    form.messageId?.let { put("Message-ID", it) }
+                    put("Date", GMTDate(form.date.toEpochMilliseconds()).toHttpDate())
+                },
+        )
+    val answer =
+        Mail(
+            from = Sender(name, mailbox),
+            to = to,
+            bcc = mailbox,
+            subject = form.reply.subject,
+            text = text,
+            headers =
+                headers +
+                    mapOf(
+                        "In-Reply-To" to (ids.lastOrNull() ?: form.messageId.orEmpty()),
+                        "References" to (root + ids).joinToString(" "),
+                    ),
+        )
+    smtp(env, if (thread.isEmpty()) listOf(copy, answer) else listOf(answer))
+    mark(env, form.id, answered = true)
+}

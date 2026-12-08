@@ -1,6 +1,8 @@
 [versions]
 kotlin = "2.5.0"
 compose = "1.13.0"
+ktor = "3.6.2"
+cryptography = "0.6.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
@@ -15,6 +17,15 @@ compose-desktop-windows-x64 = { module = "org.jetbrains.compose.desktop:desktop-
 compose-desktop-macos-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-x64", version.ref = "compose" }
 compose-desktop-macos-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-arm64", version.ref = "compose" }
 kotlinx-serialization-json = "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-content-negotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-server-csrf = { module = "io.ktor:ktor-server-csrf", version.ref = "ktor" }
+ktor-server-default-headers = { module = "io.ktor:ktor-server-default-headers", version.ref = "ktor" }
+ktor-server-status-pages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor" }
+ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+cryptography-random = { module = "dev.whyoleg.cryptography:cryptography-random", version.ref = "cryptography" }
+cryptography-webcrypto = { module = "dev.whyoleg.cryptography:cryptography-provider-webcrypto", version.ref = "cryptography" }
+kjwt = "co.touchlab:kjwt-cryptography-kotlin-processor-ext:0.1.0"
 
 [bundles]
 compose = [
@@ -32,11 +43,21 @@ compose-desktop = [
     "compose-desktop-macos-x64",
     "compose-desktop-macos-arm64",
 ]
+worker = [
+    "ktor-server-core",
+    "ktor-server-content-negotiation",
+    "ktor-server-csrf",
+    "ktor-server-default-headers",
+    "ktor-server-status-pages",
+    "ktor-serialization-json",
+    "cryptography-random",
+    "cryptography-webcrypto",
+    "kjwt",
+]
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose = { id = "org.jetbrains.compose", version.ref = "compose" }
-kfc-application = { id = "io.github.turansky.kfc.application", version = "19.20.0" }
 spotless = { id = "com.diffplug.spotless", version = "8.12.0" }
