@@ -86,6 +86,14 @@ const readableOn = (color, background) =>
                   : best,
           );
 
+const darkened = (color, others) =>
+    others.every((other) => contrast(color, other) >= minContrast)
+        ? color
+        : darkened(
+              color.map((value) => Math.floor(value * 0.97)),
+              others,
+          );
+
 const tint = (surface, primary, elevation) => {
     const alpha =
         Math.round(((4.5 * Math.log(elevation + 1) + 2) / 100) * 255) / 255;
@@ -104,19 +112,23 @@ const applyPalette = (palette) => {
         const base = {
             ...original,
             ...Object.fromEntries(
-                families.flatMap((name) => [
-                    [
-                        `on-${name}`,
-                        readableOn(original[`on-${name}`], original[name]),
-                    ],
-                    [
-                        `on-${name}-container`,
-                        readableOn(
-                            original[`on-${name}-container`],
-                            original[`${name}-container`],
-                        ),
-                    ],
-                ]),
+                families.flatMap((name) => {
+                    const on = original[`on-${name}`];
+                    const fill = on.every((value) => value == 255)
+                        ? darkened(original[name], [on])
+                        : original[name];
+                    return [
+                        [name, fill],
+                        [`on-${name}`, readableOn(on, fill)],
+                        [
+                            `on-${name}-container`,
+                            readableOn(
+                                original[`on-${name}-container`],
+                                original[`${name}-container`],
+                            ),
+                        ],
+                    ];
+                }),
             ),
         };
         const surface = colorOf('surface', mode);
@@ -131,13 +143,7 @@ const applyPalette = (palette) => {
             surface,
             ...Object.values(containers),
         ];
-        const text = [
-            original.primary,
-            original['on-primary-container'],
-            colorOf('on-background', mode),
-        ].find((color) =>
-            backgrounds.every((bg) => contrast(color, bg) >= minContrast),
-        );
+        const text = darkened(original.primary, backgrounds);
         root.style.setProperty(`--palette-text-${mode}`, text.join(', '));
         const colors = {
             ...base,
