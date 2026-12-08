@@ -333,6 +333,7 @@ pnpm install
 | `pnpm dev`               | Avvia l'app desktop e il sito con la web app    |
 | `pnpm exec wrangler dev` | Prova sito e web app su `http://localhost:3000` |
 | `pnpm format`            | Formatta con Biome e Spotless                   |
+| `pnpm lsp`               | Controlla i file Kotlin (con VS Code aperto)    |
 
 Ogni push su `main` aggiorna la release con il nuovo `JDER.jar` e pubblica il sito.
 

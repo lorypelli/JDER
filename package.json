@@ -8,7 +8,8 @@
         "dev:web": "wrangler dev",
         "format": "pnpm \"/format:.*/\"",
         "format:biome": "biome check --write",
-        "format:gradle": "./gradlew spotlessApply --no-build-cache"
+        "format:gradle": "./gradlew spotlessApply --no-build-cache",
+        "lsp": "node lsp.mjs"
     },
     "dependencies": {
         "email-reply-parser": "^3.0.1",
