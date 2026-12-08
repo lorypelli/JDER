@@ -1,7 +1,6 @@
 package com.jder.web
 
-import kotlin.js.JsArray
-import kotlin.js.JsString
+import kotlin.js.Promise
 import kotlinx.browser.window
 import kotlinx.coroutines.await
 import org.khronos.webgl.ArrayBuffer
@@ -14,7 +13,9 @@ internal external fun isMacPlatform(): Boolean
 
 internal external fun browserLanguage(): String
 
-internal external fun sharedValues(name: String): JsArray<JsString>
+internal external val sharedReady: Promise<Unit>
+
+internal external fun sharedJson(): String
 
 internal external fun storageKey(key: String): String
 
@@ -22,7 +23,7 @@ internal external fun focusApp()
 
 internal external fun hideLoading()
 
-internal external fun syncCursor()
+internal external fun syncPalette()
 
 internal external fun writeClipboard(text: String, onFailed: () -> Unit)
 

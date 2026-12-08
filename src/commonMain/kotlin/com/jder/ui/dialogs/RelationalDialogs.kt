@@ -17,7 +17,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,7 +24,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jder.domain.model.RelationalColumn
@@ -38,6 +36,7 @@ import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.IconLabel
+import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.Key
 
 private data class ReferenceOption(val reference: RelationalReference, val label: String)
@@ -402,23 +401,6 @@ fun ForeignKeyDialog(
             TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
         },
     )
-}
-
-@Composable
-private fun SwitchRow(
-    label: String,
-    checked: Boolean,
-    enabled: Boolean = true,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
-    }
 }
 
 private fun defaultForeignKeyName(

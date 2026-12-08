@@ -5,11 +5,12 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import com.jder.strings.localized
-import com.jder.ui.utils.sharedList
-import com.jder.ui.utils.sharedValue
+import com.jder.ui.utils.SharedColors
+import com.jder.ui.utils.SharedPalette
+import com.jder.ui.utils.sharedData
 
 data class ColorPalette(
-    val id: String,
+    val id: Int,
     val name: () -> String,
     val primaryColor: Color,
     val lightScheme: ColorScheme,
@@ -17,23 +18,21 @@ data class ColorPalette(
 )
 
 object ColorPalettes {
-    val allPalettes: List<ColorPalette> = sharedList("palettes").map(::createPalette)
+    val allPalettes: List<ColorPalette> = sharedData.palettes.map(::createPalette)
 
-    val default: ColorPalette =
-        sharedValue("defaultPalette").let { defaultId ->
-            allPalettes.first { it.id == defaultId }
+    val default: ColorPalette = allPalettes.first { it.id == sharedData.defaultPalette }
+
+    private fun colors(mode: SharedColors): List<Color> =
+        listOf(mode.primary, mode.secondary, mode.tertiary).flatten().map {
+            Color(0xFF000000 or it.toLong(16))
         }
 
-    private fun colors(row: String): List<Color> =
-        row.split(' ').map { Color(0xFF000000 or it.toLong(16)) }
-
-    private fun createPalette(row: String): ColorPalette {
-        val [id, italian, english, light, dark] = row.split('|')
-        val lightColors = colors(light)
-        val darkColors = colors(dark)
+    private fun createPalette(palette: SharedPalette): ColorPalette {
+        val lightColors = colors(palette.light)
+        val darkColors = colors(palette.dark)
         return ColorPalette(
-            id = id,
-            name = { localized(italian, english) },
+            id = palette.id,
+            name = { localized(palette.italian, palette.english) },
             primaryColor = lightColors[0],
             lightScheme =
                 lightColorScheme(

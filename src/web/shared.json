@@ -1,0 +1,332 @@
+{
+    "defaultPalette": 6,
+    "palettes": [
+        {
+            "id": 1,
+            "italian": "Rosso",
+            "english": "Red",
+            "light": {
+                "primary": ["F44336", "FFFFFF", "FFCDD2", "B71C1C"],
+                "secondary": ["E91E63", "FFFFFF", "F8BBD0", "880E4F"],
+                "tertiary": ["FF5722", "FFFFFF", "FFCCBC", "BF360C"]
+            },
+            "dark": {
+                "primary": ["EF9A9A", "B71C1C", "C62828", "FFCDD2"],
+                "secondary": ["F48FB1", "880E4F", "C2185B", "F8BBD0"],
+                "tertiary": ["FFAB91", "BF360C", "E64A19", "FFCCBC"]
+            }
+        },
+        {
+            "id": 2,
+            "italian": "Rosa",
+            "english": "Pink",
+            "light": {
+                "primary": ["E91E63", "FFFFFF", "F8BBD0", "880E4F"],
+                "secondary": ["EC407A", "FFFFFF", "F8BBD0", "880E4F"],
+                "tertiary": ["9C27B0", "FFFFFF", "E1BEE7", "4A148C"]
+            },
+            "dark": {
+                "primary": ["F48FB1", "880E4F", "C2185B", "F8BBD0"],
+                "secondary": ["F48FB1", "880E4F", "C2185B", "F8BBD0"],
+                "tertiary": ["CE93D8", "4A148C", "7B1FA2", "E1BEE7"]
+            }
+        },
+        {
+            "id": 3,
+            "italian": "Viola",
+            "english": "Purple",
+            "light": {
+                "primary": ["9C27B0", "FFFFFF", "E1BEE7", "4A148C"],
+                "secondary": ["673AB7", "FFFFFF", "D1C4E9", "311B92"],
+                "tertiary": ["3F51B5", "FFFFFF", "C5CAE9", "1A237E"]
+            },
+            "dark": {
+                "primary": ["CE93D8", "4A148C", "7B1FA2", "E1BEE7"],
+                "secondary": ["B39DDB", "311B92", "512DA8", "D1C4E9"],
+                "tertiary": ["9FA8DA", "1A237E", "303F9F", "C5CAE9"]
+            }
+        },
+        {
+            "id": 4,
+            "italian": "Viola Scuro",
+            "english": "Deep Purple",
+            "light": {
+                "primary": ["673AB7", "FFFFFF", "D1C4E9", "311B92"],
+                "secondary": ["7E57C2", "FFFFFF", "D1C4E9", "311B92"],
+                "tertiary": ["9C27B0", "FFFFFF", "E1BEE7", "4A148C"]
+            },
+            "dark": {
+                "primary": ["B39DDB", "311B92", "512DA8", "D1C4E9"],
+                "secondary": ["B39DDB", "311B92", "512DA8", "D1C4E9"],
+                "tertiary": ["CE93D8", "4A148C", "7B1FA2", "E1BEE7"]
+            }
+        },
+        {
+            "id": 5,
+            "italian": "Indaco",
+            "english": "Indigo",
+            "light": {
+                "primary": ["3F51B5", "FFFFFF", "C5CAE9", "1A237E"],
+                "secondary": ["5C6BC0", "FFFFFF", "D1C4E9", "311B92"],
+                "tertiary": ["2196F3", "FFFFFF", "BBDEFB", "0D47A1"]
+            },
+            "dark": {
+                "primary": ["9FA8DA", "1A237E", "303F9F", "C5CAE9"],
+                "secondary": ["7986CB", "311B92", "512DA8", "D1C4E9"],
+                "tertiary": ["90CAF9", "0D47A1", "1565C0", "BBDEFB"]
+            }
+        },
+        {
+            "id": 6,
+            "italian": "Blu",
+            "english": "Blue",
+            "light": {
+                "primary": ["2196F3", "FFFFFF", "BBDEFB", "0D47A1"],
+                "secondary": ["03A9F4", "FFFFFF", "B3E5FC", "01579B"],
+                "tertiary": ["009688", "FFFFFF", "B2DFDB", "004D40"]
+            },
+            "dark": {
+                "primary": ["90CAF9", "0D47A1", "1565C0", "BBDEFB"],
+                "secondary": ["81D4FA", "01579B", "0277BD", "B3E5FC"],
+                "tertiary": ["80CBC4", "004D40", "00695C", "B2DFDB"]
+            }
+        },
+        {
+            "id": 7,
+            "italian": "Blu Chiaro",
+            "english": "Light Blue",
+            "light": {
+                "primary": ["03A9F4", "FFFFFF", "B3E5FC", "01579B"],
+                "secondary": ["29B6F6", "FFFFFF", "B3E5FC", "01579B"],
+                "tertiary": ["0288D1", "FFFFFF", "B3E5FC", "01579B"]
+            },
+            "dark": {
+                "primary": ["81D4FA", "01579B", "0277BD", "B3E5FC"],
+                "secondary": ["81D4FA", "01579B", "0277BD", "B3E5FC"],
+                "tertiary": ["81D4FA", "01579B", "0277BD", "B3E5FC"]
+            }
+        },
+        {
+            "id": 8,
+            "italian": "Ciano",
+            "english": "Cyan",
+            "light": {
+                "primary": ["00BCD4", "FFFFFF", "B2EBF2", "006064"],
+                "secondary": ["00ACC1", "FFFFFF", "B2EBF2", "006064"],
+                "tertiary": ["0097A7", "FFFFFF", "B2EBF2", "006064"]
+            },
+            "dark": {
+                "primary": ["80DEEA", "006064", "00838F", "B2EBF2"],
+                "secondary": ["80DEEA", "006064", "00838F", "B2EBF2"],
+                "tertiary": ["80DEEA", "006064", "00838F", "B2EBF2"]
+            }
+        },
+        {
+            "id": 9,
+            "italian": "Verde Acqua",
+            "english": "Teal",
+            "light": {
+                "primary": ["009688", "FFFFFF", "B2DFDB", "004D40"],
+                "secondary": ["00BCD4", "FFFFFF", "B2EBF2", "006064"],
+                "tertiary": ["26A69A", "FFFFFF", "B2DFDB", "004D40"]
+            },
+            "dark": {
+                "primary": ["80CBC4", "004D40", "00695C", "B2DFDB"],
+                "secondary": ["80DEEA", "006064", "00838F", "B2EBF2"],
+                "tertiary": ["80CBC4", "004D40", "00695C", "B2DFDB"]
+            }
+        },
+        {
+            "id": 10,
+            "italian": "Verde",
+            "english": "Green",
+            "light": {
+                "primary": ["4CAF50", "FFFFFF", "C8E6C9", "1B5E20"],
+                "secondary": ["8BC34A", "FFFFFF", "DCEDC8", "33691E"],
+                "tertiary": ["009688", "FFFFFF", "B2DFDB", "004D40"]
+            },
+            "dark": {
+                "primary": ["A5D6A7", "1B5E20", "388E3C", "C8E6C9"],
+                "secondary": ["C5E1A5", "33691E", "689F38", "DCEDC8"],
+                "tertiary": ["80CBC4", "004D40", "00695C", "B2DFDB"]
+            }
+        },
+        {
+            "id": 11,
+            "italian": "Verde Chiaro",
+            "english": "Light Green",
+            "light": {
+                "primary": ["8BC34A", "000000", "DCEDC8", "33691E"],
+                "secondary": ["9CCC65", "000000", "DCEDC8", "33691E"],
+                "tertiary": ["4CAF50", "FFFFFF", "C8E6C9", "1B5E20"]
+            },
+            "dark": {
+                "primary": ["C5E1A5", "33691E", "689F38", "DCEDC8"],
+                "secondary": ["C5E1A5", "33691E", "689F38", "DCEDC8"],
+                "tertiary": ["A5D6A7", "1B5E20", "388E3C", "C8E6C9"]
+            }
+        },
+        {
+            "id": 12,
+            "italian": "Lime",
+            "english": "Lime",
+            "light": {
+                "primary": ["CDDC39", "000000", "F0F4C3", "827717"],
+                "secondary": ["D4E157", "000000", "F0F4C3", "827717"],
+                "tertiary": ["8BC34A", "000000", "DCEDC8", "33691E"]
+            },
+            "dark": {
+                "primary": ["E6EE9C", "827717", "AFB42B", "F0F4C3"],
+                "secondary": ["E6EE9C", "827717", "AFB42B", "F0F4C3"],
+                "tertiary": ["C5E1A5", "33691E", "689F38", "DCEDC8"]
+            }
+        },
+        {
+            "id": 13,
+            "italian": "Giallo",
+            "english": "Yellow",
+            "light": {
+                "primary": ["FFEB3B", "000000", "FFF9C4", "F57F17"],
+                "secondary": ["FFD54F", "000000", "FFF9C4", "F57F17"],
+                "tertiary": ["FFC107", "000000", "FFECB3", "FF6F00"]
+            },
+            "dark": {
+                "primary": ["FFF176", "F57F17", "FBC02D", "FFF9C4"],
+                "secondary": ["FFF176", "F57F17", "FBC02D", "FFF9C4"],
+                "tertiary": ["FFD54F", "FF6F00", "FFA000", "FFECB3"]
+            }
+        },
+        {
+            "id": 14,
+            "italian": "Ambra",
+            "english": "Amber",
+            "light": {
+                "primary": ["FFC107", "000000", "FFECB3", "FF6F00"],
+                "secondary": ["FFB300", "000000", "FFE082", "FF6F00"],
+                "tertiary": ["FF9800", "FFFFFF", "FFE0B2", "E65100"]
+            },
+            "dark": {
+                "primary": ["FFD54F", "FF6F00", "FFA000", "FFECB3"],
+                "secondary": ["FFD54F", "FF6F00", "FFA000", "FFE082"],
+                "tertiary": ["FFCC80", "E65100", "F57C00", "FFE0B2"]
+            }
+        },
+        {
+            "id": 15,
+            "italian": "Arancione",
+            "english": "Orange",
+            "light": {
+                "primary": ["FF9800", "FFFFFF", "FFE0B2", "E65100"],
+                "secondary": ["FF5722", "FFFFFF", "FFCCBC", "BF360C"],
+                "tertiary": ["FF6F00", "FFFFFF", "FFD180", "E65100"]
+            },
+            "dark": {
+                "primary": ["FFCC80", "E65100", "F57C00", "FFE0B2"],
+                "secondary": ["FFAB91", "BF360C", "E64A19", "FFCCBC"],
+                "tertiary": ["FFD180", "E65100", "F57C00", "FFD180"]
+            }
+        },
+        {
+            "id": 16,
+            "italian": "Arancione Scuro",
+            "english": "Deep Orange",
+            "light": {
+                "primary": ["FF5722", "FFFFFF", "FFCCBC", "BF360C"],
+                "secondary": ["FF7043", "FFFFFF", "FFCCBC", "BF360C"],
+                "tertiary": ["F44336", "FFFFFF", "FFCDD2", "B71C1C"]
+            },
+            "dark": {
+                "primary": ["FFAB91", "BF360C", "E64A19", "FFCCBC"],
+                "secondary": ["FFAB91", "BF360C", "E64A19", "FFCCBC"],
+                "tertiary": ["EF9A9A", "B71C1C", "C62828", "FFCDD2"]
+            }
+        },
+        {
+            "id": 17,
+            "italian": "Marrone",
+            "english": "Brown",
+            "light": {
+                "primary": ["795548", "FFFFFF", "D7CCC8", "3E2723"],
+                "secondary": ["8D6E63", "FFFFFF", "D7CCC8", "3E2723"],
+                "tertiary": ["A1887F", "000000", "D7CCC8", "3E2723"]
+            },
+            "dark": {
+                "primary": ["BCAAA4", "3E2723", "5D4037", "D7CCC8"],
+                "secondary": ["BCAAA4", "3E2723", "5D4037", "D7CCC8"],
+                "tertiary": ["BCAAA4", "3E2723", "5D4037", "D7CCC8"]
+            }
+        },
+        {
+            "id": 18,
+            "italian": "Grigio",
+            "english": "Gray",
+            "light": {
+                "primary": ["9E9E9E", "FFFFFF", "EEEEEE", "212121"],
+                "secondary": ["757575", "FFFFFF", "E0E0E0", "212121"],
+                "tertiary": ["BDBDBD", "000000", "F5F5F5", "424242"]
+            },
+            "dark": {
+                "primary": ["BDBDBD", "212121", "616161", "F5F5F5"],
+                "secondary": ["E0E0E0", "212121", "757575", "FAFAFA"],
+                "tertiary": ["9E9E9E", "000000", "424242", "EEEEEE"]
+            }
+        },
+        {
+            "id": 19,
+            "italian": "Grigio Blu",
+            "english": "Blue Gray",
+            "light": {
+                "primary": ["607D8B", "FFFFFF", "CFD8DC", "263238"],
+                "secondary": ["78909C", "FFFFFF", "B0BEC5", "263238"],
+                "tertiary": ["90A4AE", "000000", "ECEFF1", "37474F"]
+            },
+            "dark": {
+                "primary": ["B0BEC5", "263238", "455A64", "CFD8DC"],
+                "secondary": ["90A4AE", "263238", "546E7A", "B0BEC5"],
+                "tertiary": ["78909C", "000000", "37474F", "ECEFF1"]
+            }
+        },
+        {
+            "id": 20,
+            "italian": "Bianco & Nero",
+            "english": "Black & White",
+            "light": {
+                "primary": ["000000", "FFFFFF", "424242", "FFFFFF"],
+                "secondary": ["212121", "FFFFFF", "616161", "FFFFFF"],
+                "tertiary": ["FFFFFF", "000000", "F5F5F5", "212121"]
+            },
+            "dark": {
+                "primary": ["FFFFFF", "000000", "BDBDBD", "000000"],
+                "secondary": ["F5F5F5", "000000", "9E9E9E", "000000"],
+                "tertiary": ["424242", "FFFFFF", "212121", "F5F5F5"]
+            }
+        }
+    ],
+    "cursorMetrics": {
+        "size": 32,
+        "padding": 4,
+        "stroke": 3
+    },
+    "cursors": {
+        "default": {
+            "path": "M3 3l18 7.53v.98l-6.84 2.65L11.52 21h-.98L3 3z",
+            "x": 7,
+            "y": 7
+        },
+        "pointer": {
+            "path": "m21.58 15.38-.76 5.35c-.17 1.19-1.19 2.06-2.38 2.06h-7.39c-.64 0-1.55-.25-1.99-.71L3.6 16.34l1-1.01c.29-.29 .7-.42 1.1-.34l3.9 .89V3c0-1 .8-1.8 1.8-1.8s1.8 .8 1.8 1.8v7.2h1.09c.37 0 .74 .08 1.07 .25l4.91 2.45c.92 .47 1.45 1.46 1.31 2.48z",
+            "x": 14,
+            "y": 5
+        },
+        "text": {
+            "path": "M8 3h8v2h-3v14h3v2H8v-2h3V5H8z",
+            "x": 16,
+            "y": 16
+        },
+        "crosshair": {
+            "path": "M11 3h2v8h8v2h-8v8h-2v-8H3v-2h8z",
+            "x": 16,
+            "y": 16
+        }
+    }
+}

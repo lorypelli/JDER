@@ -12,7 +12,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.jder.domain.model.ClassEntityType
@@ -36,6 +34,7 @@ import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.IconLabel
 import com.jder.ui.components.RadioOptionList
+import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.ArrowRightAlt
 
 @Composable
@@ -70,17 +69,7 @@ fun ClassPropertiesDialog(
                     it.display
                 }
                 if (entityType == ClassEntityType.CLASS) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            ClassStrings.CLASS_ABSTRACT,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Switch(checked = abstract, onCheckedChange = { abstract = it })
-                    }
+                    SwitchRow(ClassStrings.CLASS_ABSTRACT, abstract) { abstract = it }
                 }
                 AppTextField(
                     value = docs,
@@ -157,26 +146,9 @@ fun ClassMemberDialog(
                 RadioOptionList(Visibility.entries, visibility, { visibility = it }) {
                     "${it.symbol}  ${it.display}"
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(ClassStrings.STATIC, style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = isStatic, onCheckedChange = { isStatic = it })
-                }
+                SwitchRow(ClassStrings.STATIC, isStatic) { isStatic = it }
                 if (isMethod) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            ClassStrings.METHOD_ABSTRACT,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Switch(checked = isAbstract, onCheckedChange = { isAbstract = it })
-                    }
+                    SwitchRow(ClassStrings.METHOD_ABSTRACT, isAbstract) { isAbstract = it }
                 }
             }
         },

@@ -58,7 +58,7 @@ spotless {
 }
 tasks.named<ProcessResources>("jvmProcessResources") {
     from("src/web/icon.png")
-    from("src/web/js/shared.js")
+    from("src/web/shared.json")
     from("src/web/screenshots") { into("screenshots") }
     from("src/web/fonts") { into("fonts") }
 }

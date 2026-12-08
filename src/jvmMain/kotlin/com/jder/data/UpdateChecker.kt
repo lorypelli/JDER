@@ -1,7 +1,6 @@
 package com.jder.data
 
 import com.jder.strings.AppStrings
-import com.jder.ui.utils.sharedValue
 import java.io.File
 import java.io.IOException
 import java.io.OutputStream
@@ -18,9 +17,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-private val latestReleaseUrl =
-    "https://api.github.com/repos/${sharedValue("repository").substringAfter("github.com/")}" +
-        "/releases/latest"
+private const val LATEST_RELEASE_URL = "https://api.github.com/repos/LoryPelli/JDER/releases/latest"
 private const val DOWNLOAD_URL = "https://jder.it/download/JDER.jar"
 private val requestTimeout = Duration.ofSeconds(10)
 
@@ -56,7 +53,7 @@ object UpdateChecker {
 
     private fun latestReleaseJar(): GitHubAsset? {
         val request =
-            HttpRequest.newBuilder(URI(latestReleaseUrl))
+            HttpRequest.newBuilder(URI(LATEST_RELEASE_URL))
                 .timeout(requestTimeout)
                 .header("Accept", "application/vnd.github+json")
                 .header("User-Agent", "JDER")

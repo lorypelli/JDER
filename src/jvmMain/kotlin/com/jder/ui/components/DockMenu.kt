@@ -8,7 +8,7 @@ import androidx.compose.ui.window.FrameWindowScope
 import com.jder.domain.model.DiagramType
 import com.jder.strings.DiagramTypeStrings
 import com.jder.strings.Localization
-import java.awt.Desktop
+import com.jder.ui.utils.bringToFront
 import java.awt.MenuItem
 import java.awt.PopupMenu
 import java.awt.Taskbar
@@ -19,12 +19,6 @@ fun FrameWindowScope.DockMenu(onNewDiagram: (DiagramType) -> Unit) {
     DisposableEffect(Localization.language) {
         val isSupported =
             Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.MENU)
-        val desktop = Desktop.getDesktop()
-        val canRequestForeground = desktop.isSupported(Desktop.Action.APP_REQUEST_FOREGROUND)
-        fun showWindow() {
-            window.isMinimized = false
-            if (canRequestForeground) desktop.requestForeground(false)
-        }
         if (isSupported) {
             Taskbar.getTaskbar().menu =
                 PopupMenu().apply {
@@ -32,7 +26,7 @@ fun FrameWindowScope.DockMenu(onNewDiagram: (DiagramType) -> Unit) {
                         add(
                             MenuItem(type.newDiagramLabel).apply {
                                 addActionListener {
-                                    showWindow()
+                                    window.bringToFront()
                                     currentOnNewDiagram(type)
                                 }
                             },

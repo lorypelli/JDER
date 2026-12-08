@@ -171,9 +171,7 @@ private suspend fun polpo(
             "Authorization" to "Bearer ${env.accessToken}",
             "Content-Type" to "application/json",
         )
-    val init =
-        if (body == null) RequestInit(method = method, headers = headers)
-        else RequestInit(method = method, headers = headers, body = body)
+    val init = RequestInit(method = method, headers = headers, body = body)
     val res = fetch("$issuer/api/v1/$path", init).await()
     if (!res.ok) {
         throw Failure(

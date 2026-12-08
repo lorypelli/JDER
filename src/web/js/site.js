@@ -114,9 +114,9 @@ const icons = {
     ],
 };
 
-const [repo] = shared.repository;
+const repo = 'https://github.com/LoryPelli/JDER';
 
-const state = reactive({ ...saved });
+const state = reactive({});
 
 const svg = (paths, props = {}) =>
     h(
@@ -186,12 +186,12 @@ const paletteMenu = () =>
             'mdui-menu',
             {
                 selects: 'single',
-                value: state.selected.id,
+                value: String(state.selected.id),
                 style: styles.menu,
                 onChange: (e) => choose(e.target.value),
             },
             palettes.map((palette) =>
-                h('mdui-menu-item', { value: palette.id }, [
+                h('mdui-menu-item', { value: String(palette.id) }, [
                     h('span', {
                         slot: 'icon',
                         'aria-hidden': true,
@@ -336,7 +336,11 @@ const outcome = ({ icon: paths, color, title, text, action, onClick }) =>
         h('mdui-button', { variant: 'outlined', onClick }, action),
     ]);
 
-const mount = (view) => createApp({ render: view }).mount('#app');
+const mount = (view) =>
+    sharedReady.then(() => {
+        Object.assign(state, readSaved());
+        createApp({ render: view }).mount('#app');
+    });
 
 const homeButton = () =>
     h('mdui-button-icon', { href: '/' }, [

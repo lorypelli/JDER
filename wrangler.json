@@ -9,7 +9,7 @@
         "custom_domain": true
     },
     "build": {
-        "command": "./gradlew webApp && node build.mjs",
+        "command": "./gradlew webApp --no-build-cache && node build.mjs",
         "watch_dir": ["src", "worker/src"]
     },
     "assets": {

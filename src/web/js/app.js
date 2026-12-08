@@ -15,27 +15,13 @@ const focusApp = () => {
         ?.focus();
 };
 
-const loading = document.querySelector('.loading');
-const loadingListeners = new AbortController();
+const hideLoading = () => document.querySelector('.loading').remove();
 
-const showLoadingError = () =>
-    loading.replaceChildren(
-        'Impossibile avviare JDER: ricarica la pagina o usa un browser aggiornato.',
-    );
-
-['error', 'unhandledrejection'].map((type) =>
-    addEventListener(type, showLoadingError, {
-        capture: true,
-        signal: loadingListeners.signal,
-    }),
-);
-
-const hideLoading = () => {
-    loadingListeners.abort();
-    loading.remove();
+const syncPalette = () => {
+    const saved = readSaved();
+    applyPalette(saved.selected);
+    applyCursor(saved);
 };
-
-const syncCursor = () => applyCursor(readSaved());
 
 const writeClipboard = async (text, onFailed) => {
     try {

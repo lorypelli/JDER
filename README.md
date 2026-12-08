@@ -361,7 +361,8 @@ src/
 │   └── ui/                          # Apertura, download e salvataggio automatico
 └── web/                             # Sito jder.it
     ├── index.html, download.html    # Pagine pubbliche (index.md è la versione Markdown)
-    ├── js/, css/                    # Script e stili; shared.js unisce app e sito
+    ├── js/, css/                    # Script e stili
+    ├── shared.json                  # Palette e cursori, usati da sito e app
     ├── app/                         # Pagina della web app
     ├── examples/, screenshots/      # Diagrammi di esempio e anteprime
     ├── fonts/                       # Roboto con i simboli di Noto

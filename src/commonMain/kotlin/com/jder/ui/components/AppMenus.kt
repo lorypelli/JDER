@@ -40,13 +40,12 @@ import com.jder.ui.theme.ThemeState
 import com.jder.ui.utils.hasNewDiagramShortcut
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.openSafely
-import com.jder.ui.utils.sharedValue
 import com.jder.ui.utils.usesSystemMenuBar
 
 private const val GUIDE_URL = "https://jder.it/guida.pdf"
 private const val WEBSITE_URL = "https://jder.it/"
-private val repositoryUrl = sharedValue("repository")
-private val supportUrl = "mailto:${sharedValue("supportEmail")}"
+private const val REPOSITORY_URL = "https://github.com/LoryPelli/JDER"
+private const val SUPPORT_URL = "mailto:support@jder.it"
 
 val diagramTypeKeys =
     listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven, Key.Eight)
@@ -416,17 +415,17 @@ private fun helpEntries(uriHandler: UriHandler, onAbout: () -> Unit): List<AppMe
         add(AppMenuEntry.Separator)
         add(
             AppMenuEntry.Action(MenuStrings.REPORT_ISSUE, icon = Icons.Default.BugReport) {
-                uriHandler.openSafely("$repositoryUrl/issues")
+                uriHandler.openSafely("$REPOSITORY_URL/issues")
             },
         )
         add(
             AppMenuEntry.Action(MenuStrings.CONTACT_SUPPORT, icon = Icons.Default.Email) {
-                uriHandler.openSafely(supportUrl)
+                uriHandler.openSafely(SUPPORT_URL)
             },
         )
         add(
             AppMenuEntry.Action(MenuStrings.SOURCE_CODE, icon = Icons.Default.Code) {
-                uriHandler.openSafely(repositoryUrl)
+                uriHandler.openSafely(REPOSITORY_URL)
             },
         )
         if (!usesSystemMenuBar) {

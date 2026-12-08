@@ -17,11 +17,12 @@ object ThemePreferences {
     fun savedPalette(): ColorPalette =
         runCatching { readPreference(PALETTE_KEY) }
             .getOrNull()
-            ?.let { id -> ColorPalettes.allPalettes.find { it.id == id } } ?: ColorPalettes.default
+            ?.let { id -> ColorPalettes.allPalettes.find { it.id.toString() == id } }
+            ?: ColorPalettes.default
 
     fun saveDarkTheme(isDarkTheme: Boolean) = save(DARK_THEME_KEY, isDarkTheme.toString())
 
-    fun savePalette(palette: ColorPalette) = save(PALETTE_KEY, palette.id)
+    fun savePalette(palette: ColorPalette) = save(PALETTE_KEY, palette.id.toString())
 
     private fun save(key: String, value: String) =
         savePreference(key, value) { Toasts.error(MenuStrings.THEME_SAVE_FAILED, it) }

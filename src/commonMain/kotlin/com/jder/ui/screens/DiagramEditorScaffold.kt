@@ -54,8 +54,7 @@ import androidx.compose.ui.unit.dp
 import com.jder.data.DiagramFileRepository
 import com.jder.domain.model.DiagramEditorState
 import com.jder.strings.FileStrings
-import com.jder.ui.components.ConfirmNewDiagramDialog
-import com.jder.ui.components.ConfirmOpenDiagramDialog
+import com.jder.ui.components.ConfirmDialog
 import com.jder.ui.components.DiagramMenuCommands
 import com.jder.ui.components.DiagramPalette
 import com.jder.ui.components.DiagramSelectionMenu
@@ -339,7 +338,9 @@ private fun DiagramEditorContent(
         }
     }
     if (showNewDiagramConfirmDialog) {
-        ConfirmNewDiagramDialog(
+        ConfirmDialog(
+            title = FileStrings.CONFIRM_NEW_DIAGRAM_TITLE,
+            message = FileStrings.CONFIRM_NEW_DIAGRAM_MESSAGE,
             onDismiss = { showNewDiagramConfirmDialog = false },
             onConfirm = {
                 showNewDiagramConfirmDialog = false
@@ -348,7 +349,9 @@ private fun DiagramEditorContent(
         )
     }
     if (showOpenDiagramConfirmDialog) {
-        ConfirmOpenDiagramDialog(
+        ConfirmDialog(
+            title = FileStrings.CONFIRM_OPEN_DIAGRAM_TITLE,
+            message = FileStrings.CONFIRM_OPEN_DIAGRAM_MESSAGE,
             onDismiss = { showOpenDiagramConfirmDialog = false },
             onConfirm = {
                 showOpenDiagramConfirmDialog = false

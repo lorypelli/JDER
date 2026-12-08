@@ -1,9 +1,14 @@
+let shared;
+let palettes;
+
+const sharedJson = () => JSON.stringify(shared);
+
 const storageKey = (key) =>
     `jder-${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
 const themeKey = storageKey('darkTheme');
 const paletteKey = storageKey('palette');
-const [defaultPaletteId] = shared.defaultPalette;
+const swatchKey = storageKey('swatch');
 
 const root = document.documentElement;
 
@@ -17,15 +22,19 @@ const store = (key, val) => {
     }
 };
 
-const palettes = shared.palettes.map((row) => {
-    const fields = row.split('|');
-    const [id, name] = fields;
-    const [light, dark] = fields.slice(-2).map((colors) => colors.split(' '));
-    return { id, name, light, dark };
+const families = ['primary', 'secondary', 'tertiary'];
+
+const colorList = (mode) => families.flatMap((name) => mode[name]);
+
+const toPalette = ({ id, italian, light, dark }) => ({
+    id,
+    name: italian,
+    light: colorList(light),
+    dark: colorList(dark),
 });
 
 const modes = ['light', 'dark'];
-const roles = ['primary', 'secondary', 'tertiary'].flatMap((name) => [
+const roles = families.flatMap((name) => [
     name,
     `on-${name}`,
     `${name}-container`,
@@ -77,8 +86,6 @@ const readableOn = (color, background) =>
                   : best,
           );
 
-const families = ['primary', 'secondary', 'tertiary'];
-
 const tint = (surface, primary, elevation) => {
     const alpha =
         Math.round(((4.5 * Math.log(elevation + 1) + 2) / 100) * 255) / 255;
@@ -86,6 +93,8 @@ const tint = (surface, primary, elevation) => {
         Math.round(channel + (primary[i] - channel) * alpha),
     );
 };
+
+const showSwatch = (color) => root.style.setProperty('--palette-swatch', color);
 
 const applyPalette = (palette) => {
     modes.map((mode) => {
@@ -145,7 +154,8 @@ const applyPalette = (palette) => {
             ),
         );
     });
-    root.style.setProperty('--palette-swatch', `#${palette.light[0]}`);
+    showSwatch(`#${palette.light[0]}`);
+    store(swatchKey, `#${palette.light[0]}`);
 };
 
 const applyTheme = (isDark) => {
@@ -153,18 +163,16 @@ const applyTheme = (isDark) => {
     root.classList.toggle('mdui-theme-light', !isDark);
 };
 
-const [cursorSize, cursorPadding, cursorStroke] =
-    shared.cursorMetrics.map(Number);
-
 const cursorImage = (path, hotspot, color, outline) => {
+    const { size, padding, stroke } = shared.cursorMetrics;
     const canvas = document.createElement('canvas');
-    canvas.width = cursorSize;
-    canvas.height = cursorSize;
+    canvas.width = size;
+    canvas.height = size;
     const ctx = canvas.getContext('2d');
     const shape = new Path2D(path);
-    ctx.translate(cursorPadding, cursorPadding);
+    ctx.translate(padding, padding);
     ctx.lineJoin = 'round';
-    ctx.lineWidth = cursorStroke;
+    ctx.lineWidth = stroke;
     ctx.strokeStyle = `#${outline}`;
     ctx.stroke(shape);
     ctx.fillStyle = `#${color}`;
@@ -203,24 +211,33 @@ addEventListener('pointerover', (e) => {
 const applyCursor = ({ isDark, selected }) => {
     const [color, outline] = selected[isDark ? 'dark' : 'light'];
     cursorImages = Object.fromEntries(
-        shared.cursors.map((row) => {
-            const [role, path, x, y] = row.split('|');
-            return [role, cursorImage(path, `${x} ${y}`, color, outline)];
-        }),
+        Object.entries(shared.cursors).map(([role, { path, x, y }]) => [
+            role,
+            cursorImage(path, `${x} ${y}`, color, outline),
+        ]),
     );
     showCursor(root, 'default');
     [...cursorRoles].map(([el, role]) => showCursor(el, role));
 };
 
+const readDark = () => store(themeKey) == 'true';
+
 const readSaved = () => ({
-    isDark: store(themeKey) == 'true',
+    isDark: readDark(),
     selected:
         palettes.find(({ id }) => id == store(paletteKey)) ||
-        palettes.find(({ id }) => id == defaultPaletteId),
+        palettes.find(({ id }) => id == shared.defaultPalette),
 });
 
-const saved = readSaved();
+applyTheme(readDark());
+showSwatch(store(swatchKey));
 
-applyTheme(saved.isDark);
-applyPalette(saved.selected);
-applyCursor(saved);
+const sharedReady = fetch('/shared.json')
+    .then((res) => res.json())
+    .then((data) => {
+        shared = data;
+        palettes = data.palettes.map(toPalette);
+        const saved = readSaved();
+        applyPalette(saved.selected);
+        applyCursor(saved);
+    });

@@ -21,7 +21,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.IconLabel
+import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.ContentCopy
 import com.jder.ui.icons.TableChart
 import com.jder.ui.utils.copyToClipboard
@@ -571,18 +571,6 @@ private fun TableCell(
             },
         style = MaterialTheme.typography.bodyMedium,
     )
-}
-
-@Composable
-private fun SwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Text(label, style = MaterialTheme.typography.bodyMedium)
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
 }
 
 @Composable

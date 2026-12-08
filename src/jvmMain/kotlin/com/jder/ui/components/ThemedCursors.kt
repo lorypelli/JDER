@@ -18,7 +18,8 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.window.FrameWindowScope
-import com.jder.ui.utils.sharedList
+import com.jder.ui.utils.SharedCursor
+import com.jder.ui.utils.sharedData
 import java.awt.Component
 import java.awt.Container
 import java.awt.Cursor
@@ -36,14 +37,7 @@ private val roles =
         "crosshair" to PointerIcon.Crosshair,
     )
 
-private class CursorShape(val icon: PointerIcon, val path: String, val x: Int, val y: Int)
-
-private class CursorMetrics(val size: Int, val padding: Float, val stroke: Float)
-
-private val metrics by lazy {
-    val [size, padding, stroke] = sharedList("cursorMetrics").map(String::toInt)
-    CursorMetrics(size, padding.toFloat(), stroke.toFloat())
-}
+private val metrics by lazy { sharedData.cursorMetrics }
 
 @Composable
 fun FrameWindowScope.ThemedCursors() {
@@ -53,15 +47,11 @@ fun FrameWindowScope.ThemedCursors() {
 }
 
 private fun installCursors(color: Color, outline: Color): Cursor =
-    sharedList("cursors")
-        .associate {
-            val [role, path, x, y] = it.split('|')
-            val shape = CursorShape(roles.getValue(role), path, x.toInt(), y.toInt())
-            role to shape.install(color, outline)
-        }
+    sharedData.cursors
+        .mapValues { [role, shape] -> shape.install(roles.getValue(role), color, outline) }
         .getValue("default")
 
-private fun CursorShape.install(color: Color, outline: Color): Cursor {
+private fun SharedCursor.install(icon: PointerIcon, color: Color, outline: Color): Cursor {
     val field = icon.javaClass.getDeclaredField("cursor")
     field.isAccessible = true
     val previous = field.get(icon)
@@ -83,7 +73,7 @@ private fun Component.replaceCursor(previous: Any?, next: Cursor) {
     if (this is Container) components.forEach { it.replaceCursor(previous, next) }
 }
 
-private fun CursorShape.draw(scale: Int, color: Color, outline: Color): BufferedImage {
+private fun SharedCursor.draw(scale: Int, color: Color, outline: Color): BufferedImage {
     val image = ImageBitmap(metrics.size * scale, metrics.size * scale)
     val shape = PathParser().parsePathString(path).toPath()
     val size = Size(image.width.toFloat(), image.height.toFloat())

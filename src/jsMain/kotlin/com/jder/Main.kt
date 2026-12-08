@@ -20,11 +20,18 @@ import com.jder.web.BrowserWindow
 import com.jder.web.focusApp
 import com.jder.web.hideLoading
 import com.jder.web.onPageHidden
-import com.jder.web.syncCursor
+import com.jder.web.sharedReady
+import com.jder.web.syncPalette
 import com.jder.web.warnBeforeUnload
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.await
 
-fun main() {
+suspend fun main() {
+    sharedReady.await()
+    startApp()
+}
+
+private fun startApp() {
     val workspace = DiagramWorkspace()
     val menuHost = DiagramMenuHost()
     restoreAutoSaves(workspace)
@@ -60,7 +67,7 @@ private fun WebApp(workspace: DiagramWorkspace, menuHost: DiagramMenuHost) {
         hideLoading()
         focusApp()
     }
-    LaunchedEffect(themeState.isDarkTheme, themeState.selectedPalette) { syncCursor() }
+    LaunchedEffect(themeState.isDarkTheme, themeState.selectedPalette) { syncPalette() }
     AppShell(
         workspace = workspace,
         themeState = themeState,

@@ -24,7 +24,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.IconLabel
+import com.jder.ui.components.SwitchRow
 import com.jder.ui.components.icon
 import com.jder.ui.icons.ContentCopy
 import com.jder.ui.icons.Remove
@@ -152,16 +152,8 @@ fun LogicComponentPropertiesDialog(
                     }
                 }
                 if (component.type == LogicComponentType.INPUT) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            "${LogicStrings.VALUE}: ${if (value) "1" else "0"}",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
-                        Switch(checked = value, onCheckedChange = { value = it })
+                    SwitchRow("${LogicStrings.VALUE}: ${if (value) "1" else "0"}", value) {
+                        value = it
                     }
                 }
             }

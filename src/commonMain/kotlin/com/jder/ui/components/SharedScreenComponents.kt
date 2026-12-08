@@ -1,6 +1,7 @@
 package com.jder.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,7 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -23,7 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.jder.strings.CommonStrings
-import com.jder.strings.FileStrings
 
 data class PendingRelation(val sourceId: String, val targetId: String)
 
@@ -70,11 +71,11 @@ fun <T> RadioOptionList(
 }
 
 @Composable
-fun ConfirmNewDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
+fun ConfirmDialog(title: String, message: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_NEW_DIAGRAM_TITLE) },
-        text = { Text(FileStrings.CONFIRM_NEW_DIAGRAM_MESSAGE) },
+        title = { DialogTitle(Icons.Default.Warning, title) },
+        text = { Text(message) },
         confirmButton = {
             TextButton(onClick = onConfirm) { IconLabel(Icons.Default.Check, CommonStrings.YES) }
         },
@@ -85,16 +86,18 @@ fun ConfirmNewDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
 }
 
 @Composable
-fun ConfirmOpenDiagramDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_OPEN_DIAGRAM_TITLE) },
-        text = { Text(FileStrings.CONFIRM_OPEN_DIAGRAM_MESSAGE) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) { IconLabel(Icons.Default.Check, CommonStrings.YES) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.NO) }
-        },
-    )
+fun SwitchRow(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium)
+        Switch(checked = checked, onCheckedChange = onCheckedChange, enabled = enabled)
+    }
 }

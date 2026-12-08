@@ -30,7 +30,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +52,7 @@ import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.IconLabel
+import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.Link
 
 @Composable
@@ -79,13 +79,7 @@ fun EntityPropertiesDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(ERStrings.WEAK_ENTITY)
-                    Switch(checked = isWeak, onCheckedChange = { isWeak = it })
-                }
+                SwitchRow(ERStrings.WEAK_ENTITY, isWeak) { isWeak = it }
                 AppTextField(
                     value = documentation,
                     onValueChange = { documentation = it },
@@ -224,17 +218,12 @@ private fun AttributeDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                SwitchRow(
+                    CommonStrings.PRIMARY_KEY,
+                    isPrimaryKey,
+                    attributeType != AttributeType.KEY,
                 ) {
-                    Text(CommonStrings.PRIMARY_KEY)
-                    Switch(
-                        checked = isPrimaryKey,
-                        onCheckedChange = { isPrimaryKey = it },
-                        enabled = attributeType != AttributeType.KEY,
-                    )
+                    isPrimaryKey = it
                 }
                 AnimatedVisibility(
                     visible = attributeType == AttributeType.KEY,

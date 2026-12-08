@@ -27,7 +27,27 @@ body > div {
     flex-direction: column;
 }
 
+.loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+    background-color: rgb(var(--mdui-color-background));
+}
+
+.loading progress {
+    accent-color: var(--palette-swatch);
+}
+
 @media (scripting: none) {
+    .loading {
+        display: none;
+    }
+
     noscript {
         flex: 1;
         display: flex;

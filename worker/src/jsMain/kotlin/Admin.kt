@@ -71,7 +71,7 @@ fun Application.admin() {
             route("/logout") {
                 install(CSRF) { sameOrigin() }
                 post {
-                    call.removeCookie("jder-admin")
+                    call.removeCookie(sessionCookie)
                     call.respond(HttpStatusCode.NoContent)
                 }
             }
@@ -80,7 +80,7 @@ fun Application.admin() {
                 install(Session)
 
                 get {
-                    val offset = (call.parameters["offset"]?.ifEmpty { null } ?: "0").toIntOrNull()
+                    val offset = call.parameters["offset"].orEmpty().ifEmpty { "0" }.toIntOrNull()
                     if (offset == null || offset < 0) {
                         call.respond(HttpStatusCode.BadRequest)
                     } else {

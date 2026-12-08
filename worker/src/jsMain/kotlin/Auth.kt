@@ -42,7 +42,11 @@ import org.w3c.fetch.RequestInit
 
 const val issuer = "https://polpomail.com"
 
-private const val audience = "jder-admin"
+const val sessionCookie = "jder-admin"
+
+private const val loginCookie = "jder-login"
+private const val deniedCookie = "jder-denied"
+private const val audience = sessionCookie
 private val sessionDuration = 3.days
 private val signature = Regex("""t=(\d+),v1=([0-9a-f]{64})""")
 private val tolerance = 5.minutes
@@ -85,7 +89,7 @@ private suspend fun sessionKey(env: Env) =
     SigningAlgorithm.HS256.parse(env.clientSecret.encodeToByteArray())
 
 private suspend fun ApplicationCall.signedIn(): Boolean {
-    val token = cookie("jder-admin") ?: return false
+    val token = cookie(sessionCookie) ?: return false
     val parser = Jwt.parser().verifyWith(sessionKey(env)).requireAudience(audience).build()
     try {
         parser.parseSigned(token)
@@ -101,8 +105,8 @@ val Session =
     createRouteScopedPlugin("Session") {
         onCall { call ->
             call.response.header(HttpHeaders.CacheControl, "no-store")
-            if (call.cookie("jder-denied") != null) {
-                call.removeCookie("jder-denied")
+            if (call.cookie(deniedCookie) != null) {
+                call.removeCookie(deniedCookie)
                 call.respond(HttpStatusCode.Forbidden)
             } else if (!call.signedIn()) {
                 call.respond(HttpStatusCode.Unauthorized)
@@ -118,8 +122,8 @@ private fun ApplicationCall.redirectUri() = url {
 suspend fun ApplicationCall.login() {
     val [state, nonce, verifier] = List(3) { random() }
     val challenge = provider.get(SHA256).hasher().hash(verifier.encodeToByteArray())
-    removeCookie("jder-denied")
-    setCookie("jder-login", "$state.$nonce.$verifier", 5.minutes.inWholeSeconds, "Lax")
+    removeCookie(deniedCookie)
+    setCookie(loginCookie, "$state.$nonce.$verifier", 5.minutes.inWholeSeconds, "Lax")
     val query = parameters {
         append("response_type", "code")
         append("client_id", env.clientId)
@@ -135,7 +139,7 @@ suspend fun ApplicationCall.login() {
 }
 
 private suspend fun ApplicationCall.identify(): Pair<String, String> {
-    val [state, nonce, verifier] = cookie("jder-login").orEmpty().split('.')
+    val [state, nonce, verifier] = cookie(loginCookie).orEmpty().split('.')
     val code = request.queryParameters["code"]
     check(state.isNotEmpty() && request.queryParameters["state"] == state)
     check(request.queryParameters["iss"] == issuer && !code.isNullOrEmpty())
@@ -197,13 +201,13 @@ suspend fun ApplicationCall.callback() {
                 .expiresIn(sessionDuration)
                 .signWith(sessionKey(env))
                 .compact()
-        setCookie("jder-admin", token, sessionDuration.inWholeSeconds)
+        setCookie(sessionCookie, token, sessionDuration.inWholeSeconds)
     } catch (e: CancellationException) {
         throw e
     } catch (_: Throwable) {
-        setCookie("jder-denied", "1", 15)
+        setCookie(deniedCookie, "1", 15)
     }
-    removeCookie("jder-login")
+    removeCookie(loginCookie)
     respondRedirect("/admin")
 }
 

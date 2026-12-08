@@ -1,12 +1,5 @@
 package com.jder
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,14 +17,12 @@ import androidx.compose.ui.window.rememberWindowState
 import com.jder.data.UpdateChecker
 import com.jder.domain.model.DiagramType
 import com.jder.strings.CommandLineStrings
-import com.jder.strings.CommonStrings
 import com.jder.strings.FileStrings
 import com.jder.ui.components.AppMenuBar
+import com.jder.ui.components.ConfirmDialog
 import com.jder.ui.components.DesktopWindow
 import com.jder.ui.components.DiagramMenuHost
-import com.jder.ui.components.DialogTitle
 import com.jder.ui.components.DockMenu
-import com.jder.ui.components.IconLabel
 import com.jder.ui.components.ThemedCursors
 import com.jder.ui.components.Toasts
 import com.jder.ui.components.lastUsedDirectory
@@ -174,26 +165,13 @@ fun main(args: Array<String>) {
                     UpdateAvailableDialog(downloadUrl = it, onDismiss = { updateUrl = null })
                 }
                 if (showExitDialog) {
-                    AlertDialog(
-                        onDismissRequest = { showExitDialog = false },
-                        title = {
-                            DialogTitle(Icons.Default.Warning, FileStrings.CONFIRM_EXIT_TITLE)
-                        },
-                        text = { Text(FileStrings.CONFIRM_EXIT_MESSAGE) },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    showExitDialog = false
-                                    shouldExit = true
-                                },
-                            ) {
-                                IconLabel(Icons.Default.Check, CommonStrings.YES)
-                            }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showExitDialog = false }) {
-                                IconLabel(Icons.Default.Close, CommonStrings.NO)
-                            }
+                    ConfirmDialog(
+                        title = FileStrings.CONFIRM_EXIT_TITLE,
+                        message = FileStrings.CONFIRM_EXIT_MESSAGE,
+                        onDismiss = { showExitDialog = false },
+                        onConfirm = {
+                            showExitDialog = false
+                            shouldExit = true
                         },
                     )
                 }

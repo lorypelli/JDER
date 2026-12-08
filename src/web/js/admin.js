@@ -1,5 +1,13 @@
 const { render } = Vue;
-const [supportEmail] = shared.supportEmail;
+const supportEmail = 'support@jder.it';
+
+const smallLabel = { ...typescale('label-small'), lineHeight: '1rem' };
+
+const tag = {
+    ...smallLabel,
+    padding: '0.0625rem 0.5rem',
+    borderRadius: '0.5rem',
+};
 
 Object.assign(styles, {
     panel: { ...column('1rem'), padding: '1.5rem' },
@@ -103,12 +111,7 @@ Object.assign(styles, {
         ...typescale('label-large'),
     },
     bubbleName: { fontWeight: 700, overflowWrap: 'anywhere' },
-    role: {
-        padding: '0.0625rem 0.5rem',
-        borderRadius: '0.5rem',
-        ...typescale('label-small'),
-        lineHeight: '1rem',
-    },
+    role: tag,
     roleUser: {
         backgroundColor: 'rgb(var(--mdui-color-surface))',
         color: 'rgb(var(--mdui-color-on-surface))',
@@ -117,26 +120,13 @@ Object.assign(styles, {
         backgroundColor: 'rgb(var(--mdui-color-primary))',
         color: 'rgb(var(--mdui-color-on-primary))',
     },
-    autoTag: {
-        padding: '0.0625rem 0.5rem',
-        borderRadius: '0.5rem',
-        border: '0.0625rem solid currentColor',
-        ...typescale('label-small'),
-        lineHeight: '1rem',
-    },
+    autoTag: { ...tag, border: '0.0625rem solid currentColor' },
     newTag: {
-        padding: '0.0625rem 0.5rem',
-        borderRadius: '0.5rem',
+        ...tag,
         backgroundColor: 'rgb(var(--mdui-color-tertiary))',
         color: 'rgb(var(--mdui-color-on-tertiary))',
-        ...typescale('label-small'),
-        lineHeight: '1rem',
     },
-    bubbleDate: {
-        alignSelf: 'flex-end',
-        ...typescale('label-small'),
-        lineHeight: '1rem',
-    },
+    bubbleDate: { ...smallLabel, alignSelf: 'flex-end' },
     email: {
         display: 'block',
         width: '100%',
