@@ -18,8 +18,6 @@ expect val showsToolbarMenus: Boolean
 
 expect val hasNewDiagramShortcut: Boolean
 
-expect val systemLanguage: String
-
 expect fun copyToClipboard(text: String)
 
 expect suspend fun readResource(path: String): ByteArray

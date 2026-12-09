@@ -1,7 +1,5 @@
 const isMacPlatform = () => navigator.platform.startsWith('Mac');
 
-const browserLanguage = () => navigator.language;
-
 const localStorageItem = (key) => localStorage.getItem(key);
 
 const setLocalStorageItem = (key, value) => localStorage.setItem(key, value);

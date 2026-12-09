@@ -10,7 +10,6 @@ import java.awt.Desktop
 import java.awt.Taskbar
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
-import java.util.Locale
 import javax.imageio.ImageIO
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -22,9 +21,6 @@ actual val usesSystemMenuBar: Boolean = isMacOS && System.getenv("JDER_WINDOW_ME
 actual val showsToolbarMenus: Boolean = isMacOS
 
 actual val hasNewDiagramShortcut: Boolean = true
-
-actual val systemLanguage: String
-    get() = Locale.getDefault().language
 
 actual fun copyToClipboard(text: String) {
     Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)

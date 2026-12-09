@@ -5,7 +5,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 import com.jder.strings.CommonStrings
 import com.jder.ui.components.Toasts
-import com.jder.web.browserLanguage
 import com.jder.web.fetchBytes
 import com.jder.web.isMacPlatform
 import com.jder.web.sharedJson
@@ -18,9 +17,6 @@ actual val usesSystemMenuBar: Boolean = false
 actual val showsToolbarMenus: Boolean = true
 
 actual val hasNewDiagramShortcut: Boolean = false
-
-actual val systemLanguage: String
-    get() = browserLanguage().substringBefore('-')
 
 actual fun copyToClipboard(text: String) =
     writeClipboard(text) { Toasts.error(CommonStrings.COPY_FAILED) }

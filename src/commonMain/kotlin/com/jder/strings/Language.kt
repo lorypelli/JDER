@@ -3,7 +3,6 @@ package com.jder.strings
 import com.jder.data.readPreference
 import com.jder.data.savePreference
 import com.jder.ui.components.Toasts
-import com.jder.ui.utils.systemLanguage
 
 private const val LANGUAGE_KEY = "language"
 
@@ -13,9 +12,7 @@ enum class Language(val displayName: String, val code: String) {
 
     companion object {
         fun saved(): Language =
-            runCatching { readPreference(LANGUAGE_KEY) }.getOrNull()?.let(::fromCode)
-                ?: fromCode(systemLanguage)
-                ?: ENGLISH
+            runCatching { readPreference(LANGUAGE_KEY) }.getOrNull()?.let(::fromCode) ?: ENGLISH
 
         fun save(language: Language) =
             savePreference(LANGUAGE_KEY, language.code) {

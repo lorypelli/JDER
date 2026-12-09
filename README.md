@@ -254,7 +254,7 @@ In tutti i tipi di diagramma si possono aggiungere **note di testo** sulla lavag
 ## Interfaccia
 
 - **Material 3** con tema chiaro e scuro e **20 palette**: Rosso, Rosa, Viola, Viola Scuro, Indaco, Blu, Blu Chiaro, Ciano, Verde Acqua, Verde, Verde Chiaro, Lime, Giallo, Ambra, Arancione, Arancione Scuro, Marrone, Grigio, Grigio Blu, Bianco & Nero
-- **Italiano e inglese**: al primo avvio si usa la lingua del sistema (l'inglese se non è l'italiano) e si cambia al volo
+- **Italiano e inglese**: al primo avvio si usa l'inglese e si cambia al volo
 - **Scelta del tipo di diagramma** all'avvio con le anteprime, e **schede** per passare da uno all'altro (`•` indica modifiche non salvate)
 - **Barra dei menu** File, Modifica, Vista, Strumenti, Elemento e Aiuto: su macOS è quella di sistema, altrove sta in cima alla finestra
 - **Icone** su schede, menu, pulsanti e finestre, suggerimenti sugli strumenti e **cursori nel colore della palette**

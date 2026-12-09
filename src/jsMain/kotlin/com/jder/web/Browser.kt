@@ -11,8 +11,6 @@ import org.w3c.fetch.Response
 
 internal external fun isMacPlatform(): Boolean
 
-internal external fun browserLanguage(): String
-
 internal external val sharedReady: Promise<Unit>
 
 internal external fun sharedJson(): String
