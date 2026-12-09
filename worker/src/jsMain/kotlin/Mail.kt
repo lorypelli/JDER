@@ -17,6 +17,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.khronos.webgl.Int8Array
 import org.w3c.fetch.RequestInit
 import org.w3c.fetch.Response
 
@@ -54,6 +55,16 @@ data class Summary(
 )
 
 @Serializable
+data class Attachment(
+    val index: Int,
+    val filename: String = "",
+    @SerialName("content_type") val contentType: String = "",
+    val size: Long = 0,
+)
+
+class Download(val bytes: ByteArray, val type: String)
+
+@Serializable
 private data class Detail(
     val message: Summary,
     val text: String = "",
@@ -63,6 +74,7 @@ private data class Detail(
     val references: String = "",
     @SerialName("reply_to") val replyTo: String = "",
     @SerialName("sent_at") val sentAt: Instant? = null,
+    val attachments: List<Attachment> = emptyList(),
 ) {
     val date
         get() = sentAt ?: message.date
@@ -112,6 +124,7 @@ data class Turn(
     val to: String?,
     val date: Instant,
     val text: String,
+    val attachments: List<Attachment> = emptyList(),
 )
 
 @Serializable private data class Sender(val name: String, val email: String)
@@ -160,6 +173,20 @@ private fun address(header: String): String? {
 private fun displayName(header: String) =
     header.substringBeforeLast('<', "").trim().removeSurrounding("\"")
 
+private fun reply(parser: EmailReplyParser, text: String): String {
+    val email = parser.read(text)
+    val visible = email.getVisibleText().trim()
+    val fragments = email.getFragments()
+    val quoted = fragments.drop(fragments.indexOfLast { !it.isHidden() } + 1).any { it.isQuoted() }
+    val lines = visible.lines()
+    val last = lines.last()
+    return if (quoted && last.endsWith(':') && plain.containsMatchIn(last)) {
+        lines.dropLast(1).joinToString("\n").trim()
+    } else {
+        visible
+    }
+}
+
 private suspend fun polpo(
     env: Env,
     path: String,
@@ -183,6 +210,12 @@ private suspend fun polpo(
 
 private suspend inline fun <reified T> get(env: Env, path: String): T =
     codec.decodeFromString(polpo(env, path).text().await())
+
+suspend fun download(env: Env, id: Long, index: Int): Download {
+    val res = polpo(env, "messages/$id/attachments/$index")
+    val bytes = Int8Array(res.arrayBuffer().await()).unsafeCast<ByteArray>()
+    return Download(bytes, res.headers.get("Content-Type").orEmpty())
+}
 
 suspend fun mark(
     env: Env,
@@ -314,7 +347,8 @@ suspend fun conversation(env: Env, form: Form): List<Turn> {
                 name = displayName(from).ifEmpty { address(from) },
                 to = address(it.summary.to),
                 date = it.detail.date,
-                text = parser.parseReply(it.detail.text).trim(),
+                text = reply(parser, it.detail.text),
+                attachments = it.detail.attachments,
             )
         }
 }

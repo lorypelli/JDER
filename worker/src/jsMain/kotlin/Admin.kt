@@ -1,3 +1,6 @@
+import io.ktor.http.ContentDisposition
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -10,7 +13,9 @@ import io.ktor.server.plugins.defaultheaders.DefaultHeaders
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.request.receive
 import io.ktor.server.request.receiveText
+import io.ktor.server.response.header
 import io.ktor.server.response.respond
+import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
@@ -97,6 +102,8 @@ fun Application.admin() {
                         call.respond(form.copy(conversation = thread))
                     }
 
+                    get("/attachments/{index}") { attachment() }
+
                     route("/reply") {
                         install(CSRF) { sameOrigin() }
                         post { answer() }
@@ -107,6 +114,17 @@ fun Application.admin() {
             post("/webhook") { webhook() }
         }
     }
+}
+
+private suspend fun RoutingContext.attachment() {
+    val index = call.parameters["index"]?.toIntOrNull() ?: throw Failure(HttpStatusCode.NotFound)
+    val file = download(call.env, id(), index)
+    val type = runCatching {
+        ContentType.parse(file.type)
+    }
+        .getOrDefault(ContentType.Application.OctetStream)
+    call.response.header(HttpHeaders.ContentDisposition, ContentDisposition.Attachment.toString())
+    call.respondBytes(file.bytes, type)
 }
 
 private suspend fun RoutingContext.answer() {

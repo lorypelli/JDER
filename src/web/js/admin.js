@@ -127,6 +127,13 @@ Object.assign(styles, {
         color: 'rgb(var(--mdui-color-on-tertiary))',
     },
     bubbleDate: { ...smallLabel, alignSelf: 'flex-end' },
+    attachments: { display: 'flex', flexWrap: 'wrap', gap: '0.5rem' },
+    attachmentImage: {
+        display: 'block',
+        maxWidth: '100%',
+        maxHeight: '16rem',
+        borderRadius: '0.75rem',
+    },
     email: {
         display: 'block',
         width: '100%',
@@ -141,6 +148,9 @@ Object.assign(styles, {
 Object.assign(icons, {
     inbox: [
         'M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z',
+    ],
+    attach: [
+        'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
     ],
     refresh: [
         'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
@@ -520,11 +530,52 @@ const bubble = ({ mine, name, role, date, auto, unread }, content, wide) =>
         ),
     );
 
+const sizeFormat = { style: 'unit', maximumFractionDigits: 1 };
+
+const formatSize = (bytes) =>
+    bytes < 1024 ** 2
+        ? (bytes / 1024).toLocaleString('it-IT', {
+              ...sizeFormat,
+              unit: 'kilobyte',
+          })
+        : (bytes / 1024 ** 2).toLocaleString('it-IT', {
+              ...sizeFormat,
+              unit: 'megabyte',
+          });
+
+const attachment = (id, { index, filename, content_type: type, size }) => {
+    const href = `/admin/api/messages/${id}/attachments/${index}`;
+    return type.startsWith('image/')
+        ? h(
+              'a',
+              { href, download: filename },
+              h('img', {
+                  src: href,
+                  alt: filename,
+                  style: styles.attachmentImage,
+              }),
+          )
+        : h('mdui-chip', { href, download: filename }, [
+              svg(icons.attach, { slot: 'icon', style: styles.icon }),
+              `${filename} · ${formatSize(size)}`,
+          ]);
+};
+
 const conversationItem = (reply) =>
-    bubble(
-        { ...reply, role: reply.mine ? 'Supporto' : 'Utente' },
-        h('p', { style: styles.messageText }, reply.text || 'Nessun testo.'),
-    );
+    bubble({ ...reply, role: reply.mine ? 'Supporto' : 'Utente' }, [
+        (reply.text || !reply.attachments.length) &&
+            h(
+                'p',
+                { style: styles.messageText },
+                reply.text || 'Nessun testo.',
+            ),
+        reply.attachments.length > 0 &&
+            h(
+                'div',
+                { style: styles.attachments },
+                reply.attachments.map((file) => attachment(reply.id, file)),
+            ),
+    ]);
 
 const showEmail = (frame, html) => {
     const { body, documentElement } = frame.contentDocument;
