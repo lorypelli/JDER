@@ -7,9 +7,8 @@
 **Java Diagrammi E/R** — editor gratuito e open source per diagrammi Entità-Relazione, schemi logici, diagrammi delle classi, dei casi d'uso, di sequenza e logici, e macchine a stati finiti di Mealy e di Moore.
 
 [![Website](https://img.shields.io/badge/Website-jder.it-blue?style=for-the-badge)](https://jder.it/)
-[![GitHub Release](https://img.shields.io/github/v/release/LoryPelli/JDER?style=for-the-badge)](https://github.com/LoryPelli/JDER/releases/tag/JDER)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE.md)
-[![Kotlin](https://img.shields.io/badge/Kotlin-2.4-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.5-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-orange?style=for-the-badge&logo=jetpackcompose)](https://kotlinlang.org/compose-multiplatform/)
 
 [**Apri nel browser**](https://jder.it/app/) · [**Scarica**](https://jder.it/download) · [**Guida utente (PDF)**](https://jder.it/guida.pdf) · [**Sito web**](https://jder.it/) · [**Segnala un problema**](https://github.com/LoryPelli/JDER/issues)
