@@ -190,15 +190,28 @@ let cursorImages = {};
 const cursorRoles = new Map();
 
 const showCursor = (el, role) => {
-    el.style.cursor = cursorImages[role] ?? cursorImages.default;
+    el.style.cursor = cursorImages[role];
 };
 
-const textInputs = 'textarea, input:not([type="checkbox"], [type="radio"])';
+const textInputs = 'textarea, input';
+
+const hasText = (el) =>
+    el.matches(textInputs) ||
+    ([...el.childNodes].some(
+        ({ nodeType, textContent }) => nodeType == 3 && textContent.trim(),
+    ) &&
+        getComputedStyle(el).userSelect != 'none');
+
+const cursorRole = (el) => {
+    const { cursor } = getComputedStyle(el);
+    const inheritsDefault =
+        cursor == cursorImages.default && !cursorRoles.has(el);
+    return inheritsDefault && hasText(el) ? 'text' : cursor;
+};
 
 const replaceCursor = (el) => {
-    const isNewInput = el.matches(textInputs) && !cursorRoles.has(el);
-    const role = isNewInput ? 'text' : getComputedStyle(el).cursor;
-    if (!role.startsWith('url')) {
+    const role = cursorRole(el);
+    if (cursorImages[role]) {
         cursorRoles.set(el, role);
         showCursor(el, role);
     }
@@ -208,10 +221,15 @@ const cursorObserver = new MutationObserver((records) =>
     records.map(({ target }) => replaceCursor(target)),
 );
 
-addEventListener('pointerover', (e) => {
+let hovered;
+
+addEventListener('pointermove', (e) => {
     const [el] = e.composedPath();
-    cursorObserver.observe(el, { attributeFilter: ['style'] });
-    replaceCursor(el);
+    if (el != hovered) {
+        hovered = el;
+        cursorObserver.observe(el, { attributeFilter: ['style'] });
+        replaceCursor(el);
+    }
 });
 
 const applyCursor = ({ isDark, selected }) => {
