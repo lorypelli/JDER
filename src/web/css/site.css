@@ -64,6 +64,7 @@ body {
 mdui-button:not([variant="filled"], [variant="tonal"]),
 mdui-text-field {
     --mdui-color-primary: var(--palette-text);
+    --mdui-color-background: var(--mdui-color-surface);
 }
 
 ::selection,
