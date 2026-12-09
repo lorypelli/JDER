@@ -1,4 +1,3 @@
-const { render } = Vue;
 const supportEmail = 'support@jder.it';
 
 const smallLabel = { ...typescale('label-small'), lineHeight: '1rem' };
@@ -81,6 +80,43 @@ Object.assign(styles, {
     messageHeader: { display: 'flex', alignItems: 'center', gap: '0.5rem' },
     messageTitle: typescale('title-large'),
     messageText: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
+    formCard: {
+        ...column('0'),
+        width: '100%',
+        overflow: 'hidden',
+        border: rule,
+        borderRadius: '1rem',
+    },
+    formHeader: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.75rem',
+        padding: '0.75rem 1rem',
+        backgroundColor: 'rgb(var(--mdui-color-surface-container-high))',
+        borderBottom: rule,
+    },
+    formHeading: { ...column('0'), flexGrow: 1, minWidth: 0 },
+    formTitle: {
+        ...typescale('title-medium'),
+        ...primary,
+        fontWeight: 700,
+        overflowWrap: 'anywhere',
+    },
+    formCaption: { ...muted, ...typescale('label-medium') },
+    formBody: { ...column('0.75rem'), padding: '1rem' },
+    formField: column('0.125rem'),
+    formLabel: { ...smallLabel, ...muted, textTransform: 'uppercase' },
+    formFooter: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        gap: '0.25rem 1.5rem',
+        padding: '0.625rem 1rem',
+        borderTop: rule,
+        backgroundColor: 'rgb(var(--mdui-color-surface-container-low))',
+        ...muted,
+        ...smallLabel,
+        overflowWrap: 'anywhere',
+    },
     failure: { position: 'relative', minHeight: '18rem' },
     thread: column('0.75rem'),
     turn: { ...column('0.25rem'), width: '100%' },
@@ -134,20 +170,14 @@ Object.assign(styles, {
         maxHeight: '16rem',
         borderRadius: '0.75rem',
     },
-    email: {
-        display: 'block',
-        width: '100%',
-        minHeight: '12rem',
-        border: 0,
-        borderRadius: '0.75rem',
-        background: '#fff',
-        colorScheme: 'light',
-    },
 });
 
 Object.assign(icons, {
     inbox: [
         'M19 3H4.99c-1.11 0-1.98.89-1.98 2L3 19c0 1.1.88 2 1.99 2H19c1.1 0 2-.9 2-2V5c0-1.11-.9-2-2-2zm0 12h-4c0 1.66-1.35 3-3 3s-3-1.34-3-3H4.99V5H19v10z',
+    ],
+    form: [
+        'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
     ],
     attach: [
         'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
@@ -577,32 +607,37 @@ const conversationItem = (reply) =>
             ),
     ]);
 
-const showEmail = (frame, html) => {
-    const { body, documentElement } = frame.contentDocument;
-    render(h('div', { innerHTML: html }), body);
-    [...body.querySelectorAll('*')].map((el) =>
-        el.style.setProperty('font-family', '"Roboto", sans-serif'),
-    );
-    new ResizeObserver(() => {
-        frame.style.height = 0;
-        frame.style.height = `${documentElement.scrollHeight}px`;
-    }).observe(body);
-};
+const formFields =
+    /^name:\s*(?<name>.*)\r?\nemail:\s*(?<email>.*)\r?\nmessage:\s*(?<message>[\s\S]*?)\s*\r?\n-- \r?\n[\s\S]*?Page:\s*(?<page>.*)\r?\n[\s\S]*?Sender IP:\s*(?<ip>.*)/i;
 
-const email = (html) =>
-    h('iframe', {
-        key: inbox.message.item.id,
-        sandbox: 'allow-same-origin',
-        title: 'Contenuto del messaggio',
-        src: '/email',
-        style: styles.email,
-        onLoad: ({ target }) => showEmail(target, html),
-    });
+const formField = (label, value) =>
+    h('div', { style: styles.formField }, [
+        h('span', { style: styles.formLabel }, label),
+        h('span', { style: styles.messageText }, value || 'Nessun testo.'),
+    ]);
 
-const messageBody = ({ html, text }) => {
-    if (html) {
-        return email(html);
-    }
+const formCard = ({ title, item }, { name, email, message, page, ip }) =>
+    h('div', { style: styles.formCard }, [
+        h('div', { style: styles.formHeader }, [
+            svg(icons.form, { style: [styles.icon, primary] }),
+            h('div', { style: styles.formHeading }, [
+                h('span', { style: styles.formTitle }, title),
+                h('span', { style: styles.formCaption }, 'Modulo di contatto'),
+            ]),
+            h('span', { style: styles.formCaption }, formatDate(item.date)),
+        ]),
+        h('div', { style: styles.formBody }, [
+            formField('Nome', name),
+            formField('Email', email),
+            formField('Messaggio', message),
+        ]),
+        h('div', { style: styles.formFooter }, [
+            h('span', `Pagina: ${page}`),
+            h('span', `IP: ${ip}`),
+        ]),
+    ]);
+
+const messageBody = ({ text }) => {
     if (text) {
         return h('p', { style: styles.messageText }, text);
     }
@@ -614,7 +649,8 @@ const messageBody = ({ html, text }) => {
 };
 
 const messageView = () => {
-    const { item, reply, conversation } = inbox.message;
+    const { item, reply, conversation, text } = inbox.message;
+    const fields = text?.match(formFields)?.groups;
     const count = conversation.length + 1;
     return [
         h('mdui-card', { variant: 'outlined', style: styles.panel }, [
@@ -635,15 +671,17 @@ const messageView = () => {
                 `${count} ${count == 1 ? 'messaggio' : 'messaggi'} · ultimo aggiornamento ${formatDate(item.updated || item.date)}`,
             ),
             h('div', { style: styles.thread }, [
-                bubble(
-                    {
-                        name: item.name || 'Utente',
-                        role: 'Modulo di contatto',
-                        date: item.date,
-                    },
-                    messageBody(inbox.message),
-                    true,
-                ),
+                fields
+                    ? formCard(inbox.message, fields)
+                    : bubble(
+                          {
+                              name: item.name || 'Utente',
+                              role: 'Modulo di contatto',
+                              date: item.date,
+                          },
+                          messageBody(inbox.message),
+                          true,
+                      ),
                 ...conversation.map(conversationItem),
             ]),
             !reply.to &&
