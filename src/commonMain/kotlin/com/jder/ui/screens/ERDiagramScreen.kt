@@ -173,12 +173,12 @@ fun ERDiagramScreen(
                     }
                     Toasts.success(CommonStrings.ATTRIBUTE_DELETED)
                 },
-                onEditConnection = { entityId, connection ->
-                    connectionToEdit = ConnectionEdit(entityId, connection)
+                onEditConnection = { index, connection ->
+                    connectionToEdit = ConnectionEdit(index, connection)
                 },
-                onDeleteConnection = { entityId ->
+                onDeleteConnection = { index ->
                     state.selectedRelationshipId?.let {
-                        state.deleteConnection(it, entityId)
+                        state.deleteConnection(it, index)
                         Toasts.success(ERStrings.CONNECTION_DELETED)
                     }
                 },
@@ -294,42 +294,28 @@ fun ERDiagramScreen(
     }
     if (showCreateConnectionDialog) {
         state.selectedRelationshipId?.let { relId ->
-            val connectedIds =
-                state.diagram.relationships
-                    .find { it.id == relId }
-                    ?.connections
-                    ?.map { it.entityId }
-                    ?.toSet() ?: emptySet()
             CreateConnectionDialog(
-                entities = state.diagram.entities.filter { it.id !in connectedIds },
+                entities = state.connectableEntities(relId),
                 emptyMessage =
                     if (state.diagram.entities.isEmpty()) ERStrings.NO_ENTITIES_YET
                     else ERStrings.ALL_ENTITIES_CONNECTED,
                 onDismiss = { showCreateConnectionDialog = false },
-                onConfirm = { entityId, cardinality ->
-                    state.addConnection(relId, entityId, cardinality)
+                onConfirm = {
+                    state.addConnection(relId, it)
                     showCreateConnectionDialog = false
                     Toasts.success(ERStrings.CONNECTION_CREATED)
                 },
             )
         }
     }
-    connectionToEdit?.let { (entityId, connection) ->
+    connectionToEdit?.let { (index, connection) ->
         state.selectedRelationshipId?.let { relId ->
-            val connectedIds =
-                state.diagram.relationships
-                    .find { it.id == relId }
-                    ?.connections
-                    ?.map { it.entityId }
-                    ?.filter { it != entityId }
-                    ?.toSet() ?: emptySet()
             EditConnectionDialog(
-                entities = state.diagram.entities.filter { it.id !in connectedIds },
-                currentEntityId = entityId,
-                currentCardinality = connection.cardinality,
+                entities = state.connectableEntities(relId, index),
+                current = connection,
                 onDismiss = { connectionToEdit = null },
-                onConfirm = { newEntityId, newCardinality ->
-                    state.updateConnection(relId, entityId, newEntityId, newCardinality)
+                onConfirm = {
+                    state.updateConnection(relId, index, it)
                     connectionToEdit = null
                     Toasts.success(ERStrings.CONNECTION_UPDATED)
                 },
@@ -338,4 +324,4 @@ fun ERDiagramScreen(
     }
 }
 
-private data class ConnectionEdit(val entityId: String, val connection: Connection)
+private data class ConnectionEdit(val index: Int, val connection: Connection)

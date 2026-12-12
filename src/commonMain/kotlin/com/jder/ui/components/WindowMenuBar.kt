@@ -97,7 +97,7 @@ fun WindowMenuBar(menus: List<AppMenu>, modifier: Modifier = Modifier) {
                                     ),
                                 contentPadding = PaddingValues(horizontal = 12.dp),
                             ) {
-                                Text(menu.title, style = MaterialTheme.typography.labelLarge)
+                                IconLabel(menu.icon, menu.title)
                             }
                             DropdownMenu(
                                 expanded = openMenuTitle == menu.title,

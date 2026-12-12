@@ -22,6 +22,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.jder.domain.model.DiagramType
 import com.jder.strings.Localization
+import com.jder.ui.utils.Breakpoints
 import com.jder.ui.utils.isCompactHeight
 import com.jder.ui.utils.windowSizeMatches
 
@@ -30,7 +31,9 @@ private val tabMinHeight = 48.dp
 private val tabHorizontalPadding = 8.dp
 private val tabVerticalPadding = 10.dp
 private val tabIndicatorHeight = 3.dp
-private val fixedTabsMinWidth = 760.dp
+
+internal val DiagramType.wrappingLabel: String
+    get() = tabLabel.replace("/", "/$WORD_JOINER")
 
 @Composable
 fun DiagramTabRow(
@@ -40,8 +43,7 @@ fun DiagramTabRow(
     modifier: Modifier = Modifier,
 ) {
     val isCompactHeight = isCompactHeight()
-    val hasRoomForFixedTabs =
-        windowSizeMatches { it.width >= fixedTabsMinWidth } && !isCompactHeight
+    val hasRoomForFixedTabs = windowSizeMatches { it.width >= Breakpoints.md } && !isCompactHeight
     val indicator: @Composable TabIndicatorScope.() -> Unit = {
         TabRowDefaults.SecondaryIndicator(
             modifier = Modifier.tabIndicatorOffset(currentType.ordinal),
@@ -50,7 +52,7 @@ fun DiagramTabRow(
     }
     val tabs: @Composable () -> Unit = {
         DiagramType.entries.forEach { type ->
-            val label = type.tabLabel.replace("/", "/$WORD_JOINER")
+            val label = type.wrappingLabel
             Tab(
                 selected = currentType == type,
                 onClick = { onTypeChange(type) },

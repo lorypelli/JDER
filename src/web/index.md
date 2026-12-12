@@ -22,7 +22,7 @@ Gratuito e open source (licenza MIT) · Windows, macOS, Linux e browser. L'app d
 
 ### Diagramma Entity-Relationship
 
-Crea entità, anche deboli, relazioni con cardinalità completa e attributi (normali, chiave, multivalore, derivati, composti); le relazioni N a N si convertono in entità associative.
+Crea entità, anche deboli, relazioni, anche ricorsive, con cardinalità completa e attributi (normali, chiave, multivalore, derivati, composti); le relazioni N a N si convertono in entità associative.
 
 ### Schema Logico
 

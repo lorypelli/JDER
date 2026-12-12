@@ -26,12 +26,14 @@ import com.jder.ui.icons.Redo
 import com.jder.ui.icons.Save
 import com.jder.ui.icons.Undo
 import com.jder.ui.theme.ThemeState
+import com.jder.ui.utils.Breakpoints
 import com.jder.ui.utils.fileName
 import com.jder.ui.utils.isCompactHeight
 import com.jder.ui.utils.isCompactWidth
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.shortcutLabel
 import com.jder.ui.utils.showsToolbarMenus
+import com.jder.ui.utils.windowSizeMatches
 import kotlin.math.roundToInt
 
 @Composable
@@ -52,8 +54,9 @@ fun DiagramToolbar(
     modifier: Modifier = Modifier,
 ) {
     val isCompactWidth = isCompactWidth()
+    val isNarrowWidth = windowSizeMatches { it.width < Breakpoints.lg }
     val title = buildString {
-        if (!isCompactWidth) append("JDER - ")
+        if (!isNarrowWidth) append("JDER - ")
         append(state.currentFile?.let(::fileName) ?: state.diagramName)
         if (state.isModified) append(" *")
     }
@@ -95,7 +98,7 @@ fun DiagramToolbar(
                     }
                     ToolbarPaletteTheme(
                         themeState = themeState,
-                        showsLanguageName = !isCompactWidth,
+                        showsLanguageName = !isNarrowWidth,
                     )
                 },
             )

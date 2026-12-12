@@ -58,7 +58,10 @@ const download = () =>
                         button: h(
                             'mdui-button',
                             { variant: 'filled', href: '/download/JDER.jar' },
-                            t('Scarica JDER', 'Download JDER'),
+                            [
+                                slotIcon(icons.download),
+                                t('Scarica JDER', 'Download JDER'),
+                            ],
                         ),
                     }),
                     resource({
@@ -71,7 +74,10 @@ const download = () =>
                         button: h(
                             'mdui-button',
                             { variant: 'outlined', href: '/app/' },
-                            t('Apri nel browser', 'Open in browser'),
+                            [
+                                slotIcon(icons.browser),
+                                t('Apri nel browser', 'Open in browser'),
+                            ],
                         ),
                     }),
                     resource({
@@ -89,7 +95,10 @@ const download = () =>
                                 target: '_blank',
                                 rel: 'noopener noreferrer',
                             },
-                            t('Apri la guida', 'Open the guide'),
+                            [
+                                slotIcon(icons.book),
+                                t('Apri la guida', 'Open the guide'),
+                            ],
                         ),
                     }),
                     resource({
@@ -107,7 +116,10 @@ const download = () =>
                                 target: '_blank',
                                 rel: 'noopener noreferrer',
                             },
-                            t('Vai al repository', 'Go to the repository'),
+                            [
+                                slotIcon(icons.code),
+                                t('Vai al repository', 'Go to the repository'),
+                            ],
                         ),
                     }),
                 ]),

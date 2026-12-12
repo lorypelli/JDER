@@ -31,6 +31,7 @@ import com.jder.ui.screens.AppShell
 import com.jder.ui.screens.DiagramWorkspace
 import com.jder.ui.theme.AppFont
 import com.jder.ui.theme.ThemeState
+import com.jder.ui.utils.Breakpoints
 import com.jder.ui.utils.bringToFront
 import com.jder.ui.utils.isMacOS
 import com.jder.ui.utils.resourcePainter
@@ -49,36 +50,7 @@ fun main(args: Array<String>) {
     options.warnings.forEach(Toasts::warning)
     val workspace = DiagramWorkspace()
     fun openStartupDiagramAs(type: DiagramType, startupOptions: CommandLineOptions) =
-        when (type) {
-            DiagramType.ER ->
-                openStartupDiagram(workspace.erState, workspace.erRepository, startupOptions)
-            DiagramType.RELATIONAL ->
-                openStartupDiagram(
-                    workspace.relationalState,
-                    workspace.relationalRepository,
-                    startupOptions,
-                )
-            DiagramType.CLASS ->
-                openStartupDiagram(workspace.classState, workspace.classRepository, startupOptions)
-            DiagramType.USE_CASE ->
-                openStartupDiagram(
-                    workspace.useCaseState,
-                    workspace.useCaseRepository,
-                    startupOptions,
-                )
-            DiagramType.SEQUENCE ->
-                openStartupDiagram(
-                    workspace.sequenceState,
-                    workspace.sequenceRepository,
-                    startupOptions,
-                )
-            DiagramType.LOGIC ->
-                openStartupDiagram(workspace.logicState, workspace.logicRepository, startupOptions)
-            DiagramType.MEALY ->
-                openStartupDiagram(workspace.mealyState, workspace.mealyRepository, startupOptions)
-            DiagramType.MOORE ->
-                openStartupDiagram(workspace.mooreState, workspace.mooreRepository, startupOptions)
-        }
+        openStartupDiagram(workspace.slot(type), startupOptions)
     val startup = prepareStartupDiagram(options, ::openStartupDiagramAs)
     (options.jsonFile ?: options.pngFile)?.parentFile?.let { lastUsedDirectory = it }
     System.setProperty("apple.awt.application.name", "JDER")
@@ -116,7 +88,8 @@ fun main(args: Array<String>) {
             state = windowState,
             icon = remember { resourcePainter("icon.png") },
         ) {
-            window.minimumSize = Dimension(800, 600)
+            window.minimumSize =
+                Dimension(Breakpoints.md.value.toInt(), Breakpoints.sm.value.toInt())
             val scheme =
                 with(themeState.selectedPalette) {
                     if (themeState.isDarkTheme) darkScheme else lightScheme

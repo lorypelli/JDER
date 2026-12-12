@@ -16,19 +16,21 @@ import io.ktor.server.request.receiveText
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondBytes
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.RoutingContext
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
-import kotlin.time.Clock
 import kotlinx.serialization.Serializable
 
-private val replyAddress = Regex("""[^\s<>"]+@[^\s<>"]+""")
 private val senderName = Regex("""(?:(?!["<>\\])[ -~]){1,50}""")
 
 private const val receipt =
     "Hi,\n\nthank you for your feedback! We have received your message and will get back to you as soon as possible.\n\nIf you have any further questions or want to add something, just reply to this email.\n\nJDER Support"
+
+private const val resolution =
+    "Hi,\n\nwe have marked your request as resolved.\n\nIf you still need help or want to add something, just reply to this email.\n\nJDER Support"
 
 private val securityHeaders =
     mapOf(
@@ -56,6 +58,12 @@ private fun CSRFConfig.sameOrigin() {
     onFailure { respond(HttpStatusCode.Forbidden) }
 }
 
+private fun Route.guardedPost(path: String, handle: suspend RoutingContext.() -> Unit) =
+    route(path) {
+        install(CSRF) { sameOrigin() }
+        post { handle() }
+    }
+
 private fun RoutingContext.id() =
     call.parameters["id"]?.toLongOrNull() ?: throw Failure(HttpStatusCode.NotFound)
 
@@ -73,12 +81,9 @@ fun Application.admin() {
 
             get("/callback") { call.callback() }
 
-            route("/logout") {
-                install(CSRF) { sameOrigin() }
-                post {
-                    call.removeCookie(sessionCookie)
-                    call.respond(HttpStatusCode.NoContent)
-                }
+            guardedPost("/logout") {
+                call.removeCookie(sessionCookie)
+                call.respond(HttpStatusCode.NoContent)
             }
 
             route("/api/messages") {
@@ -99,15 +104,16 @@ fun Application.admin() {
                         val thread = conversation(call.env, form)
                         val unread = thread.filter { it.unread }.mapNotNull { it.id }
                         (listOf(form.id) + unread).parallel { mark(call.env, it, seen = true) }
-                        call.respond(form.copy(conversation = thread))
+                        call.respond(
+                            form.copy(conversation = thread, resolved = isResolved(thread)),
+                        )
                     }
 
                     get("/attachments/{index}") { attachment() }
 
-                    route("/reply") {
-                        install(CSRF) { sameOrigin() }
-                        post { answer() }
-                    }
+                    guardedPost("/reply") { answer() }
+
+                    guardedPost("/resolve") { resolve() }
                 }
             }
 
@@ -131,25 +137,19 @@ private suspend fun RoutingContext.answer() {
     (val text, val name) = call.receive<Draft>()
     val form = read(call.env, id())
     val sender = name.trim()
-    if (
-        text.isBlank() ||
-            !replyAddress.matches(form.reply.to.orEmpty()) ||
-            !senderName.matches(sender)
-    ) {
+    if (text.isBlank() || !form.canReply || !senderName.matches(sender)) {
         return call.respond(HttpStatusCode.BadRequest)
     }
-    deliver(call.env, form, conversation(call.env, form), sender, text)
-    call.respond(
-        Turn(
-            mine = true,
-            auto = false,
-            unread = false,
-            name = sender,
-            to = form.reply.to,
-            date = Clock.System.now(),
-            text = text,
-        ),
-    )
+    call.respond(deliver(call.env, form, conversation(call.env, form), sender, text))
+}
+
+private suspend fun RoutingContext.resolve() {
+    val form = read(call.env, id())
+    if (!form.canReply) {
+        return call.respond(HttpStatusCode.BadRequest)
+    }
+    val thread = conversation(call.env, form)
+    call.respond(deliver(call.env, form, thread, resolver, resolution, "auto-generated"))
 }
 
 private suspend fun RoutingContext.webhook() {
@@ -164,17 +164,10 @@ private suspend fun RoutingContext.webhook() {
                 if (failure.status != HttpStatusCode.NotFound) throw failure
                 null
             }
-        if (form != null && replyAddress.matches(form.reply.to.orEmpty())) {
+        if (form != null && form.canReply) {
             val thread = conversation(call.env, form)
             if (thread.isEmpty()) {
-                deliver(
-                    call.env,
-                    form,
-                    thread,
-                    "JDER Support",
-                    receipt,
-                    mapOf("Auto-Submitted" to "auto-replied"),
-                )
+                deliver(call.env, form, thread, "JDER Support", receipt, "auto-replied")
             }
         }
     }

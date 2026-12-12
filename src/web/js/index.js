@@ -101,6 +101,7 @@ const outcomes = () => ({
         title: t('Messaggio inviato', 'Message sent'),
         text: t('Grazie per avermi scritto!', 'Thanks for writing to me!'),
         action: t('Nuovo messaggio', 'New message'),
+        actionIcon: icons.edit,
         onClick: retry,
     },
     failed: {
@@ -112,6 +113,7 @@ const outcomes = () => ({
             'Something went wrong, but your message is still here: try again shortly.',
         ),
         action: t('Riprova', 'Try again'),
+        actionIcon: icons.refresh,
         onClick: retry,
     },
 });
@@ -187,7 +189,7 @@ const contactCard = () =>
                         loading: contact.sending,
                         fullWidth: true,
                     },
-                    t('Invia', 'Send'),
+                    [slotIcon(icons.send), t('Invia', 'Send')],
                 ),
             ],
         ),
@@ -201,8 +203,8 @@ const features = () => [
     {
         title: t('Diagramma E/R', 'E/R Diagram'),
         text: t(
-            'Entità anche deboli, relazioni con cardinalità completa, attributi (chiave, multivalore, derivati, composti) ed entità associative',
-            'Entities, including weak ones, relationships with full cardinality, attributes (key, multivalued, derived, composite) and associative entities',
+            'Entità anche deboli, relazioni anche ricorsive con cardinalità completa, attributi (chiave, multivalore, derivati, composti) ed entità associative',
+            'Entities, including weak ones, relationships (recursive ones too) with full cardinality, attributes (key, multivalued, derived, composite) and associative entities',
         ),
         icon: 'M14 9v2h-3V9H8.5V7H11V1H4v6h2.5v2H4v6h2.5v2H4v6h7v-6H8.5v-2H11v-2h3v2h7V9h-7z',
     },
@@ -454,11 +456,11 @@ const actions = () => [
     ),
     h('div', { style: styles.heroActions }, [
         h('mdui-button', { variant: 'filled', href: '/download' }, [
-            svg(icons.download, { slot: 'icon' }),
+            slotIcon(icons.download),
             t('Scarica JDER', 'Download JDER'),
         ]),
         h('mdui-button', { variant: 'tonal', href: '/app/' }, [
-            svg(icons.browser, { slot: 'icon' }),
+            slotIcon(icons.browser),
             t('Apri nel Browser', 'Open in Browser'),
         ]),
         h(
@@ -469,10 +471,7 @@ const actions = () => [
                 target: '_blank',
                 rel: 'noopener noreferrer',
             },
-            [
-                svg(icons.book, { slot: 'icon' }),
-                t('Guida Utente', 'User Guide'),
-            ],
+            [slotIcon(icons.book), t('Guida Utente', 'User Guide')],
         ),
     ]),
 ];
@@ -531,7 +530,7 @@ const screenshot = ({ key, example, title, alt }) => {
                     style: styles.example,
                 },
                 [
-                    svg(icons.download, { slot: 'icon' }),
+                    slotIcon(icons.download),
                     t('Scarica esempio', 'Download example'),
                 ],
             ),

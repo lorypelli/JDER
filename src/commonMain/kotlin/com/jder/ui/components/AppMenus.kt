@@ -2,7 +2,9 @@ package com.jder.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.getValue
@@ -21,7 +23,10 @@ import com.jder.strings.MenuStrings
 import com.jder.ui.icons.BugReport
 import com.jder.ui.icons.CenterFocusWeak
 import com.jder.ui.icons.Code
+import com.jder.ui.icons.CropSquare
+import com.jder.ui.icons.Description
 import com.jder.ui.icons.FolderOpen
+import com.jder.ui.icons.HelpOutline
 import com.jder.ui.icons.Image
 import com.jder.ui.icons.Language
 import com.jder.ui.icons.MenuBook
@@ -33,6 +38,7 @@ import com.jder.ui.icons.Redo
 import com.jder.ui.icons.Save
 import com.jder.ui.icons.SaveAs
 import com.jder.ui.icons.Undo
+import com.jder.ui.icons.Visibility
 import com.jder.ui.icons.ZoomIn
 import com.jder.ui.icons.ZoomOut
 import com.jder.ui.theme.ColorPalettes
@@ -92,7 +98,11 @@ class MenuShortcut(
     val isAlt: Boolean = false,
 )
 
-class AppMenu(val title: String, val entries: () -> List<AppMenuEntry>)
+class AppMenu(
+    val title: String,
+    val icon: ImageVector,
+    val entries: () -> List<AppMenuEntry>,
+)
 
 sealed class AppMenuEntry {
     open val icon: ImageVector? = null
@@ -142,17 +152,25 @@ fun appMenus(
     uriHandler: UriHandler,
 ): List<AppMenu> = buildList {
     if (commands != null) {
-        add(AppMenu(MenuStrings.FILE) { fileEntries(commands, onExit) })
-        add(AppMenu(MenuStrings.EDIT) { editEntries(commands) })
+        add(AppMenu(MenuStrings.FILE, Icons.Default.Description) { fileEntries(commands, onExit) })
+        add(AppMenu(MenuStrings.EDIT, Icons.Default.Edit) { editEntries(commands) })
         add(
-            AppMenu(MenuStrings.VIEW) {
+            AppMenu(MenuStrings.VIEW, Icons.Default.Visibility) {
                 viewEntries(commands.state, themeState, window, currentType, onTypeChange)
             },
         )
-        add(AppMenu(MenuStrings.TOOLS) { toolEntries(commands) })
-        add(AppMenu(MenuStrings.ELEMENT) { selectionEntries(commands.selectionMenu()) })
+        add(AppMenu(MenuStrings.TOOLS, Icons.Default.Build) { toolEntries(commands) })
+        add(
+            AppMenu(MenuStrings.ELEMENT, Icons.Default.CropSquare) {
+                selectionEntries(commands.selectionMenu())
+            },
+        )
     }
-    add(AppMenu(MenuStrings.HELP) { helpEntries(uriHandler, onAbout) })
+    add(
+        AppMenu(MenuStrings.HELP, Icons.AutoMirrored.Default.HelpOutline) {
+            helpEntries(uriHandler, onAbout)
+        },
+    )
 }
 
 fun autoSaveToggle(state: DiagramEditorState<*>, onToggle: () -> Unit) =

@@ -28,6 +28,8 @@ val codec = Json {
     encodeDefaults = true
 }
 
+suspend inline fun <reified T> Response.decode(): T = codec.decodeFromString(text().await())
+
 private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
 private fun server() = embeddedServer(Workers, watchPaths = emptyList()) { admin() }

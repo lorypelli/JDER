@@ -41,6 +41,7 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
             selectedRelationId = null
         if (selectedNoteId != null && diagram.notes.none { it.id == selectedNoteId })
             selectedNoteId = null
+        pendingRelationSourceId?.let { if (classEntity(it) == null) pendingRelationSourceId = null }
     }
 
     override fun resetToolMode() {

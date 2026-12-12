@@ -243,7 +243,10 @@ fun FileManagerDialog(
                                                 .thenBy { it.name.lowercase() },
                                         ) ?: return@remember null
                                 if (showOnlySupportedFiles) {
-                                    allFiles.filter { it.isDirectory || it.extension == "json" }
+                                    allFiles.filter {
+                                        it.isDirectory ||
+                                            it.extension.equals("json", ignoreCase = true)
+                                    }
                                 } else {
                                     allFiles
                                 }

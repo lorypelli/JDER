@@ -64,6 +64,9 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
                 diagram.systemBoundaries.none { it.id == selectedSystemBoundaryId }
         )
             selectedSystemBoundaryId = null
+        pendingRelationSourceId?.let {
+            if (actor(it) == null && useCase(it) == null) pendingRelationSourceId = null
+        }
     }
 
     override fun resetToolMode() {

@@ -32,7 +32,12 @@ data class Relationship(
 fun Relationship.isManyToMany(): Boolean =
     connections.size == 2 && connections.all { it.cardinality.isMany }
 
-@Serializable data class Connection(val entityId: String, val cardinality: Cardinality)
+@Serializable
+data class Connection(
+    val entityId: String,
+    val cardinality: Cardinality,
+    val role: String = "",
+)
 
 @Serializable
 enum class Cardinality(val display: String) {

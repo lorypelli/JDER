@@ -3,7 +3,7 @@ package com.jder.domain.model
 import com.jder.strings.StateMachineStrings
 
 private const val MAX_LISTED_ISSUES = 6
-private val sequenceSeparators = Regex("[\\s,;]+")
+private val sequenceSeparators = Regex("""[\s,;]+""")
 private val symbolOrder =
     compareBy<String>(
         { it.toLongOrNull() == null },

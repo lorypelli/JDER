@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.jder.domain.model.Attribute
 import com.jder.domain.model.AttributeType
 import com.jder.domain.model.Cardinality
+import com.jder.domain.model.Connection
 import com.jder.domain.model.Entity
 import com.jder.domain.model.Relationship
 import com.jder.domain.model.newId
@@ -465,14 +466,13 @@ fun CreateConnectionDialog(
     entities: List<Entity>,
     emptyMessage: String,
     onDismiss: () -> Unit,
-    onConfirm: (entityId: String, cardinality: Cardinality) -> Unit,
+    onConfirm: (Connection) -> Unit,
 ) {
     ConnectionDialog(
         title = ERStrings.CREATE_CONNECTION,
         entities = entities,
         emptyMessage = emptyMessage,
-        initialEntityId = null,
-        initialCardinality = Cardinality.ONE,
+        initial = null,
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )
@@ -481,17 +481,15 @@ fun CreateConnectionDialog(
 @Composable
 fun EditConnectionDialog(
     entities: List<Entity>,
-    currentEntityId: String,
-    currentCardinality: Cardinality,
+    current: Connection,
     onDismiss: () -> Unit,
-    onConfirm: (entityId: String, cardinality: Cardinality) -> Unit,
+    onConfirm: (Connection) -> Unit,
 ) {
     ConnectionDialog(
         title = ERStrings.EDIT_CONNECTION,
         entities = entities,
         emptyMessage = ERStrings.NO_ENTITY_AVAILABLE,
-        initialEntityId = currentEntityId,
-        initialCardinality = currentCardinality,
+        initial = current,
         onDismiss = onDismiss,
         onConfirm = onConfirm,
     )
@@ -502,13 +500,15 @@ private fun ConnectionDialog(
     title: String,
     entities: List<Entity>,
     emptyMessage: String,
-    initialEntityId: String?,
-    initialCardinality: Cardinality,
+    initial: Connection?,
     onDismiss: () -> Unit,
-    onConfirm: (entityId: String, cardinality: Cardinality) -> Unit,
+    onConfirm: (Connection) -> Unit,
 ) {
-    var selectedEntity by remember { mutableStateOf(entities.find { it.id == initialEntityId }) }
-    var selectedCardinality by remember { mutableStateOf(initialCardinality) }
+    var selectedEntity by remember { mutableStateOf(entities.find { it.id == initial?.entityId }) }
+    var selectedCardinality by remember {
+        mutableStateOf(initial?.cardinality ?: Cardinality.ONE)
+    }
+    var role by remember { mutableStateOf(initial?.role.orEmpty()) }
     var expandedEntity by remember { mutableStateOf(false) }
     var expandedCardinality by remember { mutableStateOf(false) }
     AlertDialog(
@@ -586,13 +586,24 @@ private fun ConnectionDialog(
                             }
                         }
                     }
+                    AppTextField(
+                        value = role,
+                        onValueChange = { role = it },
+                        label = { Text(ERStrings.OPTIONAL_ROLE) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
                 }
             }
         },
         confirmButton = {
             if (entities.isNotEmpty()) {
                 Button(
-                    onClick = { selectedEntity?.let { onConfirm(it.id, selectedCardinality) } },
+                    onClick = {
+                        selectedEntity?.let {
+                            onConfirm(Connection(it.id, selectedCardinality, role.trim()))
+                        }
+                    },
                     enabled = selectedEntity != null,
                 ) {
                     IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)

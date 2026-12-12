@@ -39,12 +39,14 @@ import com.jder.strings.MenuStrings
 import com.jder.ui.icons.CenterFocusWeak
 import com.jder.ui.icons.CheckBox
 import com.jder.ui.icons.CheckBoxOutlineBlank
+import com.jder.ui.icons.Description
 import com.jder.ui.icons.FolderOpen
 import com.jder.ui.icons.Image
 import com.jder.ui.icons.Language
 import com.jder.ui.icons.NoteAdd
 import com.jder.ui.icons.Save
 import com.jder.ui.icons.SaveAs
+import com.jder.ui.icons.Visibility
 import com.jder.ui.icons.ZoomIn
 import com.jder.ui.icons.ZoomOut
 import com.jder.ui.theme.ThemeState
@@ -164,7 +166,9 @@ fun ToolbarFileMenu(
         }
     }
     Box {
-        TextButton(onClick = { showFileMenu = true }) { Text(MenuStrings.FILE) }
+        TextButton(onClick = { showFileMenu = true }) {
+            IconLabel(Icons.Default.Description, MenuStrings.FILE)
+        }
         DropdownMenu(expanded = showFileMenu, onDismissRequest = { showFileMenu = false }) {
             ToolbarMenuItem(
                 MenuStrings.NEW_DIAGRAM,
@@ -224,7 +228,9 @@ fun ToolbarExportMenu(onExportPNG: () -> Unit, autoExport: AppMenuEntry.Toggle?)
         }
     }
     Box {
-        TextButton(onClick = { showExportMenu = true }) { Text(MenuStrings.EXPORT) }
+        TextButton(onClick = { showExportMenu = true }) {
+            IconLabel(Icons.Default.Image, MenuStrings.EXPORT)
+        }
         DropdownMenu(expanded = showExportMenu, onDismissRequest = { showExportMenu = false }) {
             ToolbarMenuItem(
                 MenuStrings.EXPORT_PNG_ELLIPSIS,
@@ -250,7 +256,9 @@ fun ToolbarViewMenuBox(onZoomIn: () -> Unit, onZoomOut: () -> Unit, onResetZoom:
         }
     }
     Box {
-        TextButton(onClick = { showViewMenu = true }) { Text(MenuStrings.VIEW) }
+        TextButton(onClick = { showViewMenu = true }) {
+            IconLabel(Icons.Default.Visibility, MenuStrings.VIEW)
+        }
         DropdownMenu(expanded = showViewMenu, onDismissRequest = { showViewMenu = false }) {
             ToolbarMenuItem(MenuStrings.ZOOM_IN, Icons.Default.ZoomIn, shortcutLabel("+")) {
                 runAction(onZoomIn)

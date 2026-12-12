@@ -1,6 +1,7 @@
 package com.jder.ui.screens
 
 import com.jder.data.ClassDiagramRepository
+import com.jder.data.DiagramFileRepository
 import com.jder.data.ERDiagramRepository
 import com.jder.data.LogicDiagramRepository
 import com.jder.data.RelationalDiagramRepository
@@ -17,6 +18,11 @@ import com.jder.domain.model.SequenceDiagramState
 import com.jder.domain.model.StateMachineDiagramState
 import com.jder.domain.model.StateMachineKind
 import com.jder.domain.model.UseCaseDiagramState
+
+class DiagramSlot<T>(
+    val state: DiagramEditorState<T>,
+    val repository: DiagramFileRepository<T>,
+)
 
 class DiagramWorkspace {
     val erState = ERDiagramState()
@@ -39,15 +45,17 @@ class DiagramWorkspace {
     val hasUnsavedChanges: Boolean
         get() = DiagramType.entries.any { state(it).isModified }
 
-    fun state(type: DiagramType): DiagramEditorState<*> =
+    fun state(type: DiagramType): DiagramEditorState<*> = slot(type).state
+
+    fun slot(type: DiagramType): DiagramSlot<*> =
         when (type) {
-            DiagramType.ER -> erState
-            DiagramType.RELATIONAL -> relationalState
-            DiagramType.CLASS -> classState
-            DiagramType.USE_CASE -> useCaseState
-            DiagramType.SEQUENCE -> sequenceState
-            DiagramType.LOGIC -> logicState
-            DiagramType.MEALY -> mealyState
-            DiagramType.MOORE -> mooreState
+            DiagramType.ER -> DiagramSlot(erState, erRepository)
+            DiagramType.RELATIONAL -> DiagramSlot(relationalState, relationalRepository)
+            DiagramType.CLASS -> DiagramSlot(classState, classRepository)
+            DiagramType.USE_CASE -> DiagramSlot(useCaseState, useCaseRepository)
+            DiagramType.SEQUENCE -> DiagramSlot(sequenceState, sequenceRepository)
+            DiagramType.LOGIC -> DiagramSlot(logicState, logicRepository)
+            DiagramType.MEALY -> DiagramSlot(mealyState, mealyRepository)
+            DiagramType.MOORE -> DiagramSlot(mooreState, mooreRepository)
         }
 }

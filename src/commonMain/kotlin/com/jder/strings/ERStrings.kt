@@ -17,6 +17,8 @@ object ERStrings {
     val STRONG by text("Forte", "Strong")
     val CONNECTIONS by text("Connessioni", "Connections")
     val CARDINALITY by text("Cardinalità", "Cardinality")
+    val ROLE by text("Ruolo", "Role")
+    val OPTIONAL_ROLE by text("Ruolo (facoltativo)", "Role (optional)")
     val ADD_CONNECTION by text("Aggiungi Connessione", "Add Connection")
     val CREATE_CONNECTION by text("Crea Connessione", "Create Connection")
     val EDIT_CONNECTION by text("Modifica Connessione", "Edit Connection")
@@ -38,8 +40,8 @@ object ERStrings {
         )
     val ALL_ENTITIES_CONNECTED by
         text(
-            "Tutte le entità sono già connesse a questa relazione.",
-            "All the entities are already connected to this relationship.",
+            "Tutte le entità sono già connesse due volte a questa relazione.",
+            "All the entities are already connected twice to this relationship.",
         )
     val NO_ENTITY_AVAILABLE by text("Nessuna entità disponibile.", "No entity available.")
     val KEY_ATTRIBUTES_HINT by

@@ -36,8 +36,8 @@ fun ERPropertiesPanel(
     onAddConnection: () -> Unit,
     onEditAttribute: (attribute: Attribute) -> Unit,
     onDeleteAttribute: (attributeId: String) -> Unit,
-    onEditConnection: (entityId: String, connection: Connection) -> Unit,
-    onDeleteConnection: (entityId: String) -> Unit,
+    onEditConnection: (index: Int, connection: Connection) -> Unit,
+    onDeleteConnection: (index: Int) -> Unit,
     onConvertToAssociativeEntity: () -> Unit,
     onClose: () -> Unit,
 ) {
@@ -113,8 +113,8 @@ private fun RelationshipPropertiesContent(
     onAddConnection: () -> Unit,
     onEditAttribute: (attribute: Attribute) -> Unit,
     onDeleteAttribute: (attributeId: String) -> Unit,
-    onEditConnection: (entityId: String, connection: Connection) -> Unit,
-    onDeleteConnection: (entityId: String) -> Unit,
+    onEditConnection: (index: Int, connection: Connection) -> Unit,
+    onDeleteConnection: (index: Int) -> Unit,
     onConvertToAssociativeEntity: () -> Unit,
 ) {
     PropertyCard("${CommonStrings.RELATION}: ${relationship.name}", CustomIcons.Diamond) {
@@ -134,15 +134,19 @@ private fun RelationshipPropertiesContent(
     AttributeList(relationship.attributes, onEditAttribute, onDeleteAttribute)
     if (relationship.connections.isNotEmpty()) {
         PropertyListTitle("${ERStrings.CONNECTIONS}:", Icons.Default.Link)
-        relationship.connections.forEach {
+        relationship.connections.forEachIndexed { index, connection ->
+            val cardinality = "${ERStrings.CARDINALITY}: ${connection.cardinality.display}"
             PropertyItemCard(
                 title =
-                    entities.find { (id) -> id == it.entityId }?.name ?: ERStrings.UNKNOWN_ENTITY,
-                subtitle = "${ERStrings.CARDINALITY}: ${it.cardinality.display}",
+                    entities.find { (id) -> id == connection.entityId }?.name
+                        ?: ERStrings.UNKNOWN_ENTITY,
+                subtitle =
+                    if (connection.role.isEmpty()) cardinality
+                    else "$cardinality · ${ERStrings.ROLE}: ${connection.role}",
                 editDescription = ERStrings.EDIT_CONNECTION,
-                onEdit = { onEditConnection(it.entityId, it) },
+                onEdit = { onEditConnection(index, connection) },
                 deleteDescription = ERStrings.DELETE_CONNECTION,
-                onDelete = { onDeleteConnection(it.entityId) },
+                onDelete = { onDeleteConnection(index) },
             )
         }
     }

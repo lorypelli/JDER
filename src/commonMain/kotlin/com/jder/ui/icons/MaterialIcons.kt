@@ -160,6 +160,14 @@ val Icons.Filled.Image: ImageVector by lazy {
     )
 }
 
+val Icons.AutoMirrored.Filled.HelpOutline: ImageVector by lazy {
+    icon(
+        "AutoMirrored.Filled.HelpOutline",
+        "M11 18h2v-2h-2v2ZM12 2C6.48 2 2 6.48 2 12s4.48 10 10 10s10 -4.48 10 -10S17.52 2 12 2ZM12 20c-4.41 0 -8 -3.59 -8 -8s3.59 -8 8 -8s8 3.59 8 8s-3.59 8 -8 8ZM12 6c-2.21 0 -4 1.79 -4 4h2c0 -1.1 0.9 -2 2 -2s2 0.9 2 2c0 2 -3 1.75 -3 5h2c0 -2.25 3 -2.5 3 -5c0 -2.21 -1.79 -4 -4 -4Z",
+        autoMirror = true,
+    )
+}
+
 val Icons.AutoMirrored.Filled.InsertDriveFile: ImageVector by lazy {
     icon(
         "AutoMirrored.Filled.InsertDriveFile",
@@ -306,6 +314,13 @@ val Icons.AutoMirrored.Filled.Undo: ImageVector by lazy {
         "AutoMirrored.Filled.Undo",
         "M12.5 8c-2.65 0 -5.05 0.99 -6.9 2.6L2 7v9h9l-3.62 -3.62c1.39 -1.16 3.16 -1.88 5.12 -1.88c3.54 0 6.55 2.31 7.6 5.5l2.37 -0.78C21.08 11.03 17.15 8 12.5 8Z",
         autoMirror = true,
+    )
+}
+
+val Icons.Filled.Visibility: ImageVector by lazy {
+    icon(
+        "Filled.Visibility",
+        "M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27 -3.11 11 -7.5c-1.73 -4.39 -6 -7.5 -11 -7.5ZM12 17c-2.76 0 -5 -2.24 -5 -5s2.24 -5 5 -5s5 2.24 5 5s-2.24 5 -5 5ZM12 9c-1.66 0 -3 1.34 -3 3s1.34 3 3 3s3 -1.34 3 -3s-1.34 -3 -3 -3Z",
     )
 }
 

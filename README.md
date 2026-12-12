@@ -206,6 +206,7 @@ In tutti i tipi di diagramma si possono aggiungere **note di testo** sulla lavag
 ### Entità-Relazione (E/R)
 
 - **Entità**, anche deboli, e **relazioni** con cardinalità `1`, `(0,1)`, `(1,1)`, `N`, `(0,N)`, `(1,N)`
+- **Relazioni ricorsive**: la stessa entità può partecipare due volte, con un ruolo per ciascuna
 - **Attributi** normali, chiave, multivalore, derivati e composti, trascinabili attorno al loro elemento
 - Conversione di una relazione N-a-N in **entità associativa**
 

@@ -167,8 +167,8 @@ private suspend fun ApplicationCall.identify(): Pair<String, String> {
             .await()
     val jwks = fetch("$issuer/oauth/jwks.json").await()
     val parser = Jwt.parser().requireIssuer(issuer).requireAudience(clientId)
-    codec
-        .decodeFromString<Jwks>(jwks.text().await())
+    jwks
+        .decode<Jwks>()
         .keys
         .filter { it["kty"]?.jsonPrimitive?.content == "RSA" }
         .forEach {
@@ -180,7 +180,7 @@ private suspend fun ApplicationCall.identify(): Pair<String, String> {
                 ),
             )
         }
-    val idToken = codec.decodeFromString<Token>(token.text().await()).idToken
+    val idToken = token.decode<Token>().idToken
     val claims = parser.build().parseSigned(idToken).payload
     val email = claims.getClaim<String>("email")
     check(claims.getClaimOrNull<String>("nonce") == nonce)
@@ -212,7 +212,7 @@ suspend fun ApplicationCall.callback() {
 
 suspend fun ApplicationCall.signed(body: String): Boolean {
     val header = request.headers["X-Polpo-Signature"].orEmpty()
-    val [time, digest] = signature.matchEntire(header)?.destructured?.toList() ?: return false
+    val [time, digest] = signature.matchEntire(header)?.destructured ?: return false
     val sent = Instant.fromEpochSeconds(time.toLongOrNull() ?: return false)
     if ((Clock.System.now() - sent).absoluteValue > tolerance) return false
     return provider

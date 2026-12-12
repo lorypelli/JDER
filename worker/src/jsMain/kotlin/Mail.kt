@@ -7,8 +7,11 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.formUrlEncode
 import io.ktor.http.toHttpDate
 import io.ktor.util.date.GMTDate
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.js.json
+import kotlin.time.Clock
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.async
 import kotlinx.coroutines.await
 import kotlinx.coroutines.awaitAll
@@ -24,6 +27,9 @@ import org.w3c.fetch.Response
 private const val mailbox = "support@jder.it"
 private const val smtpHost = "mx.polpomail.com"
 private const val formAddress = "no-reply@mx.polpomail.com"
+private const val automaticIdPrefix = "auto."
+private const val addressPart = """[^\s<>"(),;:]+"""
+const val resolver = "JDER Support - Resolved"
 
 private val formSender =
     Regex(
@@ -38,7 +44,7 @@ private val automatic =
 private val headerEnd = Regex("""\r?\n\r?\n""")
 private val quotedName = Regex(""""(?:\\.|[^"\\])*"""")
 private val bracketed = Regex("""<([^<>]*)>""")
-private val plain = Regex("""[^\s<>"'(),;:]+@[^\s<>"'(),;:]+""")
+private val emailAddress = Regex("$addressPart@$addressPart")
 private val messageIds = Regex("""[^\s<>,]+""")
 
 class Failure(val status: HttpStatusCode) : Exception()
@@ -95,6 +101,7 @@ data class Item(
     val name: String?,
     val updated: Instant,
     val seen: Boolean,
+    val resolved: Boolean,
 )
 
 @Serializable data class Page(val messages: List<Item>, val next: Int?)
@@ -111,6 +118,7 @@ data class Form(
     val title: String,
     val reply: Reply,
     val conversation: List<Turn> = emptyList(),
+    val resolved: Boolean = false,
 )
 
 @Serializable
@@ -125,6 +133,7 @@ data class Turn(
     val date: Instant,
     val text: String,
     val attachments: List<Attachment> = emptyList(),
+    val resolution: Boolean = false,
 )
 
 @Serializable private data class Sender(val name: String, val email: String)
@@ -167,7 +176,7 @@ private fun ids(header: String) = messageIds.findAll(header).map { "<${it.value}
 
 private fun address(header: String): String? {
     val unquoted = header.replace(quotedName, "")
-    return bracketed.find(unquoted)?.groupValues?.get(1) ?: plain.find(unquoted)?.value
+    return bracketed.find(unquoted)?.groupValues?.get(1) ?: emailAddress.find(unquoted)?.value
 }
 
 private fun displayName(header: String) =
@@ -180,7 +189,7 @@ private fun reply(parser: EmailReplyParser, text: String): String {
     val quoted = fragments.drop(fragments.indexOfLast { !it.isHidden() } + 1).any { it.isQuoted() }
     val lines = visible.lines()
     val last = lines.last()
-    return if (quoted && last.endsWith(':') && plain.containsMatchIn(last)) {
+    return if (quoted && last.endsWith(':') && emailAddress.containsMatchIn(last)) {
         lines.dropLast(1).joinToString("\n").trim()
     } else {
         visible
@@ -208,8 +217,12 @@ private suspend fun polpo(
     return res
 }
 
-private suspend inline fun <reified T> get(env: Env, path: String): T =
-    codec.decodeFromString(polpo(env, path).text().await())
+private suspend inline fun <reified T> get(env: Env, path: String): T = polpo(env, path).decode()
+
+private suspend fun page(env: Env, offset: Int, vararg filters: Pair<String, String>): Listing {
+    val query = listOf(*filters, "limit" to "50", "offset" to "$offset").formUrlEncode()
+    return get(env, "messages?$query")
+}
 
 suspend fun download(env: Env, id: Long, index: Int): Download {
     val res = polpo(env, "messages/$id/attachments/$index")
@@ -217,13 +230,22 @@ suspend fun download(env: Env, id: Long, index: Int): Download {
     return Download(bytes, res.headers.get("Content-Type").orEmpty())
 }
 
+private suspend fun <T> runSuspendCatching(block: suspend () -> T): Result<T> =
+    try {
+        Result.success(block())
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Throwable) {
+        Result.failure(e)
+    }
+
 suspend fun mark(
     env: Env,
     id: Long,
     seen: Boolean? = null,
     answered: Boolean? = null,
     box: String? = null,
-) = runCatching {
+) = runSuspendCatching {
     val flags = buildJsonObject {
         seen?.let { put("seen", it) }
         answered?.let { put("answered", it) }
@@ -234,7 +256,7 @@ suspend fun mark(
 
 private suspend fun smtp(env: Env, mails: List<Mail>) {
     val options = Smtp(Credentials(mailbox, env.accessToken), LogLevel.NONE)
-    val mailer = runCatching {
+    val mailer = runSuspendCatching {
         WorkerMailer.connect(options.toJs()).await()
     }
         .getOrElse { throw Failure(HttpStatusCode.BadGateway) }
@@ -252,10 +274,18 @@ private fun isForm(from: String) = formSender.containsMatchIn(from)
 private fun formTitle(from: String) = formSender.find(from)?.groupValues?.get(1)
 
 private fun submitter(subject: String) =
-    plain.findAll(subject.substringAfterLast('(').substringBefore(')')).singleOrNull()?.value
+    emailAddress.findAll(subject.substringAfterLast('(').substringBefore(')')).singleOrNull()?.value
 
 private fun headline(subject: String, title: String) =
     subject.substring(subject.indexOf(title).coerceAtLeast(0))
+
+val Form.canReply
+    get() = emailAddress.matches(reply.to.orEmpty())
+
+private fun isResolution(from: String) = displayName(from) == resolver && address(from) == mailbox
+
+fun isResolved(thread: List<Turn>) =
+    thread.lastOrNull { (val mine, val resolution) -> !mine || resolution }?.resolution == true
 
 suspend fun read(env: Env, id: Long): Form {
     val detail = get<Detail>(env, "messages/$id")
@@ -278,8 +308,7 @@ private suspend fun listing(
     since: Instant = Instant.DISTANT_PAST,
     offset: Int = 0,
 ): List<Summary> {
-    val query = listOf(*filters, "limit" to "50", "offset" to "$offset").formUrlEncode()
-    val [messages, total] = get<Listing>(env, "messages?$query")
+    val [messages, total] = page(env, offset, *filters)
     val next = offset + messages.size
     val reached = messages.any { it.date < since }
     return if (messages.isNotEmpty() && next < total && !reached) {
@@ -342,22 +371,22 @@ suspend fun conversation(env: Env, form: Form): List<Turn> {
                 id = it.summary.id,
                 messageId = it.messageId,
                 mine = mine,
-                auto = isAutomatic(env, it.summary.id),
+                auto =
+                    if (mine) it.messageId?.startsWith("<$automaticIdPrefix") == true
+                    else runSuspendCatching { isAutomatic(env, it.summary.id) }.getOrDefault(false),
                 unread = !mine && !it.summary.seen,
                 name = displayName(from).ifEmpty { address(from) },
                 to = address(it.summary.to),
                 date = it.detail.date,
                 text = reply(parser, it.detail.text),
                 attachments = it.detail.attachments,
+                resolution = isResolution(from),
             )
         }
 }
 
 suspend fun inbox(env: Env, offset: Int): Page {
-    val query =
-        listOf("mailbox" to "INBOX", "q" to formAddress, "limit" to "50", "offset" to "$offset")
-            .formUrlEncode()
-    val [messages, total] = get<Listing>(env, "messages?$query")
+    val [messages, total] = page(env, offset, "mailbox" to "INBOX", "q" to formAddress)
     val next = offset + messages.size
     val forms = messages.filter { isForm(it.from) }
     val others =
@@ -396,6 +425,11 @@ private fun item(form: Summary, others: List<Summary>): Item {
             },
         updated = (thread + form).maxOf { it.date },
         seen = form.seen && thread.all { (val seen, val from) -> seen || address(from) == mailbox },
+        resolved =
+            thread
+                .filter { isResolution(it.from) || address(it.from) != mailbox }
+                .maxByOrNull { it.date }
+                ?.let { isResolution(it.from) } == true,
     )
 }
 
@@ -405,8 +439,15 @@ suspend fun deliver(
     thread: List<Turn>,
     name: String,
     text: String,
-    headers: Map<String, String> = emptyMap(),
-) {
+    autoSubmitted: String? = null,
+): Turn {
+    val automaticHeaders =
+        autoSubmitted
+            ?.let {
+                val messageId = "<$automaticIdPrefix${Uuid.random()}@jder.it>"
+                mapOf("Auto-Submitted" to it, "Message-ID" to messageId)
+            }
+            .orEmpty()
     val ids = thread.mapNotNull { it.messageId }
     val root = listOfNotNull(form.messageId)
     val to = form.reply.to.orEmpty()
@@ -431,7 +472,7 @@ suspend fun deliver(
             subject = form.reply.subject,
             text = text,
             headers =
-                headers +
+                automaticHeaders +
                     mapOf(
                         "In-Reply-To" to (ids.lastOrNull() ?: form.messageId.orEmpty()),
                         "References" to (root + ids).joinToString(" "),
@@ -439,4 +480,14 @@ suspend fun deliver(
         )
     smtp(env, if (thread.isEmpty()) listOf(copy, answer) else listOf(answer))
     mark(env, form.id, answered = true)
+    return Turn(
+        mine = true,
+        auto = autoSubmitted != null,
+        unread = false,
+        name = name,
+        to = form.reply.to,
+        date = Clock.System.now(),
+        text = text,
+        resolution = name == resolver,
+    )
 }

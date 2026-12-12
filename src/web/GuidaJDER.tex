@@ -435,7 +435,7 @@ dedicata nell'interfaccia principale:
         Firefox 120 e successivi, Safari 18.2 e successivi), senza bisogno di Java (vedi
         sezione~\ref{sec:web}).
   \item RAM consigliata: almeno 512\,MB liberi.
-  \item Risoluzione schermo: minima 800$\times$600 pixel (si consiglia Full HD o superiore).
+  \item Risoluzione schermo: minima 768$\times$640 pixel (si consiglia Full HD o superiore).
 \end{itemize}
 
 \subsection{Avvio dell'applicazione}
@@ -807,8 +807,18 @@ una connessione:
   \item Selezionare la relazione sulla lavagna.
   \item Nel pannello Proprietà, fare clic su \uielement{Aggiungi Connessione}, oppure usare il
         menu contestuale (clic destro) $\to$ \uielement{Aggiungi Connessione}.
-  \item Nella finestra di dialogo, selezionare l'entità da collegare e la cardinalità.
+  \item Nella finestra di dialogo, selezionare l'entità da collegare, la cardinalità e, se serve,
+        il ruolo.
 \end{enumerate}
+
+\subsubsection{Relazioni ricorsive}
+
+Una relazione è \textbf{ricorsiva} quando la stessa entità vi partecipa due volte: per esempio un
+impiegato che ne supervisiona altri. Per crearla si aggiunge due volte la connessione verso la
+stessa entità, indicando nel campo \uielement{Ruolo (facoltativo)} come vi partecipa ciascuna
+volta (\emph{supervisore} e \emph{subordinato}). Le due linee vengono disegnate separate, ognuna
+con la propria cardinalità e il proprio ruolo. Un'entità può comparire al massimo due volte nella
+stessa relazione.
 
 \subsubsection{Cardinalità supportate}
 

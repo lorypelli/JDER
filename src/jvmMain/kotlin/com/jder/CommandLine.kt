@@ -1,13 +1,12 @@
 package com.jder
 
-import com.jder.data.DiagramFileRepository
 import com.jder.data.detectDiagramType
 import com.jder.data.loadDiagram
-import com.jder.domain.model.DiagramEditorState
 import com.jder.domain.model.DiagramType
 import com.jder.strings.CommandLineStrings
 import com.jder.strings.FileStrings
 import com.jder.ui.components.Toasts
+import com.jder.ui.screens.DiagramSlot
 import java.io.File
 
 private const val JSON_OPTION = "--json"
@@ -91,15 +90,12 @@ fun prepareStartupDiagram(
 fun readDiagramType(file: File): Result<DiagramType?> =
     if (!file.exists()) Result.success(null) else runCatching { detectDiagramType(file) }
 
-fun <T> openStartupDiagram(
-    state: DiagramEditorState<T>,
-    repository: DiagramFileRepository<T>,
-    options: CommandLineOptions,
-): Boolean {
+fun <T> openStartupDiagram(slot: DiagramSlot<T>, options: CommandLineOptions): Boolean {
+    val state = slot.state
     options.jsonFile?.let { file ->
         if (file.exists()) {
             val diagram =
-                repository.loadDiagram(file).getOrElse {
+                slot.repository.loadDiagram(file).getOrElse {
                     warnCannotOpen(file, it, options)
                     return false
                 }

@@ -3,9 +3,18 @@ package com.jder.domain.model
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import com.jder.strings.CommonStrings
 import com.jder.strings.DiagramTypeStrings
 import com.jder.strings.ERStrings
+
+private const val MAX_CONNECTIONS_PER_ENTITY = 2
+private const val RECURSIVE_RELATIONSHIP_SPREAD = 120f
+
+internal fun unitNormal(direction: Offset): Offset {
+    val length = direction.getDistance()
+    return if (length > 0f) Offset(-direction.y, direction.x) / length else Offset(0f, 1f)
+}
 
 class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     var selectedEntityId by mutableStateOf<String?>(null)
@@ -208,51 +217,46 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
         }
     }
 
-    fun addConnection(relationshipId: String, entityId: String, cardinality: Cardinality) {
-        updateRelationship(relationshipId) { relationship ->
-            if (relationship.connections.any { it.entityId == entityId }) {
-                relationship
+    fun connectableEntities(relationshipId: String, replacing: Int? = null): List<Entity> {
+        val relationship = relationship(relationshipId) ?: return emptyList()
+        return diagram.entities.filter { (id) -> relationship.canConnect(id, replacing) }
+    }
+
+    fun addConnection(relationshipId: String, connection: Connection) {
+        updateRelationship(relationshipId) {
+            if (it.canConnect(connection.entityId)) {
+                it.copy(connections = it.connections + connection)
             } else {
-                val connection = Connection(entityId = entityId, cardinality = cardinality)
-                relationship.copy(connections = relationship.connections + connection)
+                it
             }
         }
     }
 
-    fun deleteConnection(relationshipId: String, entityId: String) {
-        updateRelationship(relationshipId) { relationship ->
-            relationship.copy(
-                connections = relationship.connections.filter { it.entityId != entityId },
-            )
+    fun deleteConnection(relationshipId: String, index: Int) {
+        updateRelationship(relationshipId) {
+            it.copy(connections = it.connections.take(index) + it.connections.drop(index + 1))
         }
     }
 
-    fun updateConnection(
-        relationshipId: String,
-        oldEntityId: String,
-        newEntityId: String,
-        newCardinality: Cardinality,
-    ) {
+    fun updateConnection(relationshipId: String, index: Int, connection: Connection) {
         updateRelationship(relationshipId) { relationship ->
-            if (
-                newEntityId != oldEntityId &&
-                    relationship.connections.any { it.entityId == newEntityId }
-            ) {
-                relationship
-            } else {
+            if (relationship.canConnect(connection.entityId, index)) {
                 relationship.copy(
                     connections =
-                        relationship.connections.map {
-                            if (it.entityId == oldEntityId) {
-                                Connection(entityId = newEntityId, cardinality = newCardinality)
-                            } else {
-                                it
-                            }
+                        relationship.connections.mapIndexed { position, old ->
+                            if (position == index) connection else old
                         },
                 )
+            } else {
+                relationship
             }
         }
     }
+
+    private fun Relationship.canConnect(id: String, replacing: Int? = null) =
+        connections
+            .filterIndexed { index, (entityId) -> index != replacing && entityId == id }
+            .size < MAX_CONNECTIONS_PER_ENTITY
 
     fun selectEntity(entityId: String?) {
         selectedEntityId = entityId
@@ -302,10 +306,17 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
         val entity2CenterX =
             entity2?.let { (val x, val width) -> x + width / 2 } ?: (centerX + 200f)
         val entity2CenterY = entity2?.let { (val y, val height) -> y + height / 2 } ?: centerY
-        val rel1X = (entity1CenterX + centerX) / 2 - 60f
-        val rel1Y = (entity1CenterY + centerY) / 2 - 60f
-        val rel2X = (entity2CenterX + centerX) / 2 - 60f
-        val rel2Y = (entity2CenterY + centerY) / 2 - 60f
+        val spread =
+            if (conn1.entityId == conn2.entityId) {
+                val direction = Offset(entity1CenterX - centerX, entity1CenterY - centerY)
+                unitNormal(direction) * RECURSIVE_RELATIONSHIP_SPREAD
+            } else {
+                Offset.Zero
+            }
+        val rel1X = (entity1CenterX + centerX) / 2 - 60f + spread.x
+        val rel1Y = (entity1CenterY + centerY) / 2 - 60f + spread.y
+        val rel2X = (entity2CenterX + centerX) / 2 - 60f - spread.x
+        val rel2Y = (entity2CenterY + centerY) / 2 - 60f - spread.y
         val newRelationships =
             listOf(
                 Relationship(

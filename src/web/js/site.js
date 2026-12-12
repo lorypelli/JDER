@@ -115,6 +115,16 @@ const icons = {
     browser: [
         'M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h4v-2H5V8h14v10h-4v2h4c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm-7 6-4 4h3v6h2v-6h3l-4-4z',
     ],
+    refresh: [
+        'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+    ],
+    send: ['M2.01 21 23 12 2.01 3 2 10l15 2-15 2z'],
+    edit: [
+        'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z',
+    ],
+    lock: [
+        'M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z',
+    ],
 };
 
 const repo = 'https://github.com/LoryPelli/JDER';
@@ -141,6 +151,8 @@ const svg = (paths, props = {}) =>
     );
 
 const icon = (paths) => svg(paths, { style: styles.icon });
+
+const slotIcon = (paths) => svg(paths, { slot: 'icon' });
 
 const hidden = (text) => h('span', { style: styles.hidden }, text);
 
@@ -274,21 +286,24 @@ const themeButton = () =>
         ),
     ]);
 
+const barLabel = (text) => h('span', { class: 'app-bar-label' }, text);
+
 const adminButton = () =>
-    h('mdui-button', { variant: 'text', href: '/admin' }, 'Admin');
+    h('mdui-button', { variant: 'text', href: '/admin' }, [
+        slotIcon(icons.lock),
+        barLabel('Admin'),
+    ]);
 
 const links = () => [
     h('nav', { class: 'app-bar-links' }, [
-        h(
-            'mdui-button',
-            { variant: 'text', href: '/download' },
-            t('Scarica', 'Download'),
-        ),
-        h(
-            'mdui-button',
-            { variant: 'text', href: '/app/' },
-            t('Versione Web', 'Web Version'),
-        ),
+        h('mdui-button', { variant: 'text', href: '/download' }, [
+            slotIcon(icons.download),
+            barLabel(t('Scarica', 'Download')),
+        ]),
+        h('mdui-button', { variant: 'text', href: '/app/' }, [
+            slotIcon(icons.browser),
+            barLabel(t('Versione Web', 'Web Version')),
+        ]),
         h(
             'mdui-button',
             {
@@ -297,7 +312,7 @@ const links = () => [
                 target: '_blank',
                 rel: 'noopener noreferrer',
             },
-            t('Guida', 'Guide'),
+            [slotIcon(icons.book), barLabel(t('Guida', 'Guide'))],
         ),
     ]),
 ];
@@ -383,12 +398,23 @@ const field = (model, key, props) =>
         ...props,
     });
 
-const outcome = ({ icon: paths, color, title, text, action, onClick }) =>
+const outcome = ({
+    icon: paths,
+    color,
+    title,
+    text,
+    action,
+    actionIcon,
+    onClick,
+}) =>
     h('div', { role: 'status', style: styles.outcome }, [
         svg(paths, { style: [color, styles.outcomeIcon] }),
         h('h3', { style: styles.outcomeTitle }, title),
         h('p', { style: styles.formText }, text),
-        h('mdui-button', { variant: 'outlined', onClick }, action),
+        h('mdui-button', { variant: 'outlined', onClick }, [
+            slotIcon(actionIcon),
+            action,
+        ]),
     ]);
 
 const mount = (view, title) =>

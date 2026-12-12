@@ -42,6 +42,19 @@ Object.assign(styles, {
         whiteSpace: 'nowrap',
     },
     itemDate: { ...muted, ...typescale('label-medium'), whiteSpace: 'nowrap' },
+    resolvedIcon: {
+        flex: 'none',
+        width: '1.25rem',
+        height: '1.25rem',
+        ...primary,
+    },
+    resolvedLabel: {
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.5rem',
+        ...primary,
+        ...typescale('label-large'),
+    },
     unreadDot: {
         flex: 'none',
         width: '0.5rem',
@@ -182,9 +195,13 @@ Object.assign(icons, {
     attach: [
         'M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z',
     ],
-    refresh: [
-        'M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z',
+    login: [
+        'M11 7 9.6 8.4l2.6 2.6H2v2h10.2l-2.6 2.6L11 17l5-5-5-5zm9 12h-8v2h8c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-8v2h8v14z',
     ],
+    logout: [
+        'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
+    ],
+    more: ['M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'],
 });
 
 const unsupported = /[^ -~]|["<>\\]/g;
@@ -199,6 +216,7 @@ const inbox = reactive({
     next: 0,
     loading: false,
     message: null,
+    resolving: false,
 });
 
 const composer = reactive({
@@ -210,11 +228,10 @@ const composer = reactive({
 });
 
 const logoutButton = () =>
-    h(
-        'mdui-button',
-        { variant: 'text', onClick: logout },
+    h('mdui-button', { variant: 'text', onClick: logout }, [
+        slotIcon(icons.logout),
         t('Esci', 'Log out'),
-    );
+    ]);
 
 const api = async (path, opts) => {
     const res = await fetch(`/admin/${path}`, opts);
@@ -262,6 +279,7 @@ const openMessage = async (item) => {
         const msg = await res.json();
         Object.assign(item, {
             seen: true,
+            resolved: msg.resolved,
             updated: latest(item.date, msg.conversation),
         });
         Object.assign(inbox, {
@@ -306,6 +324,33 @@ const sendReply = async () => {
     }
 };
 
+const resolveMessage = async () => {
+    const message = inbox.message;
+    inbox.resolving = true;
+    try {
+        const res = await api(`api/messages/${message.item.id}/resolve`, {
+            method: 'POST',
+        });
+        const notice = await res.json();
+        message.conversation.push(notice);
+        message.resolved = true;
+        Object.assign(message.item, { resolved: true, updated: notice.date });
+    } catch (reason) {
+        if (reason.status == 401) {
+            fail(reason);
+        } else {
+            mdui.snackbar({
+                message: t(
+                    'Non è stato possibile segnare il messaggio come risolto.',
+                    'The message could not be marked as resolved.',
+                ),
+            });
+        }
+    } finally {
+        inbox.resolving = false;
+    }
+};
+
 const logout = async () => {
     try {
         await api('logout', { method: 'POST' });
@@ -341,6 +386,7 @@ const replyOutcomes = () => ({
             `The reply was sent from ${supportEmail} with the chosen name.`,
         ),
         action: t('Nuova risposta', 'New reply'),
+        actionIcon: icons.edit,
     },
     failed: {
         icon: icons.error,
@@ -351,6 +397,7 @@ const replyOutcomes = () => ({
             'Something went wrong, but your reply is still here: try again shortly.',
         ),
         action: t('Riprova', 'Try again'),
+        actionIcon: icons.refresh,
     },
 });
 
@@ -379,7 +426,10 @@ const signIn = () =>
         h(
             'mdui-button',
             { variant: 'filled', href: '/admin/login', fullWidth: true },
-            t('Accedi con Polpo Mail', 'Sign in with Polpo Mail'),
+            [
+                slotIcon(icons.login),
+                t('Accedi con Polpo Mail', 'Sign in with Polpo Mail'),
+            ],
         ),
     ]);
 
@@ -394,12 +444,13 @@ const failure = () =>
                 'Something went wrong and the messages could not be loaded: try again shortly.',
             ),
             action: t('Riprova', 'Try again'),
+            actionIcon: icons.refresh,
             onClick: reloadMessages,
         }),
     ]);
 
 const messageItem = (item) => {
-    const { name, address, subject, seen, date, updated } = item;
+    const { name, address, subject, seen, resolved, date, updated } = item;
     const title = name || subject || t('Senza oggetto', 'No subject');
     return h(
         'mdui-card',
@@ -435,6 +486,11 @@ const messageItem = (item) => {
                     address || formatDate(date),
                 ),
             ]),
+            resolved &&
+                h('span', [
+                    svg(icons.check, { style: styles.resolvedIcon }),
+                    hidden(t('Risolto', 'Resolved')),
+                ]),
             h('span', { style: styles.itemDate }, formatDate(updated || date)),
         ]),
     );
@@ -473,7 +529,7 @@ const emptyInbox = () =>
                 ),
             ),
             h('mdui-button', { variant: 'tonal', onClick: reloadMessages }, [
-                svg(icons.refresh, { slot: 'icon', style: styles.icon }),
+                slotIcon(icons.refresh),
                 t('Aggiorna', 'Refresh'),
             ]),
         ]),
@@ -502,7 +558,7 @@ const messageList = () =>
                     style: styles.start,
                     onClick: loadMessages,
                 },
-                t('Carica altri', 'Load more'),
+                [slotIcon(icons.more), t('Carica altri', 'Load more')],
             ),
     ]);
 
@@ -557,7 +613,7 @@ const replyForm = () => {
                         loading: composer.sending,
                         fullWidth: true,
                     },
-                    t('Invia', 'Send'),
+                    [slotIcon(icons.send), t('Invia', 'Send')],
                 ),
             ],
         ),
@@ -715,6 +771,27 @@ const messageBody = ({ text }) => {
     );
 };
 
+const resolution = () =>
+    inbox.message.resolved
+        ? h('p', { style: styles.resolvedLabel }, [
+              svg(icons.check, { style: styles.resolvedIcon }),
+              t('Risolto', 'Resolved'),
+          ])
+        : h(
+              'mdui-button',
+              {
+                  variant: 'tonal',
+                  loading: inbox.resolving,
+                  disabled: inbox.resolving || composer.sending,
+                  style: styles.start,
+                  onClick: resolveMessage,
+              },
+              [
+                  slotIcon(icons.check),
+                  t('Segna come risolto', 'Mark as resolved'),
+              ],
+          );
+
 const messageView = () => {
     const { item, reply, conversation, text } = inbox.message;
     const fields = text?.match(formFields)?.groups;
@@ -751,6 +828,7 @@ const messageView = () => {
                       ),
                 ...conversation.map(conversationItem),
             ]),
+            reply.to && resolution(),
             !reply.to &&
                 h(
                     'p',

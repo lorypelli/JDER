@@ -13,12 +13,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,19 +59,21 @@ import com.jder.strings.DiagramTypeStrings
 import com.jder.ui.components.ToolbarPaletteTheme
 import com.jder.ui.components.diagramTypeKeys
 import com.jder.ui.components.icon
+import com.jder.ui.components.wrappingLabel
 import com.jder.ui.theme.ThemeState
+import com.jder.ui.utils.Breakpoints
 import com.jder.ui.utils.isCompactWidth
 import com.jder.ui.utils.loadImageResource
 import com.jder.ui.utils.shortcutLabel
+import com.jder.ui.utils.windowSizeMatches
 
 private const val WIDE_COLUMNS = 4
 private const val NARROW_COLUMNS = 3
 private const val COMPACT_COLUMNS = 2
 private const val PREVIEW_FADE_MILLIS = 350
-private val dialogMaxWidth = 1100.dp
-private val wideLayoutMinWidth = 1040.dp
 private val dialogPadding = 24.dp
 private val compactDialogPadding = 16.dp
+private val cardSpacing = 16.dp
 private const val NO_BREAK_SPACE = '\u00A0'
 
 @Composable
@@ -92,7 +94,7 @@ fun DiagramTypeDialog(themeState: ThemeState, onTypeSelected: (DiagramType) -> U
         Surface(
             modifier =
                 Modifier.padding(padding)
-                    .widthIn(max = dialogMaxWidth)
+                    .widthIn(max = Breakpoints.xl)
                     .focusRequester(focusRequester)
                     .focusTarget()
                     .onPreviewKeyEvent {
@@ -111,11 +113,12 @@ fun DiagramTypeDialog(themeState: ThemeState, onTypeSelected: (DiagramType) -> U
             BoxWithConstraints {
                 val columns =
                     when {
-                        isCompact -> COMPACT_COLUMNS
-                        maxWidth >= wideLayoutMinWidth -> WIDE_COLUMNS
-                        else -> NARROW_COLUMNS
+                        windowSizeMatches { it.width >= Breakpoints.xl } -> WIDE_COLUMNS
+                        windowSizeMatches { it.width >= Breakpoints.md } -> NARROW_COLUMNS
+                        else -> COMPACT_COLUMNS
                     }
-                DiagramTypeGrid(themeState, columns, isCompact, padding, onTypeSelected)
+                val cardWidth = (maxWidth - padding * 2 - cardSpacing * (columns - 1)) / columns
+                DiagramTypeGrid(themeState, columns, cardWidth, isCompact, padding, onTypeSelected)
             }
         }
     }
@@ -125,6 +128,7 @@ fun DiagramTypeDialog(themeState: ThemeState, onTypeSelected: (DiagramType) -> U
 private fun DiagramTypeGrid(
     themeState: ThemeState,
     columns: Int,
+    cardWidth: Dp,
     isCompact: Boolean,
     padding: Dp,
     onTypeSelected: (DiagramType) -> Unit,
@@ -148,18 +152,23 @@ private fun DiagramTypeGrid(
                 ToolbarPaletteTheme(themeState)
             }
         }
+        val labelLines = if (windowSizeMatches { it.width >= Breakpoints.lg }) 1 else 2
         DiagramType.entries.chunked(columns).forEach { rowTypes ->
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement =
+                    Arrangement.spacedBy(cardSpacing, Alignment.CenterHorizontally),
+            ) {
                 rowTypes.forEach { type ->
                     DiagramTypeCard(
                         type = type,
                         isDarkTheme = themeState.isDarkTheme,
                         isCompact = isCompact,
+                        labelLines = labelLines,
                         onClick = { onTypeSelected(type) },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.width(cardWidth),
                     )
                 }
-                repeat(columns - rowTypes.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -180,6 +189,7 @@ private fun DiagramTypeCard(
     type: DiagramType,
     isDarkTheme: Boolean,
     isCompact: Boolean,
+    labelLines: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -236,10 +246,9 @@ private fun DiagramTypeCard(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(20.dp),
                 )
-                val labelLines = if (isCompact) 2 else 1
                 Text(
                     text =
-                        if (isCompact) type.tabLabel
+                        if (labelLines > 1) type.wrappingLabel
                         else type.tabLabel.replace(' ', NO_BREAK_SPACE),
                     style = MaterialTheme.typography.titleMedium,
                     minLines = labelLines,

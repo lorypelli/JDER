@@ -9,10 +9,16 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.isSpecified
 
-private val compactMaxWidth = 600.dp
+object Breakpoints {
+    val sm = 640.dp
+    val md = 768.dp
+    val lg = 1024.dp
+    val xl = 1280.dp
+}
+
 private val compactMaxHeight = 480.dp
 
-@Composable fun isCompactWidth(): Boolean = windowSizeMatches { it.width < compactMaxWidth }
+@Composable fun isCompactWidth(): Boolean = windowSizeMatches { it.width < Breakpoints.sm }
 
 @Composable fun isCompactHeight(): Boolean = windowSizeMatches { it.height < compactMaxHeight }
 

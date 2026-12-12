@@ -1,7 +1,5 @@
 package com.jder.ui.screens
 
-import com.jder.data.DiagramFileRepository
-import com.jder.domain.model.DiagramEditorState
 import com.jder.domain.model.DiagramType
 import com.jder.strings.FileStrings
 import com.jder.ui.components.Toasts
@@ -46,21 +44,14 @@ internal fun disableAutoSave(type: DiagramType) {
 }
 
 fun restoreAutoSaves(workspace: DiagramWorkspace) {
-    restore(workspace.erState, workspace.erRepository)
-    restore(workspace.relationalState, workspace.relationalRepository)
-    restore(workspace.classState, workspace.classRepository)
-    restore(workspace.useCaseState, workspace.useCaseRepository)
-    restore(workspace.sequenceState, workspace.sequenceRepository)
-    restore(workspace.logicState, workspace.logicRepository)
-    restore(workspace.mealyState, workspace.mealyRepository)
-    restore(workspace.mooreState, workspace.mooreRepository)
+    DiagramType.entries.forEach { restore(workspace.slot(it)) }
 }
 
-private fun <T> restore(state: DiagramEditorState<T>, repository: DiagramFileRepository<T>) {
-    val autoSave = readAutoSave(repository.type) ?: return
+private fun <T> restore(slot: DiagramSlot<T>) {
+    val autoSave = readAutoSave(slot.repository.type) ?: return
     try {
-        state.loadDiagram(repository.decodeDiagram(autoSave.diagram), autoSave.fileName)
-        state.isAutoSaveEnabled = autoSave.isEnabled
+        slot.state.loadDiagram(slot.repository.decodeDiagram(autoSave.diagram), autoSave.fileName)
+        slot.state.isAutoSaveEnabled = autoSave.isEnabled
         Toasts.success(FileStrings.diagramRestored(autoSave.fileName))
     } catch (e: Throwable) {
         Toasts.error(FileStrings.LOAD_FAILED, e)

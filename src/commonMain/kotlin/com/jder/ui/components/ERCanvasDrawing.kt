@@ -14,6 +14,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.toSize
 import com.jder.domain.model.Attribute
@@ -21,12 +22,15 @@ import com.jder.domain.model.AttributeType
 import com.jder.domain.model.ERDiagram
 import com.jder.domain.model.Entity
 import com.jder.domain.model.Relationship
+import com.jder.domain.model.unitNormal
 import kotlin.math.abs
 
 private const val ATTRIBUTE_RADIUS = 20f
 private const val COMPONENT_RADIUS = 12f
 private const val COMPONENT_SPACING_X = 60f
 private const val COMPONENT_SPACING_Y = 40f
+private const val RECURSIVE_LINE_OFFSET = 50f
+private const val RECURSIVE_LABEL_RADIUS = 60f
 
 internal fun DrawScope.drawERDiagram(
     diagram: ERDiagram,
@@ -52,6 +56,16 @@ internal fun DrawScope.drawERDiagram(
 
 internal fun erDiagramBounds(diagram: ERDiagram, textMeasurer: TextMeasurer): Rect? {
     val bounds = BoundsBuilder()
+    val entitiesById = diagram.entities.associateBy { it.id }
+    diagram.relationships.forEach { relationship ->
+        relationship.connections.forEachIndexed { index, (entityId) ->
+            val entity = entitiesById[entityId]
+            if (entity != null && relationship.isRecursiveOn(entityId)) {
+                val middle = connectionMiddle(relationship, entity, index)
+                bounds.include(Rect(middle, RECURSIVE_LABEL_RADIUS))
+            }
+        }
+    }
     diagram.entities.forEach {
         bounds.include(Rect(it.x, it.y, it.x + it.width, it.y + it.height))
         includeAttributeBounds(bounds, it.attributes, it.x, it.y, it.width, it.height, textMeasurer)
@@ -221,33 +235,29 @@ internal fun DrawScope.drawConnectionsForRelationship(
     palette: DiagramPalette,
     textMeasurer: TextMeasurer,
 ) {
-    val centerX = relationship.x + relationship.width / 2
-    val centerY = relationship.y + relationship.height / 2
+    val center = Offset(relationship.centerX, relationship.centerY)
     val cardinalityColor = palette.tertiary
-    relationship.connections.forEach { (entityId, cardinality) ->
-        val entity = entitiesById[entityId] ?: return@forEach
-        val entityCenterX = entity.x + entity.width / 2
-        val entityCenterY = entity.y + entity.height / 2
-        drawLine(
-            color = palette.outline,
-            start = Offset(centerX, centerY),
-            end = Offset(entityCenterX, entityCenterY),
-            strokeWidth = 1.5f,
-        )
+    relationship.connections.forEachIndexed { index, (entityId, cardinality, role) ->
+        val entity = entitiesById[entityId] ?: return@forEachIndexed
+        val entityCenter = Offset(entity.x + entity.width / 2, entity.y + entity.height / 2)
+        val middle = connectionMiddle(relationship, entity, index)
+        drawLine(color = palette.outline, start = center, end = middle, strokeWidth = 1.5f)
+        drawLine(color = palette.outline, start = middle, end = entityCenter, strokeWidth = 1.5f)
         val textLayoutResult =
             textMeasurer.measure(
-                text = cardinality.display,
+                text = if (role.isEmpty()) cardinality.display else "${cardinality.display}\n$role",
                 style =
                     diagramTextStyle(
-                        color = cardinalityColor,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                    ),
+                            color = cardinalityColor,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        .copy(textAlign = TextAlign.Center),
             )
         val textWidth = textLayoutResult.size.width.toFloat()
         val textHeight = textLayoutResult.size.height.toFloat()
-        val labelX = (centerX + entityCenterX) / 2 - textWidth / 2
-        val labelY = (centerY + entityCenterY) / 2 - textHeight / 2
+        val labelX = middle.x - textWidth / 2
+        val labelY = middle.y - textHeight / 2
         drawRoundRect(
             color = palette.textBackground,
             topLeft = Offset(labelX - 6, labelY - 3),
@@ -263,6 +273,26 @@ internal fun DrawScope.drawConnectionsForRelationship(
         )
         drawText(textLayoutResult = textLayoutResult, topLeft = Offset(labelX, labelY))
     }
+}
+
+private val Relationship.centerX
+    get() = x + width / 2
+
+private val Relationship.centerY
+    get() = y + height / 2
+
+private fun Relationship.isRecursiveOn(id: String) =
+    connections.count { (entityId) -> entityId == id } > 1
+
+private fun connectionMiddle(relationship: Relationship, entity: Entity, index: Int): Offset {
+    val start = Offset(relationship.centerX, relationship.centerY)
+    val end = Offset(entity.x + entity.width / 2, entity.y + entity.height / 2)
+    val middle = (start + end) / 2f
+    if (!relationship.isRecursiveOn(entity.id)) return middle
+    val normal = unitNormal(end - start)
+    val isFirst =
+        relationship.connections.indexOfFirst { (entityId) -> entityId == entity.id } == index
+    return middle + normal * if (isFirst) RECURSIVE_LINE_OFFSET else -RECURSIVE_LINE_OFFSET
 }
 
 private fun highlightColor(
