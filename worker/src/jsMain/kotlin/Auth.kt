@@ -46,7 +46,6 @@ const val sessionCookie = "jder-admin"
 
 private const val loginCookie = "jder-login"
 private const val deniedCookie = "jder-denied"
-private const val audience = sessionCookie
 private val sessionDuration = 12.hours
 private val signature = Regex("""t=(\d+),v1=([0-9a-f]{64})""")
 private val tolerance = 5.minutes
@@ -90,7 +89,7 @@ private suspend fun sessionKey(env: Env) =
 
 private suspend fun ApplicationCall.signedIn(): Boolean {
     val token = cookie(sessionCookie) ?: return false
-    val parser = Jwt.parser().verifyWith(sessionKey(env)).requireAudience(audience).build()
+    val parser = Jwt.parser().verifyWith(sessionKey(env)).requireAudience(sessionCookie).build()
     try {
         parser.parseSigned(token)
     } catch (e: CancellationException) {
@@ -197,7 +196,7 @@ suspend fun ApplicationCall.callback() {
             Jwt.builder()
                 .subject(subject)
                 .claim("email", email)
-                .audience(audience)
+                .audience(sessionCookie)
                 .expiresIn(sessionDuration)
                 .signWith(sessionKey(env))
                 .compact()
