@@ -39,8 +39,56 @@ body > div {
     background-color: rgb(var(--mdui-color-background));
 }
 
-.loading progress {
-    accent-color: var(--palette-swatch);
+.loading .progress {
+    --loading-color: color-mix(
+        in srgb,
+        var(--palette-swatch, #2196f3) 85%,
+        black
+    );
+    position: relative;
+    width: 14rem;
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 0.125rem;
+    background-color: color-mix(in srgb, var(--loading-color) 20%, transparent);
+}
+
+.loading .progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    width: 50%;
+    border-radius: inherit;
+    background-color: var(--loading-color);
+    animation: loading-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.mdui-theme-dark .loading .progress {
+    --loading-color: color-mix(
+        in srgb,
+        var(--palette-swatch, #2196f3) 55%,
+        white
+    );
+}
+
+.loading p {
+    color: rgba(var(--mdui-color-on-background), 0.7);
+}
+
+@keyframes loading-slide {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(200%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loading .progress::before {
+        animation-duration: 3s;
+    }
 }
 
 @media (scripting: none) {
