@@ -188,7 +188,11 @@ const paletteMenu = () =>
                 selects: 'single',
                 value: String(state.selected.id),
                 style: styles.menu,
-                onChange: (e) => choose(e.target.value),
+                onChange: ({ target }) =>
+                    target.updateComplete.then(() => {
+                        target.value ||= String(state.selected.id);
+                        choose(target.value);
+                    }),
             },
             palettes.map((palette) =>
                 h('mdui-menu-item', { value: String(palette.id) }, [
