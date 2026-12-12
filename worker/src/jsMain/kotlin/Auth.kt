@@ -30,7 +30,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 import kotlin.js.json
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import kotlinx.coroutines.await
@@ -47,7 +47,7 @@ const val sessionCookie = "jder-admin"
 private const val loginCookie = "jder-login"
 private const val deniedCookie = "jder-denied"
 private const val audience = sessionCookie
-private val sessionDuration = 3.days
+private val sessionDuration = 12.hours
 private val signature = Regex("""t=(\d+),v1=([0-9a-f]{64})""")
 private val tolerance = 5.minutes
 private val provider = CryptographyProvider.Default
