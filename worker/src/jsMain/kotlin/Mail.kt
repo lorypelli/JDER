@@ -41,6 +41,7 @@ private val automatic =
         """^auto-submitted:[ \t]*(?!no[ \t]*(?:;|$))\S""",
         setOf(RegexOption.IGNORE_CASE, RegexOption.MULTILINE),
     )
+private val unsupportedName = Regex("""[^ -~]|["<>\\]""")
 private val headerEnd = Regex("""\r?\n\r?\n""")
 private val quotedName = Regex(""""(?:\\.|[^"\\])*"""")
 private val bracketed = Regex("""<([^<>]*)>""")
@@ -106,7 +107,7 @@ data class Item(
 
 @Serializable data class Page(val messages: List<Item>, val next: Int?)
 
-@Serializable data class Reply(val to: String?, val subject: String)
+@Serializable data class Reply(val to: String?, val name: String, val subject: String)
 
 @Serializable
 data class Form(
@@ -141,7 +142,7 @@ data class Turn(
 @Serializable
 private data class Mail(
     val from: Sender,
-    val to: String,
+    val to: Sender,
     val subject: String,
     val text: String?,
     val html: String? = null,
@@ -276,6 +277,18 @@ private fun formTitle(from: String) = formSender.find(from)?.groupValues?.get(1)
 private fun submitter(subject: String) =
     emailAddress.findAll(subject.substringAfterLast('(').substringBefore(')')).singleOrNull()?.value
 
+private fun submitterName(subject: String) =
+    subject.substringBeforeLast('(').substringAfter(" from ", "").trim()
+
+private fun headerName(name: String) =
+    name
+        .asDynamic()
+        .normalize("NFD")
+        .unsafeCast<String>()
+        .replace(unsupportedName, "")
+        .trim()
+        .take(50)
+
 private fun headline(subject: String, title: String) =
     subject.substring(subject.indexOf(title).coerceAtLeast(0))
 
@@ -298,7 +311,12 @@ suspend fun read(env: Env, id: Long): Form {
         messageId = ids(detail.messageId).firstOrNull(),
         date = detail.date,
         title = title,
-        reply = Reply(address(detail.replyTo) ?: submitter(subject), headline(subject, title)),
+        reply =
+            Reply(
+                address(detail.replyTo) ?: submitter(subject),
+                submitterName(subject),
+                headline(subject, title),
+            ),
     )
 }
 
@@ -375,7 +393,10 @@ suspend fun conversation(env: Env, form: Form): List<Turn> {
                     if (mine) it.messageId?.startsWith("<$automaticIdPrefix") == true
                     else runSuspendCatching { isAutomatic(env, it.summary.id) }.getOrDefault(false),
                 unread = !mine && !it.summary.seen,
-                name = displayName(from).ifEmpty { address(from) },
+                name =
+                    form.reply.name.takeIf { name ->
+                        !mine && name.isNotEmpty() && address(from).equals(to, ignoreCase = true)
+                    } ?: displayName(from).ifEmpty { address(from) },
                 to = address(it.summary.to),
                 date = it.detail.date,
                 text = reply(parser, it.detail.text),
@@ -419,10 +440,7 @@ private fun item(form: Summary, others: List<Summary>): Item {
         date = form.date,
         subject = form.subject,
         address = address,
-        name =
-            address?.let {
-                form.subject.substringBeforeLast('(').substringAfter(" from ", "").trim()
-            },
+        name = address?.let { submitterName(form.subject) },
         updated = (thread + form).maxOf { it.date },
         seen = form.seen && thread.all { (val seen, val from) -> seen || address(from) == mailbox },
         resolved =
@@ -450,7 +468,7 @@ suspend fun deliver(
             .orEmpty()
     val ids = thread.mapNotNull { it.messageId }
     val root = listOfNotNull(form.messageId)
-    val to = form.reply.to.orEmpty()
+    val to = Sender(headerName(form.reply.name), form.reply.to.orEmpty())
     val copy =
         Mail(
             from = Sender(form.title, mailbox),
