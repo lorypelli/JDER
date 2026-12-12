@@ -26,9 +26,10 @@ const families = ['primary', 'secondary', 'tertiary'];
 
 const colorList = (mode) => families.flatMap((name) => mode[name]);
 
-const toPalette = ({ id, italian, light, dark }) => ({
+const toPalette = ({ id, italian, english, light, dark }) => ({
     id,
-    name: italian,
+    italian,
+    english,
     light: colorList(light),
     dark: colorList(dark),
 });

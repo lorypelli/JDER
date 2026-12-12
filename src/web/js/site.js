@@ -1,4 +1,4 @@
-const { createApp, h, reactive } = Vue;
+const { createApp, h, reactive, watchEffect } = Vue;
 
 const typescale = (name) => ({
     fontSize: `var(--mdui-typescale-${name}-size)`,
@@ -109,6 +109,9 @@ const icons = {
         'M17.5 10.5c.88 0 1.73.09 2.5.26V9.24c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99zM13 12.49v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26V11.9c-.79-.15-1.64-.24-2.5-.24-1.7 0-3.24.3-4.5.83zm4.5 1.84c-1.7 0-3.24.29-4.5.83v1.66c1.13-.64 2.7-.99 4.5-.99.88 0 1.73.09 2.5.26v-1.52c-.79-.16-1.64-.24-2.5-.24z',
     ],
     back: ['M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z'],
+    language: [
+        'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95a15.65 15.65 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.92 8zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.08 16zm2.95-8H5.08a7.99 7.99 0 0 1 4.33-3.56A15.65 15.65 0 0 0 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z',
+    ],
     browser: [
         'M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h4v-2H5V8h14v10h-4v2h4c1.1 0 2-.9 2-2V6c0-1.1-.89-2-2-2zm-7 6-4 4h3v6h2v-6h3l-4-4z',
     ],
@@ -116,7 +119,14 @@ const icons = {
 
 const repo = 'https://github.com/LoryPelli/JDER';
 
-const state = reactive({});
+const languages = { it: 'Italiano', en: 'English' };
+const languageKey = storageKey('language');
+
+const state = reactive({
+    language: store(languageKey) == 'it' ? 'it' : 'en',
+});
+
+const t = (italian, english) => (state.language == 'it' ? italian : english);
 
 const svg = (paths, props = {}) =>
     h(
@@ -170,6 +180,34 @@ const choose = (id) => {
     applyCursor(state);
 };
 
+const selectLanguage = (language) => {
+    state.language = language;
+    store(languageKey, language);
+};
+
+const languageMenu = () =>
+    h('mdui-dropdown', { placement: 'bottom-end' }, [
+        h('mdui-button-icon', { slot: 'trigger' }, [
+            icon(icons.language),
+            hidden(t('Lingua', 'Language')),
+        ]),
+        h(
+            'mdui-menu',
+            {
+                selects: 'single',
+                value: state.language,
+                onChange: ({ target }) =>
+                    target.updateComplete.then(() => {
+                        target.value ||= state.language;
+                        selectLanguage(target.value);
+                    }),
+            },
+            Object.entries(languages).map(([code, name]) =>
+                h('mdui-menu-item', { value: code }, name),
+            ),
+        ),
+    ]);
+
 const paletteMenu = () =>
     h('mdui-dropdown', { placement: 'bottom-end' }, [
         h('mdui-button-icon', { slot: 'trigger' }, [
@@ -180,7 +218,7 @@ const paletteMenu = () =>
                     { backgroundColor: 'var(--palette-swatch)' },
                 ],
             }),
-            hidden('Palette Colori'),
+            hidden(t('Palette Colori', 'Color Palette')),
         ]),
         h(
             'mdui-menu',
@@ -204,7 +242,7 @@ const paletteMenu = () =>
                             { backgroundColor: `#${palette.light[0]}` },
                         ],
                     }),
-                    palette.name,
+                    t(palette.italian, palette.english),
                 ]),
             ),
         ),
@@ -229,7 +267,11 @@ const themeButton = () =>
                 }),
             ],
         ),
-        hidden(state.isDark ? 'Tema Chiaro' : 'Tema Scuro'),
+        hidden(
+            state.isDark
+                ? t('Tema Chiaro', 'Light Theme')
+                : t('Tema Scuro', 'Dark Theme'),
+        ),
     ]);
 
 const adminButton = () =>
@@ -237,8 +279,16 @@ const adminButton = () =>
 
 const links = () => [
     h('nav', { class: 'app-bar-links' }, [
-        h('mdui-button', { variant: 'text', href: '/download' }, 'Scarica'),
-        h('mdui-button', { variant: 'text', href: '/app/' }, 'Versione Web'),
+        h(
+            'mdui-button',
+            { variant: 'text', href: '/download' },
+            t('Scarica', 'Download'),
+        ),
+        h(
+            'mdui-button',
+            { variant: 'text', href: '/app/' },
+            t('Versione Web', 'Web Version'),
+        ),
         h(
             'mdui-button',
             {
@@ -247,7 +297,7 @@ const links = () => [
                 target: '_blank',
                 rel: 'noopener noreferrer',
             },
-            'Guida',
+            t('Guida', 'Guide'),
         ),
     ]),
 ];
@@ -267,6 +317,7 @@ const appBar = ({ links = [], account = adminButton() }) =>
             ]),
             ...links,
             account,
+            languageMenu(),
             paletteMenu(),
             themeButton(),
         ],
@@ -277,7 +328,7 @@ const hero = ({ subtitle, title, description, actions = [] }) =>
         h('img', {
             style: styles.heroIcon,
             src: 'icon.png',
-            alt: 'Logo di JDER',
+            alt: t('Logo di JDER', 'JDER logo'),
             width: 72,
             height: 72,
             loading: 'lazy',
@@ -340,14 +391,18 @@ const outcome = ({ icon: paths, color, title, text, action, onClick }) =>
         h('mdui-button', { variant: 'outlined', onClick }, action),
     ]);
 
-const mount = (view) =>
+const mount = (view, title) =>
     sharedReady.then(() => {
         Object.assign(state, readSaved());
+        watchEffect(() => {
+            document.documentElement.lang = state.language;
+            document.title = title();
+        });
         createApp({ render: view }).mount('#app');
     });
 
 const homeButton = () =>
     h('mdui-button-icon', { href: '/' }, [
         icon(icons.back),
-        hidden('Torna alla home'),
+        hidden(t('Torna alla home', 'Back to home')),
     ]);
