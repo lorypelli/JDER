@@ -8,6 +8,8 @@ const tag = {
     borderRadius: '0.5rem',
 };
 
+const success = '46, 125, 50';
+
 Object.assign(styles, {
     panel: { ...column('1rem'), padding: '1.5rem' },
     start: { alignSelf: 'flex-start' },
@@ -41,18 +43,37 @@ Object.assign(styles, {
         textOverflow: 'ellipsis',
         whiteSpace: 'nowrap',
     },
-    itemDate: { ...muted, ...typescale('label-medium'), whiteSpace: 'nowrap' },
-    resolvedIcon: {
-        flex: 'none',
-        width: '1.25rem',
-        height: '1.25rem',
-        ...primary,
+    itemMeta: { ...column('0.125rem'), alignItems: 'flex-end' },
+    itemDate: {
+        ...muted,
+        ...typescale('label-medium'),
+        lineHeight: '1.5rem',
+        whiteSpace: 'nowrap',
     },
+    status: {
+        ...tag,
+        display: 'flex',
+        alignItems: 'center',
+        gap: '0.25rem',
+        height: '1.25rem',
+        whiteSpace: 'nowrap',
+    },
+    openTint: {
+        backgroundColor: 'rgb(var(--mdui-color-primary-container))',
+        color: 'rgb(var(--mdui-color-on-primary-container))',
+    },
+    statusResolved: { backgroundColor: `rgb(${success})`, color: 'white' },
+    statusIcon: { fill: 'currentColor', width: '0.875rem', height: '0.875rem' },
+    resolvedIcon: { flex: 'none', width: '1.25rem', height: '1.25rem' },
     resolvedLabel: {
         display: 'flex',
         alignItems: 'center',
+        justifyContent: 'center',
         gap: '0.5rem',
-        ...primary,
+        height: '2.5rem',
+        borderRadius: '1.25rem',
+        backgroundColor: `rgb(${success})`,
+        color: 'white',
         ...typescale('label-large'),
     },
     unreadDot: {
@@ -71,6 +92,16 @@ Object.assign(styles, {
     unreadAvatar: {
         backgroundColor: 'rgb(var(--mdui-color-primary))',
         color: 'rgb(var(--mdui-color-on-primary))',
+    },
+    resolvedAvatar: {
+        backgroundColor: `rgb(${success})`,
+        color: 'white',
+        boxShadow: `0 0 0 0.25rem rgba(${success}, 0.3)`,
+    },
+    tick: {
+        stroke: 'currentColor',
+        strokeWidth: 1.5,
+        strokeLinejoin: 'round',
     },
     empty: {
         ...column('1rem'),
@@ -172,8 +203,8 @@ Object.assign(styles, {
     autoTag: { ...tag, border: '0.0625rem solid currentColor' },
     newTag: {
         ...tag,
-        backgroundColor: 'rgb(var(--mdui-color-tertiary))',
-        color: 'rgb(var(--mdui-color-on-tertiary))',
+        backgroundColor: 'rgb(var(--mdui-color-primary))',
+        color: 'rgb(var(--mdui-color-on-primary))',
     },
     bubbleDate: { ...smallLabel, alignSelf: 'flex-end' },
     attachments: { display: 'flex', flexWrap: 'wrap', gap: '0.5rem' },
@@ -201,6 +232,10 @@ Object.assign(icons, {
     logout: [
         'M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z',
     ],
+    tick: ['M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z'],
+    pending: [
+        'M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z',
+    ],
     more: ['M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z'],
 });
 
@@ -213,6 +248,7 @@ const inbox = reactive({
     signedIn: false,
     denied: false,
     messages: [],
+    filter: 'all',
     next: 0,
     loading: false,
     message: null,
@@ -449,6 +485,23 @@ const failure = () =>
         }),
     ]);
 
+const statusTag = (resolved) =>
+    h(
+        'span',
+        {
+            style: [
+                styles.status,
+                resolved ? styles.statusResolved : styles.openTint,
+            ],
+        },
+        [
+            svg(resolved ? icons.check : icons.pending, {
+                style: styles.statusIcon,
+            }),
+            resolved ? t('Risolto', 'Resolved') : t('Da risolvere', 'Open'),
+        ],
+    );
+
 const messageItem = (item) => {
     const { name, address, subject, seen, resolved, date, updated } = item;
     const title = name || subject || t('Senza oggetto', 'No subject');
@@ -463,8 +516,17 @@ const messageItem = (item) => {
         h('div', { style: styles.messageCard }, [
             h(
                 'mdui-avatar',
-                { style: [styles.avatar, !seen && styles.unreadAvatar] },
-                String.fromCodePoint(title.codePointAt(0)).toUpperCase(),
+                {
+                    style: [
+                        styles.avatar,
+                        !resolved && styles.openTint,
+                        !seen && styles.unreadAvatar,
+                        resolved && styles.resolvedAvatar,
+                    ],
+                },
+                resolved
+                    ? [svg(icons.tick, { style: [styles.icon, styles.tick] })]
+                    : String.fromCodePoint(title.codePointAt(0)).toUpperCase(),
             ),
             h('div', { style: styles.messageInfo }, [
                 h('div', { style: styles.messageName }, [
@@ -486,12 +548,14 @@ const messageItem = (item) => {
                     address || formatDate(date),
                 ),
             ]),
-            resolved &&
-                h('span', [
-                    svg(icons.check, { style: styles.resolvedIcon }),
-                    hidden(t('Risolto', 'Resolved')),
-                ]),
-            h('span', { style: styles.itemDate }, formatDate(updated || date)),
+            h('div', { style: styles.itemMeta }, [
+                h(
+                    'span',
+                    { style: styles.itemDate },
+                    formatDate(updated || date),
+                ),
+                statusTag(resolved),
+            ]),
         ]),
     );
 };
@@ -535,6 +599,57 @@ const emptyInbox = () =>
         ]),
     ]);
 
+const filters = {
+    all: () => true,
+    open: ({ resolved }) => !resolved,
+    resolved: ({ resolved }) => resolved,
+};
+
+const setFilter = ({ target }) => {
+    if (target.value) {
+        inbox.filter = target.value;
+    } else {
+        target.value = inbox.filter;
+    }
+};
+
+const filterButton = (value, paths, label) =>
+    h('mdui-segmented-button', { value }, [
+        slotIcon(paths),
+        svg(paths, { slot: 'selected-icon' }),
+        label,
+    ]);
+
+const filterBar = () =>
+    h(
+        'mdui-segmented-button-group',
+        {
+            selects: 'single',
+            value: inbox.filter,
+            fullWidth: true,
+            onChange: setFilter,
+        },
+        [
+            filterButton('all', icons.inbox, t('Tutti', 'All')),
+            filterButton('open', icons.pending, t('Da risolvere', 'Open')),
+            filterButton('resolved', icons.check, t('Risolti', 'Resolved')),
+        ],
+    );
+
+const filteredItems = () => {
+    const shown = inbox.messages.filter(filters[inbox.filter]);
+    return shown.length
+        ? shown.map(messageItem)
+        : h(
+              'p',
+              { style: styles.toolbarText },
+              t(
+                  'Nessun messaggio corrisponde al filtro.',
+                  'No messages match this filter.',
+              ),
+          );
+};
+
 const messageList = () =>
     h('div', { style: styles.section }, [
         inbox.messages.length
@@ -546,7 +661,8 @@ const messageList = () =>
                           hidden(t('Aggiorna', 'Refresh')),
                       ]),
                   ]),
-                  ...inbox.messages.map(messageItem),
+                  filterBar(),
+                  filteredItems(),
               ]
             : emptyInbox(),
         inbox.next != null &&
@@ -783,7 +899,7 @@ const resolution = () =>
                   variant: 'tonal',
                   loading: inbox.resolving,
                   disabled: inbox.resolving || composer.sending,
-                  style: styles.start,
+                  fullWidth: true,
                   onClick: resolveMessage,
               },
               [
