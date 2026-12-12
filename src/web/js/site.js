@@ -101,6 +101,9 @@ const icons = {
     error: [
         'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z',
     ],
+    close: [
+        'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+    ],
     check: [
         'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z',
     ],
@@ -364,10 +367,54 @@ const footer = () =>
         ]),
     ]);
 
+const confirmation = reactive({ open: false });
+
+const ask = (options) => Object.assign(confirmation, options, { open: true });
+
+const dismiss = () => {
+    confirmation.open = false;
+};
+
+const accept = () => {
+    if (confirmation.open) {
+        dismiss();
+        confirmation.onConfirm();
+    }
+};
+
+const confirmDialog = () =>
+    h(
+        'mdui-dialog',
+        {
+            open: confirmation.open,
+            headline: confirmation.headline,
+            description: confirmation.text,
+            closeOnEsc: true,
+            closeOnOverlayClick: true,
+            onClose: dismiss,
+        },
+        [
+            h(
+                'mdui-button',
+                { slot: 'action', variant: 'text', onClick: dismiss },
+                [slotIcon(icons.close), t('Annulla', 'Cancel')],
+            ),
+            h(
+                'mdui-button',
+                { slot: 'action', variant: 'tonal', onClick: accept },
+                [
+                    confirmation.icon && slotIcon(confirmation.icon),
+                    confirmation.action,
+                ],
+            ),
+        ],
+    );
+
 const page = ({ links, account, hero: heroOptions, content }) => [
     appBar({ links, account }),
     h('main', { style: styles.main }, [hero(heroOptions), ...content]),
     footer(),
+    confirmDialog(),
 ];
 
 const submitter = (model, action) => (e) => {

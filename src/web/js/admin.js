@@ -387,6 +387,30 @@ const resolveMessage = async () => {
     }
 };
 
+const askReply = () =>
+    ask({
+        headline: t('Inviare la risposta?', 'Send the reply?'),
+        text: t(
+            `La risposta arriverà a ${inbox.message.reply.to} con il nome ${composer.name}.`,
+            `The reply will be sent to ${inbox.message.reply.to} with the name ${composer.name}.`,
+        ),
+        action: t('Invia', 'Send'),
+        icon: icons.send,
+        onConfirm: sendReply,
+    });
+
+const askResolve = () =>
+    ask({
+        headline: t('Segnare come risolto?', 'Mark as resolved?'),
+        text: t(
+            "All'utente arriverà un'email che avvisa della risoluzione.",
+            'The user will receive an email saying that the request is resolved.',
+        ),
+        action: t('Segna come risolto', 'Mark as resolved'),
+        icon: icons.check,
+        onConfirm: resolveMessage,
+    });
+
 const logout = async () => {
     try {
         await api('logout', { method: 'POST' });
@@ -396,7 +420,7 @@ const logout = async () => {
     }
 };
 
-const submitReply = submitter(composer, sendReply);
+const submitReply = submitter(composer, askReply);
 
 const latest = (date, conversation) =>
     new Date(
@@ -900,7 +924,7 @@ const resolution = () =>
                   loading: inbox.resolving,
                   disabled: inbox.resolving || composer.sending,
                   fullWidth: true,
-                  onClick: resolveMessage,
+                  onClick: askResolve,
               },
               [
                   slotIcon(icons.check),

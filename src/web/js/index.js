@@ -92,7 +92,19 @@ const retry = () => {
     contact.result = null;
 };
 
-const submit = submitter(contact, send);
+const askSend = () =>
+    ask({
+        headline: t('Inviare il messaggio?', 'Send the message?'),
+        text: t(
+            `La risposta arriverà a ${contact.email}: controlla che l'indirizzo sia corretto.`,
+            `The reply will be sent to ${contact.email}: check that the address is correct.`,
+        ),
+        action: t('Invia', 'Send'),
+        icon: icons.send,
+        onConfirm: send,
+    });
+
+const submit = submitter(contact, askSend);
 
 const outcomes = () => ({
     sent: {
