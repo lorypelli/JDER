@@ -22,16 +22,25 @@ await cp('build/js/app/skiko.wasm', `${output}/app/skiko.wasm`);
 
 process.chdir(output);
 
-const {
-    metafile: { outputs },
-} = await build({
+const assets = {
     absWorkingDir: process.cwd(),
-    entryPoints: ['css/*.css', 'js/*.js'],
     outdir: 'assets',
     entryNames: '[name]-[hash]',
     minify: true,
     metafile: true,
+};
+
+const styles = await build({
+    ...assets,
+    entryPoints: ['css/*.css', 'fonts/*.woff2'],
+    assetNames: '[name]-[hash]',
+    bundle: true,
+    loader: { '.woff2': 'copy' },
 });
+
+const scripts = await build({ ...assets, entryPoints: ['js/*.js'] });
+
+const outputs = { ...styles.metafile.outputs, ...scripts.metafile.outputs };
 
 await replaceInFile({
     files: '**/*.html',
@@ -51,5 +60,5 @@ await replaceInFile({
 });
 
 await Promise.all(
-    ['css/', 'js/', 'GuidaJDER.tex'].map((path) => rm(path, options)),
+    ['css/', 'fonts/', 'js/', 'GuidaJDER.tex'].map((path) => rm(path, options)),
 );
