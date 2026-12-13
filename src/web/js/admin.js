@@ -937,48 +937,56 @@ const messageView = () => {
     const fields = text?.match(formFields)?.groups;
     const count = conversation.length + 1;
     return [
-        h('mdui-card', { variant: 'outlined', style: styles.panel }, [
-            h('div', { style: styles.messageHeader }, [
-                h('mdui-button-icon', { onClick: closeMessage }, [
-                    icon(icons.back),
-                    hidden(t('Torna ai messaggi', 'Back to messages')),
+        h(
+            'mdui-card',
+            {
+                variant: 'outlined',
+                class: inbox.message.resolved && 'resolved-halo',
+                style: [styles.panel, { '--halo': success }],
+            },
+            [
+                h('div', { style: styles.messageHeader }, [
+                    h('mdui-button-icon', { onClick: closeMessage }, [
+                        icon(icons.back),
+                        hidden(t('Torna ai messaggi', 'Back to messages')),
+                    ]),
+                    h(
+                        'h3',
+                        { style: styles.messageTitle },
+                        item.subject || t('Senza oggetto', 'No subject'),
+                    ),
                 ]),
                 h(
-                    'h3',
-                    { style: styles.messageTitle },
-                    item.subject || t('Senza oggetto', 'No subject'),
-                ),
-            ]),
-            h(
-                'p',
-                { style: styles.cardText },
-                `${count} ${countLabel(count)} · ${t('ultimo aggiornamento', 'last update')} ${formatDate(item.updated || item.date)}`,
-            ),
-            h('div', { style: styles.thread }, [
-                fields
-                    ? formCard(inbox.message, fields)
-                    : bubble(
-                          {
-                              name: item.name || t('Utente', 'User'),
-                              role: t('Modulo di contatto', 'Contact form'),
-                              date: item.date,
-                          },
-                          messageBody(inbox.message),
-                          true,
-                      ),
-                ...conversation.map(conversationItem),
-            ]),
-            reply.to && resolution(),
-            !reply.to &&
-                h(
                     'p',
-                    { style: err },
-                    t(
-                        'Non è stato trovato un indirizzo a cui rispondere.',
-                        'No address to reply to was found.',
-                    ),
+                    { style: styles.cardText },
+                    `${count} ${countLabel(count)} · ${t('ultimo aggiornamento', 'last update')} ${formatDate(item.updated || item.date)}`,
                 ),
-        ]),
+                h('div', { style: styles.thread }, [
+                    fields
+                        ? formCard(inbox.message, fields)
+                        : bubble(
+                              {
+                                  name: item.name || t('Utente', 'User'),
+                                  role: t('Modulo di contatto', 'Contact form'),
+                                  date: item.date,
+                              },
+                              messageBody(inbox.message),
+                              true,
+                          ),
+                    ...conversation.map(conversationItem),
+                ]),
+                reply.to && resolution(),
+                !reply.to &&
+                    h(
+                        'p',
+                        { style: err },
+                        t(
+                            'Non è stato trovato un indirizzo a cui rispondere.',
+                            'No address to reply to was found.',
+                        ),
+                    ),
+            ],
+        ),
         reply.to && replyForm(),
     ];
 };

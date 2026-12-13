@@ -81,3 +81,24 @@ mdui-text-field {
 mdui-text-field::part(input)::selection {
     background-color: rgba(var(--mdui-color-primary), 0.4);
 }
+
+.resolved-halo {
+    box-shadow:
+        0 0 0 0.25rem rgba(var(--halo), 0.6),
+        0 0 0.75rem 0.25rem rgba(var(--halo), 0.4);
+    animation: halo-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes halo-pulse {
+    to {
+        box-shadow:
+            0 0 0 0.5rem rgba(var(--halo), 0.5),
+            0 0 2rem 0.75rem rgba(var(--halo), 0.7);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .resolved-halo {
+        animation: none;
+    }
+}
