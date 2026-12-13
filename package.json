@@ -4,7 +4,7 @@
     "type": "module",
     "scripts": {
         "dev": "pnpm \"/dev:.*/\"",
-        "dev:app": "./gradlew run",
+        "dev:app": "./gradlew run --no-build-cache",
         "dev:web": "wrangler dev",
         "format": "pnpm \"/format:.*/\"",
         "format:biome": "biome check --write",
