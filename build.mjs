@@ -38,15 +38,13 @@ const [styles, scripts] = await Promise.all([
     cp('build/js/app/skiko.wasm', `${output}/app/skiko.wasm`),
 ]);
 
-process.chdir(output);
-
 const outputs = Object.entries({
     ...styles.metafile.outputs,
     ...scripts.metafile.outputs,
 });
 
 await replaceInFile({
-    files: '**/*.html',
+    files: `${output}/**/*.html`,
     processorAsync: (html) =>
         minify(
             outputs.reduce(
@@ -64,5 +62,7 @@ await replaceInFile({
 });
 
 await Promise.all(
-    ['css/', 'fonts/', 'js/', 'GuidaJDER.tex'].map((path) => rm(path, options)),
+    ['css', 'fonts', 'js', 'GuidaJDER.tex'].map((path) =>
+        rm(resolve(output, path), options),
+    ),
 );
