@@ -52,6 +52,7 @@ internal fun diagramTextStyle(
         fontStyle = fontStyle,
         textDecoration = textDecoration,
         fontFamily = AppFont.family,
+        platformStyle = AppFont.platformStyle,
     )
 
 @Composable

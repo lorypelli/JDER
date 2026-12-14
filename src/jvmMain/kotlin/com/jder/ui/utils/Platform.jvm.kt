@@ -10,6 +10,7 @@ import java.awt.Desktop
 import java.awt.Taskbar
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import java.awt.image.BufferedImage
 import javax.imageio.ImageIO
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -38,8 +39,18 @@ fun setDockIcon(resourcePath: String) {
     if (!isMacOS || !Taskbar.isTaskbarSupported()) return
     val taskbar = Taskbar.getTaskbar()
     if (taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) {
-        taskbar.iconImage = ImageIO.read(ClassLoader.getSystemResource(resourcePath))
+        taskbar.iconImage =
+            ImageIO.read(ClassLoader.getSystemResource(resourcePath)).withDockMargin()
     }
+}
+
+private fun BufferedImage.withDockMargin(): BufferedImage {
+    val side = width * 1024 / 824
+    val canvas = BufferedImage(side, side, BufferedImage.TYPE_INT_ARGB)
+    val graphics = canvas.createGraphics()
+    graphics.drawImage(this, (side - width) / 2, (side - height) / 2, null)
+    graphics.dispose()
+    return canvas
 }
 
 fun resourcePainter(resourcePath: String): Painter =
