@@ -28,7 +28,7 @@ object AppFont {
                 PlatformParagraphStyle(
                     FontRasterizationSettings(
                         smoothing = FontSmoothing.AntiAlias,
-                        hinting = FontHinting.Slight,
+                        hinting = FontHinting.None,
                         subpixelPositioning = true,
                         autoHintingForced = false,
                     ),
