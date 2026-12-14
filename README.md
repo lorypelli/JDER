@@ -11,7 +11,7 @@
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.5-purple?style=for-the-badge&logo=kotlin)](https://kotlinlang.org/)
 [![Compose Multiplatform](https://img.shields.io/badge/Compose-Multiplatform-orange?style=for-the-badge&logo=jetpackcompose)](https://kotlinlang.org/compose-multiplatform/)
 
-[**Apri nel browser**](https://jder.it/app/) · [**Scarica**](https://jder.it/download) · [**Guida utente (PDF)**](https://jder.it/guida.pdf) · [**Sito web**](https://jder.it/) · [**Segnala un problema**](https://github.com/LoryPelli/JDER/issues)
+[**Apri nel browser**](https://jder.it/app) · [**Scarica**](https://jder.it/download) · [**Guida utente (PDF)**](https://jder.it/guida.pdf) · [**Sito web**](https://jder.it/) · [**Segnala un problema**](https://github.com/LoryPelli/JDER/issues)
 
 </div>
 
@@ -155,7 +155,7 @@
 JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del software creato da [Alessandro Ballini](https://ballini.it/Software/ProgER/) e successivamente mantenuto da [Gianvito Pio](https://gianvitopio.wordpress.com/jder/), con un'interfaccia Material 3, nuovi tipi di diagramma e diversi errori corretti.
 
 - **Otto tipi di diagramma**, ognuno nella sua scheda
-- **Desktop e browser**: un solo `JDER.jar` per Windows, macOS e Linux, oppure [jder.it/app/](https://jder.it/app/) senza installare nulla
+- **Desktop e browser**: un solo `JDER.jar` per Windows, macOS e Linux, oppure [jder.it/app](https://jder.it/app) senza installare nulla
 - **File JSON** identici sulle due versioni ed **esportazione PNG**
 - **Salvataggio automatico**, annulla e ripeti, simulazione di circuiti e macchine a stati
 - **Italiano e inglese**, tema chiaro e scuro, 20 palette di colori
@@ -164,7 +164,7 @@ JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del s
 
 ### Nel browser
 
-Apri [jder.it/app/](https://jder.it/app/): non servono né Java né installazioni. Serve un browser recente (Chrome o Edge 119+, Firefox 120+, Safari 18.2+).
+Apri [jder.it/app](https://jder.it/app): non servono né Java né installazioni. Serve un browser recente (Chrome o Edge 119+, Firefox 120+, Safari 18.2+).
 
 ### App desktop
 
@@ -303,7 +303,7 @@ Su macOS si usa `Cmd` al posto di `Ctrl`.
 
 ## Versione web
 
-Su [jder.it/app/](https://jder.it/app/) ci sono gli stessi diagrammi, strumenti e file dell'app desktop. Cambia il rapporto con i file e con il browser:
+Su [jder.it/app](https://jder.it/app) ci sono gli stessi diagrammi, strumenti e file dell'app desktop. Cambia il rapporto con i file e con il browser:
 
 - **Apri** sceglie un file dal computer; **Salva**, **Salva con nome** ed **Esporta come PNG** lo scaricano
 - Il **salvataggio automatico** conserva il diagramma nella memoria del browser, senza aggiornare il file scaricato, e lo ripristina ricaricando la pagina; creando o aprendo un diagramma la copia viene eliminata, con una conferma se contiene modifiche mai scaricate
@@ -364,7 +364,7 @@ src/
     ├── index.html, download.html    # Pagine pubbliche (index.md è la versione Markdown)
     ├── js/, css/                    # Script e stili
     ├── shared.json                  # Palette e cursori, usati da sito e app
-    ├── app/                         # Pagina della web app
+    ├── app.html                     # Pagina della web app
     ├── examples/, screenshots/      # Diagrammi di esempio e anteprime
     ├── fonts/                       # Roboto con i simboli di Noto
     └── GuidaJDER.tex, guida.pdf     # Guida utente

@@ -73,7 +73,7 @@ const download = () =>
                         paths: icons.browser,
                         button: h(
                             'mdui-button',
-                            { variant: 'outlined', href: '/app/' },
+                            { variant: 'outlined', href: '/app' },
                             [
                                 slotIcon(icons.browser),
                                 t('Apri nel browser', 'Open in browser'),

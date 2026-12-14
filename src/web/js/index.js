@@ -471,7 +471,7 @@ const actions = () => [
             slotIcon(icons.download),
             t('Scarica JDER', 'Download JDER'),
         ]),
-        h('mdui-button', { variant: 'tonal', href: '/app/' }, [
+        h('mdui-button', { variant: 'tonal', href: '/app' }, [
             slotIcon(icons.browser),
             t('Apri nel Browser', 'Open in Browser'),
         ]),

@@ -303,7 +303,7 @@ const links = () => [
             slotIcon(icons.download),
             barLabel(t('Scarica', 'Download')),
         ]),
-        h('mdui-button', { variant: 'text', href: '/app/' }, [
+        h('mdui-button', { variant: 'text', href: '/app' }, [
             slotIcon(icons.browser),
             barLabel(t('Versione Web', 'Web Version')),
         ]),
