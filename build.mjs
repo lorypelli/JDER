@@ -1,5 +1,5 @@
 import { cp, rm } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { minify } from '@swc/html-wasm';
 import { build } from 'esbuild';
 import { replaceInFile } from 'replace-in-file';
@@ -10,6 +10,7 @@ const options = { recursive: true, force: true };
 
 await rm(output, options);
 await cp(input, output, options);
+await cp('build/js/app', `${output}/app`, options);
 
 const assets = {
     absWorkingDir: resolve(output),
@@ -19,28 +20,45 @@ const assets = {
     metafile: true,
 };
 
-const [styles, scripts] = await Promise.all([
+const [
+    {
+        metafile: { outputs: files },
+    },
+    {
+        metafile: { outputs: scripts },
+    },
+] = await Promise.all([
     build({
         ...assets,
-        entryPoints: ['css/*.css', 'fonts/*.woff2'],
+        entryPoints: ['css/*.css', 'fonts/*.woff2', 'app/skiko.wasm'],
         assetNames: '[name]-[hash]',
         bundle: true,
-        loader: { '.woff2': 'copy' },
+        loader: { '.woff2': 'copy', '.wasm': 'copy' },
     }),
     build({ ...assets, entryPoints: ['js/*.js'] }),
-    build({
-        entryPoints: ['build/js/app/app.mjs'],
-        outdir: `${output}/app`,
-        bundle: true,
-        format: 'esm',
-        minify: true,
-    }),
-    cp('build/js/app/skiko.wasm', `${output}/app/skiko.wasm`),
 ]);
 
+const wasm = Object.keys(files).find((file) => file.endsWith('.wasm'));
+
+await replaceInFile({
+    files: `${output}/app/skiko.mjs`,
+    from: /"skiko.wasm"/g,
+    to: `"${basename(wasm)}"`,
+});
+
+const {
+    metafile: { outputs: app },
+} = await build({
+    ...assets,
+    entryPoints: ['app/app.mjs'],
+    bundle: true,
+    format: 'esm',
+});
+
 const outputs = Object.entries({
-    ...styles.metafile.outputs,
-    ...scripts.metafile.outputs,
+    ...files,
+    ...scripts,
+    ...app,
 });
 
 await replaceInFile({
@@ -62,7 +80,7 @@ await replaceInFile({
 });
 
 await Promise.all(
-    ['css', 'fonts', 'js', 'GuidaJDER.tex'].map((path) =>
+    ['css', 'fonts', 'js', 'app', 'GuidaJDER.tex'].map((path) =>
         rm(resolve(output, path), options),
     ),
 );
