@@ -9,7 +9,7 @@
         "format": "pnpm \"/format:.*/\"",
         "format:biome": "biome check --write",
         "format:gradle": "./gradlew spotlessApply --no-build-cache",
-        "lsp": "node lsp.mjs"
+        "lsp": "cc lsp.c -o /tmp/lsp && /tmp/lsp"
     },
     "dependencies": {
         "email-reply-parser": "^3.0.1",
