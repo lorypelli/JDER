@@ -58,7 +58,7 @@ int main(void)
     char *file = NULL;
     size_t size = 0;
     int total = 0, problems = 0;
-    FILE *const list = popen("git grep -lz --untracked '' -- '*.kt'", "r");
+    FILE *const list = popen("git grep -lz --untracked . '*.kt'", "r");
     for (; getdelim(&file, &size, '\0', list) > 0; total++)
         post("{\"jsonrpc\":\"2.0\",\"id\":\"%s\",\"method\":\"textDocument/diagnostic\","
              "\"params\":{\"textDocument\":{\"uri\":\"file://%s/%s\"}}}",
