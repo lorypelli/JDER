@@ -38,7 +38,7 @@ private val securityHeaders =
         "Cross-Origin-Opener-Policy" to "same-origin",
         "Origin-Agent-Cluster" to "?1",
         "Referrer-Policy" to "no-referrer",
-        "Strict-Transport-Security" to "max-age=15552000; includeSubDomains",
+        "Strict-Transport-Security" to "max-age=31536000; includeSubDomains; preload",
         "X-Content-Type-Options" to "nosniff",
         "X-DNS-Prefetch-Control" to "off",
         "X-Download-Options" to "noopen",
