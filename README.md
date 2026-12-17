@@ -368,7 +368,7 @@ src/
     ├── examples/, screenshots/      # Diagrammi di esempio e anteprime
     ├── fonts/                       # Roboto con i simboli di Noto
     └── GuidaJDER.tex, guida.pdf     # Guida utente
-worker/                              # Backend in Kotlin/JS: download del JAR e area riservata /admin
+worker/                              # Backend in Kotlin/JS: download del JAR, area riservata /admin e valutazioni
 ```
 
 ### Tecnologie

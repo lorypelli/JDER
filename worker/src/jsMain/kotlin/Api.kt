@@ -52,7 +52,8 @@ private suspend fun route(request: Request, env: Env): Response {
     val reading = request.method == "GET" || request.method == "HEAD"
     return when {
         reading && path == "/download/JDER.jar" -> download(request)
-        path.startsWith("/admin/") && path != "/admin/" -> engine.await().handle(request, env)
+        path.startsWith("/admin/") && path != "/admin/" || path == "/rating/send" ->
+            engine.await().handle(request, env)
         else -> Response(null, ResponseInit(status = 404))
     }
 }

@@ -46,6 +46,7 @@ const val sessionCookie = "jder-admin"
 private const val loginCookie = "jder-login"
 private const val deniedCookie = "jder-denied"
 private val sessionDuration = 12.hours
+private const val ratingSignatureSize = 12
 private val signature = Regex("""t=(\d+),v1=([0-9a-f]{64})""")
 private val tolerance = 5.minutes
 private val provider = CryptographyProvider.Default
@@ -97,6 +98,39 @@ private suspend fun ApplicationCall.signedIn(): Boolean {
         return false
     }
     return true
+}
+
+private suspend fun hmacKey(secret: String) =
+    provider
+        .get(HMAC)
+        .keyDecoder(SHA256)
+        .decodeFromByteArray(HMAC.Key.Format.RAW, secret.encodeToByteArray())
+
+private suspend fun ratingToken(env: Env, id: Long): String {
+    val signature =
+        hmacKey(env.clientSecret)
+            .signatureGenerator()
+            .generateSignature("rating:$id".encodeToByteArray())
+    return "$id.${base64url(signature.copyOf(ratingSignatureSize))}"
+}
+
+private fun matches(expected: String, given: String) =
+    expected.indices.fold(expected.length xor given.length) { difference, i ->
+        difference or (expected[i].code xor given.getOrElse(i) { ' ' }.code)
+    } == 0
+
+suspend fun ApplicationCall.ratingUrl(id: Long): String {
+    val token = ratingToken(env, id)
+    return url {
+        path("rating")
+        parameters.clear()
+        parameters.append("token", token)
+    }
+}
+
+suspend fun ApplicationCall.ratedMessage(token: String): Long? {
+    val id = token.substringBefore('.').toLongOrNull() ?: return null
+    return id.takeIf { matches(ratingToken(env, id), token) }
 }
 
 val Session =
@@ -211,10 +245,7 @@ suspend fun ApplicationCall.signed(body: String): Boolean {
     val [time, digest] = signature.matchEntire(header)?.destructured ?: return false
     val sent = Instant.fromEpochSeconds(time.toLongOrNull() ?: return false)
     if ((Clock.System.now() - sent).absoluteValue > tolerance) return false
-    return provider
-        .get(HMAC)
-        .keyDecoder(SHA256)
-        .decodeFromByteArray(HMAC.Key.Format.RAW, env.webhookToken.encodeToByteArray())
+    return hmacKey(env.webhookToken)
         .signatureVerifier()
         .tryVerifySignature("$time.$body".encodeToByteArray(), digest.hexToByteArray())
 }

@@ -442,6 +442,8 @@ const field = (model, key, props) =>
         onInput: (e) => {
             model[key] = e.target.value;
         },
+        onKeydownCapture:
+            props.rows && ((e) => e.key == 'Enter' && e.stopPropagation()),
         ...props,
     });
 

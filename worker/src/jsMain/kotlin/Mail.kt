@@ -10,6 +10,7 @@ import io.ktor.util.date.GMTDate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.js.json
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.async
@@ -30,6 +31,8 @@ private const val formAddress = "no-reply@mx.polpomail.com"
 private const val automaticIdPrefix = "auto."
 private const val addressPart = """[^\s<>"(),;:]+"""
 const val resolver = "JDER Support - Resolved"
+private const val rater = "JDER Support - Rating"
+private val ratingWindow = 3.days
 
 private val formSender =
     Regex(
@@ -135,6 +138,7 @@ data class Turn(
     val text: String,
     val attachments: List<Attachment> = emptyList(),
     val resolution: Boolean = false,
+    val rating: Boolean = false,
 )
 
 @Serializable private data class Sender(val name: String, val email: String)
@@ -297,8 +301,19 @@ val Form.canReply
 
 private fun isResolution(from: String) = displayName(from) == resolver && address(from) == mailbox
 
+private fun isRating(from: String) = displayName(from) == rater && address(from) == mailbox
+
+private fun isSupport(from: String) = address(from) == mailbox && !isRating(from)
+
 fun isResolved(thread: List<Turn>) =
-    thread.lastOrNull { (val mine, val resolution) -> !mine || resolution }?.resolution == true
+    thread.lastOrNull { !it.rating && (!it.mine || it.resolution) }?.resolution == true
+
+fun isRated(thread: List<Turn>) = thread.lastOrNull { it.rating || it.resolution }?.rating == true
+
+fun isExpired(thread: List<Turn>): Boolean {
+    val resolved = thread.lastOrNull { it.resolution }?.date ?: return false
+    return Clock.System.now() - resolved > ratingWindow
+}
 
 suspend fun read(env: Env, id: Long): Form {
     val detail = get<Detail>(env, "messages/$id")
@@ -375,7 +390,7 @@ suspend fun conversation(env: Env, form: Form): List<Turn> {
             it.detail.date
         }
     thread
-        .filter { it.summary.mailbox == "INBOX" && address(it.summary.from) == mailbox }
+        .filter { it.summary.mailbox == "INBOX" && isSupport(it.summary.from) }
         .parallel { mark(env, it.summary.id, seen = true, box = "Sent") }
     val parser = EmailReplyParser()
     return thread
@@ -384,24 +399,33 @@ suspend fun conversation(env: Env, form: Form): List<Turn> {
         .toList()
         .parallel {
             val from = it.summary.from
-            val mine = address(from) == mailbox
+            val mine = isSupport(from)
+            val rating = isRating(from)
             Turn(
                 id = it.summary.id,
                 messageId = it.messageId,
                 mine = mine,
                 auto =
-                    if (mine) it.messageId?.startsWith("<$automaticIdPrefix") == true
-                    else runSuspendCatching { isAutomatic(env, it.summary.id) }.getOrDefault(false),
+                    when {
+                        mine -> it.messageId?.startsWith("<$automaticIdPrefix") == true
+                        rating -> false
+                        else ->
+                            runSuspendCatching { isAutomatic(env, it.summary.id) }
+                                .getOrDefault(false)
+                    },
                 unread = !mine && !it.summary.seen,
                 name =
                     form.reply.name.takeIf { name ->
-                        !mine && name.isNotEmpty() && address(from).equals(to, ignoreCase = true)
-                    } ?: displayName(from).ifEmpty { address(from) },
+                        !mine &&
+                            name.isNotEmpty() &&
+                            (rating || address(from).equals(to, ignoreCase = true))
+                    } ?: if (rating) to else displayName(from).ifEmpty { address(from) },
                 to = address(it.summary.to),
                 date = it.detail.date,
                 text = reply(parser, it.detail.text),
                 attachments = it.detail.attachments,
                 resolution = isResolution(from),
+                rating = rating,
             )
         }
 }
@@ -442,13 +466,35 @@ private fun item(form: Summary, others: List<Summary>): Item {
         address = address,
         name = address?.let { submitterName(form.subject) },
         updated = (thread + form).maxOf { it.date },
-        seen = form.seen && thread.all { (val seen, val from) -> seen || address(from) == mailbox },
+        seen = form.seen && thread.all { (val seen, val from) -> seen || isSupport(from) },
         resolved =
             thread
                 .filter { isResolution(it.from) || address(it.from) != mailbox }
                 .maxByOrNull { it.date }
                 ?.let { isResolution(it.from) } == true,
     )
+}
+
+private fun threadHeaders(form: Form, thread: List<Turn>): Map<String, String> {
+    val ids = thread.filterNot { it.rating }.mapNotNull { it.messageId }
+    val root = listOfNotNull(form.messageId)
+    return mapOf(
+        "In-Reply-To" to (ids.lastOrNull() ?: form.messageId.orEmpty()),
+        "References" to (root + ids).joinToString(" "),
+    )
+}
+
+suspend fun rate(env: Env, form: Form, thread: List<Turn>, stars: Int, comment: String) {
+    val score = "★".repeat(stars) + "☆".repeat(5 - stars) + " ($stars/5)"
+    val mail =
+        Mail(
+            from = Sender(rater, mailbox),
+            to = Sender(form.reply.to.orEmpty(), mailbox),
+            subject = form.reply.subject,
+            text = listOf(score, comment).filter { it.isNotEmpty() }.joinToString("\n\n"),
+            headers = threadHeaders(form, thread),
+        )
+    smtp(env, listOf(mail))
 }
 
 suspend fun deliver(
@@ -466,8 +512,6 @@ suspend fun deliver(
                 mapOf("Auto-Submitted" to it, "Message-ID" to messageId)
             }
             .orEmpty()
-    val ids = thread.mapNotNull { it.messageId }
-    val root = listOfNotNull(form.messageId)
     val to = Sender(headerName(form.reply.name), form.reply.to.orEmpty())
     val copy =
         Mail(
@@ -489,12 +533,7 @@ suspend fun deliver(
             bcc = mailbox,
             subject = form.reply.subject,
             text = text,
-            headers =
-                automaticHeaders +
-                    mapOf(
-                        "In-Reply-To" to (ids.lastOrNull() ?: form.messageId.orEmpty()),
-                        "References" to (root + ids).joinToString(" "),
-                    ),
+            headers = automaticHeaders + threadHeaders(form, thread),
         )
     smtp(env, if (thread.isEmpty()) listOf(copy, answer) else listOf(answer))
     mark(env, form.id, answered = true)

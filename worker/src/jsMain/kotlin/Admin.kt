@@ -30,7 +30,9 @@ private const val receipt =
     "Hi,\n\nthank you for your feedback! We have received your message and will get back to you as soon as possible.\n\nIf you have any further questions or want to add something, just reply to this email.\n\nJDER Support"
 
 private const val resolution =
-    "Hi,\n\nwe have marked your request as resolved.\n\nIf you still need help or want to add something, just reply to this email.\n\nJDER Support"
+    "Hi,\n\nwe have marked your request as resolved.\n\nIf you still need help or want to add something, just reply to this email.\n\nYou can rate our support at the following link:"
+
+private const val commentLimit = 5000
 
 private val securityHeaders =
     mapOf(
@@ -48,6 +50,9 @@ private val securityHeaders =
     )
 
 @Serializable private data class Draft(val text: String = "", val name: String = "")
+
+@Serializable
+private data class Rating(val token: String = "", val stars: Int = 0, val comment: String = "")
 
 @Serializable private data class Hook(val event: String, val message: Target? = null)
 
@@ -119,6 +124,8 @@ fun Application.admin() {
 
             post("/webhook") { webhook() }
         }
+
+        guardedPost("/rating/send") { rating() }
     }
 }
 
@@ -149,7 +156,26 @@ private suspend fun RoutingContext.resolve() {
         return call.respond(HttpStatusCode.BadRequest)
     }
     val thread = conversation(call.env, form)
-    call.respond(deliver(call.env, form, thread, resolver, resolution, "auto-generated"))
+    val text = "$resolution\n${call.ratingUrl(form.id)}\n\nJDER Support"
+    call.respond(deliver(call.env, form, thread, resolver, text, "auto-generated"))
+}
+
+private suspend fun RoutingContext.rating() {
+    (val token, val stars, val comment) = call.receive<Rating>()
+    val id = call.ratedMessage(token) ?: return call.respond(HttpStatusCode.Forbidden)
+    val form = read(call.env, id)
+    if (stars !in 1..5 || comment.length > commentLimit || !form.canReply) {
+        return call.respond(HttpStatusCode.BadRequest)
+    }
+    val thread = conversation(call.env, form)
+    if (isExpired(thread)) {
+        return call.respond(HttpStatusCode.Forbidden)
+    }
+    if (isRated(thread)) {
+        return call.respond(HttpStatusCode.Conflict)
+    }
+    rate(call.env, form, thread, stars, comment.trim())
+    call.respond(HttpStatusCode.NoContent)
 }
 
 private suspend fun RoutingContext.webhook() {

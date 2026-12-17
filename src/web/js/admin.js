@@ -403,8 +403,8 @@ const askResolve = () =>
     ask({
         headline: t('Segnare come risolto?', 'Mark as resolved?'),
         text: t(
-            "All'utente arriverà un'email che avvisa della risoluzione.",
-            'The user will receive an email saying that the request is resolved.',
+            "All'utente arriverà un'email che avvisa della risoluzione e chiede di valutare il supporto.",
+            'The user will receive an email saying that the request is resolved and asking them to rate the support.',
         ),
         action: t('Segna come risolto', 'Mark as resolved'),
         icon: icons.check,
@@ -837,11 +837,18 @@ const attachment = (id, { index, filename, content_type: type, size }) => {
           ]);
 };
 
+const roleLabel = ({ mine, rating }) => {
+    if (rating) {
+        return t('Valutazione', 'Rating');
+    }
+    return mine ? t('Supporto', 'Support') : t('Utente', 'User');
+};
+
 const conversationItem = (reply) =>
     bubble(
         {
             ...reply,
-            role: reply.mine ? t('Supporto', 'Support') : t('Utente', 'User'),
+            role: roleLabel(reply),
         },
         [
             (reply.text || !reply.attachments.length) &&
