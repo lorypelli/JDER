@@ -39,7 +39,7 @@ body > div {
     background-color: rgb(var(--mdui-color-background));
 }
 
-.loading .progress {
+.progress {
     --loading-color: color-mix(
         in srgb,
         var(--palette-swatch, #2196f3) 85%,
@@ -53,7 +53,7 @@ body > div {
     background-color: color-mix(in srgb, var(--loading-color) 20%, transparent);
 }
 
-.loading .progress::before {
+.progress::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -63,7 +63,7 @@ body > div {
     animation: loading-slide 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-.mdui-theme-dark .loading .progress {
+.mdui-theme-dark .progress {
     --loading-color: color-mix(
         in srgb,
         var(--palette-swatch, #2196f3) 55%,
@@ -86,7 +86,7 @@ body > div {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .loading .progress::before {
+    .progress::before {
         animation-duration: 3s;
     }
 }

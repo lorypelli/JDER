@@ -4,7 +4,6 @@ import co.touchlab.kjwt.cryptography.ext.parsePublicKey
 import co.touchlab.kjwt.cryptography.ext.verifyWith
 import co.touchlab.kjwt.ext.getClaim
 import co.touchlab.kjwt.ext.getClaimOrNull
-import co.touchlab.kjwt.ext.subject
 import co.touchlab.kjwt.model.algorithm.SigningAlgorithm
 import dev.whyoleg.cryptography.CryptographyProvider
 import dev.whyoleg.cryptography.algorithms.HMAC
@@ -137,7 +136,7 @@ suspend fun ApplicationCall.login() {
     respondRedirect("$issuer/oauth/authorize?$query")
 }
 
-private suspend fun ApplicationCall.identify(): Pair<String, String> {
+private suspend fun ApplicationCall.identify() {
     val [state, nonce, verifier] = cookie(loginCookie).orEmpty().split('.')
     val code = request.queryParameters["code"]
     check(state.isNotEmpty() && request.queryParameters["state"] == state)
@@ -186,16 +185,13 @@ private suspend fun ApplicationCall.identify(): Pair<String, String> {
     check(claims.getClaimOrNull<String>("nonce") == nonce)
     check(claims.getClaimOrNull<Boolean>("email_verified") == true)
     check(email.endsWith("@jder.it"))
-    return claims.subject to email
 }
 
 suspend fun ApplicationCall.callback() {
     try {
-        val [subject, email] = identify()
+        identify()
         val token =
             Jwt.builder()
-                .subject(subject)
-                .claim("email", email)
                 .audience(sessionCookie)
                 .expiresIn(sessionDuration)
                 .signWith(sessionKey(env))
