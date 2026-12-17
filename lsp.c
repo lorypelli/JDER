@@ -7,16 +7,16 @@
 #include <unistd.h>
 
 #define DIAGNOSTIC "{\"range\":{\"start\":{\"line\":"
-
-static FILE *server;
-static char *message;
-
+#define after(text, key) (strstr(text, key) + strlen(key))
 #define post(...) \
     do \
     { \
         dprintf(fileno(server), "Content-Length: %d\r\n\r\n", snprintf(NULL, 0, __VA_ARGS__)); \
         dprintf(fileno(server), __VA_ARGS__); \
     } while (0)
+
+static FILE *server;
+static char *message;
 
 static void receive(const char *expected)
 {
@@ -71,14 +71,14 @@ int main(void)
     for (int checked = 0; checked < total; checked++)
     {
         receive("\"result\":");
-        char *const id = strstr(message, "\"id\":\"") + 6;
+        char *const id = after(message, "\"id\":\"");
         if (!strstr(message, DIAGNOSTIC) && !strstr(message, "\"items\":[]")) errx(1, "Unknown response format");
         fputs(erase, stdout);
         for (char *item = message; (item = strstr(item, DIAGNOSTIC)); item++, problems++)
         {
             int length = strcspn(id, "\"");
-            printf("%.*s:%d ", length, id, atoi(item + strlen(DIAGNOSTIC)) + 1);
-            char *text = strstr(item, "\"message\":\"") + 11;
+            printf("%.*s:%d ", length, id, atoi(after(item, DIAGNOSTIC)) + 1);
+            char *text = after(item, "\"message\":\"");
             for (; text[length = strcspn(text, "\"\\")] == '\\'; text += length + 2)
                 printf("%.*s%c", length, text, text[length + 1] == 'n' ? '\n' : text[length + 1]);
             printf("%.*s\n", length, text);
