@@ -1,5 +1,4 @@
 #include <err.h>
-#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -12,16 +11,12 @@
 static FILE *server;
 static char *message;
 
-static void post(const char *format, ...)
-{
-    char *body;
-    va_list arguments;
-    va_start(arguments, format);
-    int length = vasprintf(&body, format, arguments);
-    va_end(arguments);
-    dprintf(fileno(server), "Content-Length: %d\r\n\r\n%s", length, body);
-    free(body);
-}
+#define post(...) \
+    do \
+    { \
+        dprintf(fileno(server), "Content-Length: %d\r\n\r\n", snprintf(NULL, 0, __VA_ARGS__)); \
+        dprintf(fileno(server), __VA_ARGS__); \
+    } while (0)
 
 static void receive(const char *expected)
 {
