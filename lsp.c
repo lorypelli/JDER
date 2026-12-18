@@ -6,6 +6,8 @@
 #include <sys/un.h>
 #include <unistd.h>
 
+#define RPC "{\"jsonrpc\":\"2.0\","
+#define RESULT "\"result\":"
 #define DIAGNOSTIC "{\"range\":{\"start\":{\"line\":"
 #define after(text, key) (strstr(text, key) + strlen(key))
 #define post(...) \
@@ -33,7 +35,7 @@ static void receive(const char *expected)
 static void progress(int checked, int total)
 {
     if (!isatty(STDOUT_FILENO)) return;
-    for (int i = 0; i < 30; i++) fputs(i < checked * 30 / total ? "█" : "░", stdout);
+    for (int i = 0; i < 30; i++) fputs((i + 1) * total <= checked * 30 ? "█" : "░", stdout);
     printf(" %d/%d\n", checked, total);
 }
 
@@ -48,19 +50,19 @@ int main(void)
     server = fdopen(socket(AF_UNIX, SOCK_STREAM, 0), "r");
     if (connect(fileno(server), generic, sizeof address)) err(1, "Cannot connect to the language server");
     char *const root = getcwd(NULL, 0);
-    post("{\"jsonrpc\":\"2.0\",\"id\":0,\"method\":\"initialize\","
+    post(RPC "\"id\":0,\"method\":\"initialize\","
          "\"params\":{\"rootUri\":\"file://%s\",\"capabilities\":{}}}",
          root);
-    receive("\"result\":");
-    post("{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}");
+    receive(RESULT);
+    post(RPC "\"method\":\"initialized\",\"params\":{}}");
     receive("\"phase\":\"FINISHED\"");
     if (!strstr(message, "\"status\":\"SUCCESS\"")) errx(1, "Gradle import failed");
     char *file = NULL;
-    size_t size = 0;
-    int total = 0, problems = 0;
+    int total = 0;
+    int problems = 0;
     FILE *const list = popen("git grep -lz --untracked . '*.kt'", "r");
-    for (; getdelim(&file, &size, '\0', list) > 0; total++)
-        post("{\"jsonrpc\":\"2.0\",\"id\":\"%s\",\"method\":\"textDocument/diagnostic\","
+    for (size_t size = 0; getdelim(&file, &size, '\0', list) > 0; total++)
+        post(RPC "\"id\":\"%s\",\"method\":\"textDocument/diagnostic\","
              "\"params\":{\"textDocument\":{\"uri\":\"file://%s/%s\"}}}",
              file, root, file);
     pclose(list);
@@ -70,13 +72,13 @@ int main(void)
     progress(0, total);
     for (int checked = 0; checked < total; checked++)
     {
-        receive("\"result\":");
+        receive(RESULT);
         char *const id = after(message, "\"id\":\"");
+        const int length = strcspn(id, "\"");
         if (!strstr(message, DIAGNOSTIC) && !strstr(message, "\"items\":[]")) errx(1, "Unknown response format");
         fputs(erase, stdout);
         for (char *item = message; (item = strstr(item, DIAGNOSTIC)); item++, problems++)
         {
-            int length = strcspn(id, "\"");
             printf("%.*s:%d ", length, id, atoi(after(item, DIAGNOSTIC)) + 1);
             for (char *text = after(item, "\"message\":\""); *text != '"'; text++)
                 putchar(*text == '\\' && *++text == 'n' ? '\n' : *text);
