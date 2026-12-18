@@ -7,11 +7,10 @@ Object.assign(styles, {
 const starScale = [1, 2, 3, 4, 5];
 const commentLimit = 5000;
 
-const query = new URLSearchParams(location.search);
-const token = query.get('token');
+const token = new URLSearchParams(location.search).get('token');
 
 const rating = reactive({
-    stars: starScale.find((stars) => String(stars) == query.get('stars')) || 0,
+    stars: 0,
     comment: '',
     sending: false,
     result: token ? null : 'expired',
