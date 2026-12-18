@@ -33,7 +33,7 @@ static void receive(const char *expected)
 static void progress(int checked, int total)
 {
     if (!isatty(STDOUT_FILENO)) return;
-    for (int i = 0; i < 30; i++) printf("%s", i < checked * 30 / total ? "█" : "░");
+    for (int i = 0; i < 30; i++) fputs(i < checked * 30 / total ? "█" : "░", stdout);
     printf(" %d/%d\n", checked, total);
 }
 
@@ -78,10 +78,9 @@ int main(void)
         {
             int length = strcspn(id, "\"");
             printf("%.*s:%d ", length, id, atoi(after(item, DIAGNOSTIC)) + 1);
-            char *text = after(item, "\"message\":\"");
-            for (; text[length = strcspn(text, "\"\\")] == '\\'; text += length + 2)
-                printf("%.*s%c", length, text, text[length + 1] == 'n' ? '\n' : text[length + 1]);
-            printf("%.*s\n", length, text);
+            for (char *text = after(item, "\"message\":\""); *text != '"'; text++)
+                putchar(*text == '\\' && *++text == 'n' ? '\n' : *text);
+            putchar('\n');
         }
         progress(checked + 1, total);
     }
