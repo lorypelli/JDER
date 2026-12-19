@@ -317,7 +317,7 @@ Su [jder.it/app](https://jder.it/app) ci sono gli stessi diagrammi, strumenti e 
 
 ### Compilare dal sorgente
 
-Servono il JDK 21 o successivo e, per il sito e la web app, [pnpm](https://pnpm.io/).
+Servono il JDK 21 o successivo e, per il sito e la web app, [pnpm](https://pnpm.io/). `pnpm lsp` richiede anche yyjson (`brew install yyjson` o `libyyjson-dev`) e `pnpm format` richiede clang-format (`brew install clang-format` o `apt install clang-format`).
 
 ```bash
 git clone https://github.com/LoryPelli/JDER
@@ -332,7 +332,7 @@ pnpm install
 | `./gradlew webApp`       | Compila web app e backend del sito in `build/`  |
 | `pnpm dev`               | Avvia l'app desktop e il sito con la web app    |
 | `pnpm exec wrangler dev` | Prova sito e web app su `http://localhost:3000` |
-| `pnpm format`            | Formatta con Biome e Spotless                   |
+| `pnpm format`            | Formatta con Biome, clang-format e Spotless     |
 | `pnpm lsp`               | Controlla i file Kotlin (con VS Code aperto)    |
 
 Ogni push su `main` aggiorna la release con il nuovo `JDER.jar` e pubblica il sito.

@@ -8,8 +8,9 @@
         "dev:web": "wrangler dev",
         "format": "pnpm \"/format:.*/\"",
         "format:biome": "biome check --write",
+        "format:clang": "clang-format -i *.c",
         "format:gradle": "./gradlew spotlessApply --no-build-cache",
-        "lsp": "cc lsp.c -o /tmp/lsp && /tmp/lsp"
+        "lsp": "cc lsp.c -lyyjson -o /tmp/lsp && /tmp/lsp"
     },
     "dependencies": {
         "email-reply-parser": "^3.0.1",
