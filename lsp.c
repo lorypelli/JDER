@@ -20,7 +20,7 @@
 static FILE *server;
 static char *message;
 
-static void receive(const char *expected) {
+static void receive(const char *const expected) {
     do {
         size_t length = 0;
         fscanf(server, "Content-Length: %zu ", &length);
@@ -31,7 +31,7 @@ static void receive(const char *expected) {
     } while (!strstr(message, expected));
 }
 
-static void progress(int checked, int total) {
+static void progress(const int checked, const int total) {
     if (!TTY)
         return;
     for (int i = 0; i < 30; i++)
@@ -76,18 +76,18 @@ int main(void) {
     for (int checked = 0; checked < total; checked++) {
         receive(RESULT);
         yyjson_doc *const reply = yyjson_read(message, strlen(message), 0);
-        yyjson_val *const response = yyjson_doc_get_root(reply);
-        yyjson_val *const result = yyjson_obj_get(response, "result");
-        yyjson_val *const items = yyjson_obj_get(result, "items");
+        const yyjson_val *const response = yyjson_doc_get_root(reply);
+        const yyjson_val *const result = yyjson_obj_get(response, "result");
+        const yyjson_val *const items = yyjson_obj_get(result, "items");
         if (!yyjson_is_arr(items))
             errx(1, "Unknown response format");
         const char *const id = yyjson_get_str(yyjson_obj_get(response, "id"));
         yyjson_arr_iter iterator = yyjson_arr_iter_with(items);
         fputs(erase, stdout);
-        for (yyjson_val *item = yyjson_arr_iter_next(&iterator); item;
+        for (const yyjson_val *item = yyjson_arr_iter_next(&iterator); item;
              item = yyjson_arr_iter_next(&iterator), problems++) {
-            yyjson_val *const range = yyjson_obj_get(item, "range");
-            yyjson_val *const start = yyjson_obj_get(range, "start");
+            const yyjson_val *const range = yyjson_obj_get(item, "range");
+            const yyjson_val *const start = yyjson_obj_get(range, "start");
             printf("%s:%d %s\n", id,
                    yyjson_get_int(yyjson_obj_get(start, "line")) + 1,
                    yyjson_get_str(yyjson_obj_get(item, "message")));
