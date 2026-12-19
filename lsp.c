@@ -31,12 +31,12 @@ static void receive(const char *const expected) {
     } while (!strstr(message, expected));
 }
 
-static void progress(const int checked, const int total) {
+static void progress(const size_t checked, const size_t total) {
     if (!TTY)
         return;
-    for (int i = 0; i < 30; i++)
+    for (size_t i = 0; i < 30; i++)
         fputs((i + 1) * total <= checked * 30 ? "█" : "░", stdout);
-    printf(" %d/%d\n", checked, total);
+    printf(" %zu/%zu\n", checked, total);
 }
 
 int main(void) {
@@ -61,8 +61,8 @@ int main(void) {
     if (!strstr(message, "\"status\":\"SUCCESS\""))
         errx(1, "Gradle import failed");
     char *file = NULL;
-    int total = 0;
-    int problems = 0;
+    size_t total = 0;
+    size_t problems = 0;
     FILE *const list = popen("git grep -lz --untracked . '*.kt'", "r");
     for (size_t size = 0; getdelim(&file, &size, '\0', list) > 0; total++)
         post(RPC "\"id\":\"%s\",\"method\":\"textDocument/diagnostic\","
@@ -73,7 +73,7 @@ int main(void) {
     free(root);
     const char *const erase = TTY ? "\x1b[A\x1b[K" : "";
     progress(0, total);
-    for (int checked = 0; checked < total; checked++) {
+    for (size_t checked = 0; checked < total; checked++) {
         receive(RESULT);
         yyjson_doc *const reply = yyjson_read(message, strlen(message), 0);
         const yyjson_val *const response = yyjson_doc_get_root(reply);
@@ -95,6 +95,6 @@ int main(void) {
         yyjson_doc_free(reply);
         progress(checked + 1, total);
     }
-    printf("%s%d files, %d problems\n", erase, total, problems);
+    printf("%s%zu files, %zu problems\n", erase, total, problems);
     return problems > 0;
 }
