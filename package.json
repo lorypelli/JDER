@@ -10,7 +10,7 @@
         "format:biome": "biome check --write",
         "format:clang": "clang-format -i *.c",
         "format:gradle": "./gradlew spotlessApply --no-build-cache",
-        "lsp": "cc lsp.c -lyyjson -o /tmp/lsp && /tmp/lsp"
+        "lsp": "brew bundle --no-upgrade && cmake --workflow lsp"
     },
     "dependencies": {
         "email-reply-parser": "^3.0.1",

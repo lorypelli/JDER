@@ -317,7 +317,7 @@ Su [jder.it/app](https://jder.it/app) ci sono gli stessi diagrammi, strumenti e 
 
 ### Compilare dal sorgente
 
-Servono il JDK 21 o successivo e, per il sito e la web app, [pnpm](https://pnpm.io/). `pnpm lsp` richiede anche yyjson (`brew install yyjson` o `libyyjson-dev`) e `pnpm format` richiede clang-format (`brew install clang-format` o `apt install clang-format`).
+Servono il JDK 21 o successivo e, per il sito e la web app, [pnpm](https://pnpm.io/). `pnpm lsp` e `pnpm format` richiedono anche [Homebrew](https://brew.sh/): `brew bundle` installa le dipendenze elencate nel [Brewfile](Brewfile).
 
 ```bash
 git clone https://github.com/LoryPelli/JDER

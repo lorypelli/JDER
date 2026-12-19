@@ -1,0 +1,31 @@
+{
+    "version": 6,
+    "configurePresets": [
+        {
+            "name": "lsp",
+            "binaryDir": "/tmp/jder"
+        }
+    ],
+    "buildPresets": [
+        {
+            "name": "lsp",
+            "configurePreset": "lsp",
+            "targets": "run"
+        }
+    ],
+    "workflowPresets": [
+        {
+            "name": "lsp",
+            "steps": [
+                {
+                    "type": "configure",
+                    "name": "lsp"
+                },
+                {
+                    "type": "build",
+                    "name": "lsp"
+                }
+            ]
+        }
+    ]
+}

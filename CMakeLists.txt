@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.25)
+project(lsp C)
+find_package(yyjson REQUIRED)
+add_executable(lsp lsp.c)
+target_link_libraries(lsp yyjson::yyjson)
+add_custom_target(run lsp WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
