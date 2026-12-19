@@ -9,6 +9,7 @@
 #define RPC "{\"jsonrpc\":\"2.0\","
 #define RESULT "\"result\":"
 #define DIAGNOSTIC "{\"range\":{\"start\":{\"line\":"
+#define TTY isatty(STDOUT_FILENO)
 #define after(text, key) (strstr(text, key) + strlen(key))
 #define post(...) \
     do \
@@ -34,7 +35,7 @@ static void receive(const char *expected)
 
 static void progress(int checked, int total)
 {
-    if (!isatty(STDOUT_FILENO)) return;
+    if (!TTY) return;
     for (int i = 0; i < 30; i++) fputs((i + 1) * total <= checked * 30 ? "█" : "░", stdout);
     printf(" %d/%d\n", checked, total);
 }
@@ -68,18 +69,19 @@ int main(void)
     pclose(list);
     free(file);
     free(root);
-    const char *const erase = isatty(STDOUT_FILENO) ? "\x1b[A\x1b[K" : "";
+    const char *const erase = TTY ? "\x1b[A\x1b[K" : "";
     progress(0, total);
     for (int checked = 0; checked < total; checked++)
     {
         receive(RESULT);
         char *const id = after(message, "\"id\":\"");
         const int length = strcspn(id, "\"");
-        if (!strstr(message, DIAGNOSTIC) && !strstr(message, "\"items\":[]")) errx(1, "Unknown response format");
+        char *const first = strstr(message, DIAGNOSTIC);
+        if (!first && !strstr(message, "\"items\":[]")) errx(1, "Unknown response format");
         fputs(erase, stdout);
-        for (char *item = message; (item = strstr(item, DIAGNOSTIC)); item++, problems++)
+        for (char *item = first; item; item = strstr(item + 1, DIAGNOSTIC), problems++)
         {
-            printf("%.*s:%d ", length, id, atoi(after(item, DIAGNOSTIC)) + 1);
+            printf("%.*s:%d ", length, id, atoi(item + strlen(DIAGNOSTIC)) + 1);
             for (char *text = after(item, "\"message\":\""); *text != '"'; text++)
                 putchar(*text == '\\' && *++text == 'n' ? '\n' : *text);
             putchar('\n');
