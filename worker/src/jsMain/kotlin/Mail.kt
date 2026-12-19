@@ -308,7 +308,8 @@ private fun isSupport(from: String) = address(from) == mailbox && !isRating(from
 fun isResolved(thread: List<Turn>) =
     thread.lastOrNull { !it.rating && (!it.mine || it.resolution) }?.resolution == true
 
-fun isRated(thread: List<Turn>) = thread.lastOrNull { it.rating || it.resolution }?.rating == true
+fun isRated(thread: List<Turn>) =
+    thread.lastOrNull { (val rating, val resolution) -> rating || resolution }?.rating == true
 
 fun isExpired(thread: List<Turn>): Boolean {
     val resolved = thread.lastOrNull { it.resolution }?.date ?: return false
