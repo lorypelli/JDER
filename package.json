@@ -19,6 +19,7 @@
     "devDependencies": {
         "@biomejs/biome": "^2.6.10",
         "@swc/html-wasm": "^1.16.30",
+        "cmake-schema": "^2026.12.19",
         "esbuild": "^0.28.2",
         "replace-in-file": "^9.0.0",
         "wrangler": "^4.171.1"

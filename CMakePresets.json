@@ -1,5 +1,6 @@
 {
-    "version": 6,
+    "$schema": "node_modules/cmake-schema/schema.json",
+    "version": 8,
     "configurePresets": [
         {
             "name": "lsp",
