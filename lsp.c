@@ -10,6 +10,12 @@
 #define RPC "{\"jsonrpc\":\"2.0\","
 #define RESULT "\"result\":"
 #define TTY isatty(STDOUT_FILENO)
+#define WIDTH 30
+#define TIMEOUT 120
+#define FINISHED "\"phase\":\"FINISHED\""
+#define SUCCESS "\"status\":\"SUCCESS\""
+#define PROCESSES "ps -axo command | grep -o -m1 '[-]-unix-socket [^ ]*'"
+#define FILES "git grep -lz --untracked . '*.kt'"
 #define post(...)                                                              \
     do {                                                                       \
         dprintf(fileno(server), "Content-Length: %d\r\n\r\n",                  \
@@ -34,17 +40,16 @@ static void receive(const char *const expected) {
 static void progress(const size_t checked, const size_t total) {
     if (!TTY)
         return;
-    for (size_t i = 0; i < 30; i++)
-        fputs((i + 1) * total <= checked * 30 ? "█" : "░", stdout);
+    for (size_t i = 0; i < WIDTH; i++)
+        fputs((i + 1) * total <= checked * WIDTH ? "█" : "░", stdout);
     printf(" %zu/%zu\n", checked, total);
 }
 
 int main(void) {
-    alarm(120);
+    alarm(TIMEOUT);
     struct sockaddr_un address = {.sun_family = AF_UNIX};
     const void *const generic = &address;
-    FILE *const processes =
-        popen("ps -axo command | grep -o -m1 '[-]-unix-socket [^ ]*'", "r");
+    FILE *const processes = popen(PROCESSES, "r");
     if (fscanf(processes, "--unix-socket %103s", address.sun_path) != 1)
         errx(1, "Open the project in VS Code first");
     pclose(processes);
@@ -57,13 +62,13 @@ int main(void) {
          root);
     receive(RESULT);
     post(RPC "\"method\":\"initialized\",\"params\":{}}");
-    receive("\"phase\":\"FINISHED\"");
-    if (!strstr(message, "\"status\":\"SUCCESS\""))
+    receive(FINISHED);
+    if (!strstr(message, SUCCESS))
         errx(1, "Gradle import failed");
     char *file = NULL;
     size_t total = 0;
     size_t problems = 0;
-    FILE *const list = popen("git grep -lz --untracked . '*.kt'", "r");
+    FILE *const list = popen(FILES, "r");
     for (size_t size = 0; getdelim(&file, &size, '\0', list) > 0; total++)
         post(RPC "\"id\":\"%s\",\"method\":\"textDocument/diagnostic\","
                  "\"params\":{\"textDocument\":{\"uri\":\"file://%s/%s\"}}}",
