@@ -13,10 +13,19 @@ const rating = reactive({
     stars: 0,
     comment: '',
     sending: false,
-    result: token ? null : 'expired',
+    result: token ? null : 'invalid',
 });
 
-const results = { 204: 'sent', 403: 'expired', 409: 'repeated' };
+const problems = { 403: 'expired', 404: 'invalid', 409: 'repeated' };
+const results = { 204: 'sent', ...problems };
+
+const checkRating = async () => {
+    rating.sending = true;
+    const query = new URLSearchParams({ token });
+    const res = await fetch(`/rating/send?${query}`).catch(() => null);
+    rating.result = problems[res?.status] || null;
+    rating.sending = false;
+};
 
 const sendRating = async () => {
     const { stars, comment } = rating;
@@ -85,10 +94,17 @@ const ratingOutcomes = () => ({
         ),
     ),
     expired: problem(
+        t('Link scaduto', 'Expired link'),
+        t(
+            "Il link per valutare vale 3 giorni: se hai ancora bisogno di aiuto, rispondi all'email che hai ricevuto.",
+            'Rating links last 3 days: if you still need help, reply to the email you received.',
+        ),
+    ),
+    invalid: problem(
         t('Link non valido', 'Invalid link'),
         t(
-            "Il link è scaduto o incompleto: apri di nuovo quello che hai ricevuto via email oppure rispondi all'email.",
-            'The link has expired or is incomplete: open the one you received by email again, or reply to that email.',
+            "Il link è errato o incompleto: apri di nuovo quello che hai ricevuto via email oppure rispondi all'email.",
+            'This link is wrong or incomplete: open the one you received by email again, or reply to that email.',
         ),
     ),
     failed: {
@@ -178,5 +194,9 @@ const ratingPage = () =>
         },
         content: [section(t('Valutazione', 'Rating'), ratingForm())],
     });
+
+if (token) {
+    checkRating();
+}
 
 mount(ratingPage, () => `${t('Valutazione', 'Rating')} - JDER`);

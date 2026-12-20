@@ -29,6 +29,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 import kotlin.js.json
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -47,6 +48,8 @@ private const val loginCookie = "jder-login"
 private const val deniedCookie = "jder-denied"
 private val sessionDuration = 12.hours
 private const val ratingSignatureSize = 12
+private val ratingWindow = 3.days
+private val ratingFormat = Regex("""((\d+)\.(\d+))\.([\w-]+)""")
 private val signature = Regex("""t=(\d+),v1=([0-9a-f]{64})""")
 private val tolerance = 5.minutes
 private val provider = CryptographyProvider.Default
@@ -106,12 +109,12 @@ private suspend fun hmacKey(secret: String) =
         .keyDecoder(SHA256)
         .decodeFromByteArray(HMAC.Key.Format.RAW, secret.encodeToByteArray())
 
-private suspend fun ratingToken(env: Env, id: Long): String {
+private suspend fun ratingSignature(env: Env, payload: String): String {
     val signature =
         hmacKey(env.clientSecret)
             .signatureGenerator()
-            .generateSignature("rating:$id".encodeToByteArray())
-    return "$id.${base64url(signature.copyOf(ratingSignatureSize))}"
+            .generateSignature("rating:$payload".encodeToByteArray())
+    return base64url(signature.copyOf(ratingSignatureSize))
 }
 
 private fun matches(expected: String, given: String) =
@@ -120,7 +123,8 @@ private fun matches(expected: String, given: String) =
     } == 0
 
 suspend fun ApplicationCall.ratingUrl(id: Long): String {
-    val token = ratingToken(env, id)
+    val payload = "$id.${(Clock.System.now() + ratingWindow).epochSeconds}"
+    val token = "$payload.${ratingSignature(env, payload)}"
     return url {
         path("rating")
         parameters.clear()
@@ -128,9 +132,12 @@ suspend fun ApplicationCall.ratingUrl(id: Long): String {
     }
 }
 
-suspend fun ApplicationCall.ratedMessage(token: String): Long? {
-    val id = token.substringBefore('.').toLongOrNull() ?: return null
-    return id.takeIf { matches(ratingToken(env, id), token) }
+suspend fun ApplicationCall.ratedMessage(token: String): Long {
+    val [payload, id, expiry, given] =
+        ratingFormat.matchEntire(token)?.destructured ?: throw Failure(HttpStatusCode.NotFound)
+    if (!matches(ratingSignature(env, payload), given)) throw Failure(HttpStatusCode.NotFound)
+    if (Clock.System.now().epochSeconds >= expiry.toLong()) throw Failure(HttpStatusCode.Forbidden)
+    return id.toLong()
 }
 
 val Session =

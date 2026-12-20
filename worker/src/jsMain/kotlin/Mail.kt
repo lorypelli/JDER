@@ -10,7 +10,6 @@ import io.ktor.util.date.GMTDate
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.js.json
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.async
@@ -32,7 +31,6 @@ private const val automaticIdPrefix = "auto."
 private const val addressPart = """[^\s<>"(),;:]+"""
 const val resolver = "JDER Support - Resolved"
 private const val rater = "JDER Support - Rating"
-private val ratingWindow = 3.days
 
 private val formSender =
     Regex(
@@ -310,11 +308,6 @@ fun isResolved(thread: List<Turn>) =
 
 fun isRated(thread: List<Turn>) =
     thread.lastOrNull { (val rating, val resolution) -> rating || resolution }?.rating == true
-
-fun isExpired(thread: List<Turn>): Boolean {
-    val resolved = thread.lastOrNull { it.resolution }?.date ?: return false
-    return Clock.System.now() - resolved > ratingWindow
-}
 
 suspend fun read(env: Env, id: Long): Form {
     val detail = get<Detail>(env, "messages/$id")

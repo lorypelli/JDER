@@ -125,6 +125,8 @@ fun Application.admin() {
             post("/webhook") { webhook() }
         }
 
+        get("/rating/send") { checkRating() }
+
         guardedPost("/rating/send") { rating() }
     }
 }
@@ -160,20 +162,25 @@ private suspend fun RoutingContext.resolve() {
     call.respond(deliver(call.env, form, thread, resolver, text, "auto-generated"))
 }
 
+private suspend fun RoutingContext.ratable(token: String): Pair<Form, List<Turn>> {
+    val form = read(call.env, call.ratedMessage(token))
+    if (!form.canReply) throw Failure(HttpStatusCode.NotFound)
+    val thread = conversation(call.env, form)
+    if (isRated(thread)) throw Failure(HttpStatusCode.Conflict)
+    return form to thread
+}
+
+private suspend fun RoutingContext.checkRating() {
+    ratable(call.request.queryParameters["token"].orEmpty())
+    call.respond(HttpStatusCode.NoContent)
+}
+
 private suspend fun RoutingContext.rating() {
     (val token, val stars, val comment) = call.receive<Rating>()
-    val id = call.ratedMessage(token) ?: return call.respond(HttpStatusCode.Forbidden)
-    val form = read(call.env, id)
-    if (stars !in 1..5 || comment.length > commentLimit || !form.canReply) {
+    if (stars !in 1..5 || comment.length > commentLimit) {
         return call.respond(HttpStatusCode.BadRequest)
     }
-    val thread = conversation(call.env, form)
-    if (isExpired(thread)) {
-        return call.respond(HttpStatusCode.Forbidden)
-    }
-    if (isRated(thread)) {
-        return call.respond(HttpStatusCode.Conflict)
-    }
+    val [form, thread] = ratable(token)
     rate(call.env, form, thread, stars, comment.trim())
     call.respond(HttpStatusCode.NoContent)
 }
