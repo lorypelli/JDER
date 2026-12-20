@@ -64,7 +64,7 @@ const styles = {
     cardText: { ...muted, ...typescale('body-medium') },
     formText: muted,
     formFields: column('1rem'),
-    invisible: { visibility: 'hidden' },
+    invisible: { opacity: 0 },
     outcome: {
         ...column('1rem'),
         position: 'absolute',
