@@ -20,11 +20,11 @@ const problems = { 403: 'expired', 404: 'invalid', 409: 'repeated' };
 const results = { 204: 'sent', ...problems };
 
 const checkRating = async () => {
-    rating.sending = true;
-    const query = new URLSearchParams({ token });
-    const res = await fetch(`/rating/send?${query}`).catch(() => null);
-    rating.result = problems[res?.status] || null;
-    rating.sending = false;
+    if (token) {
+        const query = new URLSearchParams({ token });
+        const res = await fetch(`/rating/send?${query}`).catch(() => null);
+        rating.result = problems[res?.status] || rating.result;
+    }
 };
 
 const sendRating = async () => {
@@ -195,8 +195,6 @@ const ratingPage = () =>
         content: [section(t('Valutazione', 'Rating'), ratingForm())],
     });
 
-if (token) {
-    checkRating();
-}
-
-mount(ratingPage, () => `${t('Valutazione', 'Rating')} - JDER`);
+checkRating().then(() =>
+    mount(ratingPage, () => `${t('Valutazione', 'Rating')} - JDER`),
+);
