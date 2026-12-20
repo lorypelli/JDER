@@ -638,11 +638,11 @@ const setFilter = ({ target }) => {
 };
 
 const filterButton = (value, paths, label) =>
-    h('mdui-segmented-button', { value }, [
-        slotIcon(paths),
-        svg(paths, { slot: 'selected-icon' }),
-        label,
-    ]);
+    h(
+        'mdui-segmented-button',
+        { value, ref: aria('button', 'aria-pressed', inbox.filter == value) },
+        [slotIcon(paths), svg(paths, { slot: 'selected-icon' }), label],
+    );
 
 const filterBar = () =>
     h(

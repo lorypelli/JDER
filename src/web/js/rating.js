@@ -110,7 +110,7 @@ const starButton = (stars) =>
         'mdui-button-icon',
         {
             class: ['star', stars <= rating.stars && 'chosen'],
-            'aria-pressed': String(stars == rating.stars),
+            ref: aria('button', 'aria-pressed', stars == rating.stars),
             onClick: () => {
                 rating.stars = stars;
             },

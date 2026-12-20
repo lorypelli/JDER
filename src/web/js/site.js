@@ -37,14 +37,6 @@ const styles = {
         whiteSpace: 'nowrap',
     },
     appBar: { position: 'sticky' },
-    swatch: {
-        display: 'block',
-        width: '1.5rem',
-        height: '1.5rem',
-        border: '0.0625rem solid rgb(var(--mdui-color-outline))',
-        borderRadius: '50%',
-    },
-    menu: { maxHeight: '60vh', overflowY: 'auto' },
     main: {
         ...column('3rem'),
         flex: 1,
@@ -159,6 +151,11 @@ const slotIcon = (paths) => svg(paths, { slot: 'icon' });
 
 const hidden = (text) => h('span', { style: styles.hidden }, text);
 
+const aria = (selector, name, value) => (el) =>
+    el?.updateComplete.then(() =>
+        el.renderRoot.querySelector(selector).setAttribute(name, value),
+    );
+
 const link = (href, text) =>
     h(
         'a',
@@ -202,13 +199,27 @@ const selectLanguage = (language) => {
 
 const languageMenu = () =>
     h('mdui-dropdown', { placement: 'bottom-end' }, [
-        h('mdui-button-icon', { slot: 'trigger' }, [
-            icon(icons.language),
-            hidden(t('Lingua', 'Language')),
-        ]),
+        h(
+            'mdui-button',
+            {
+                slot: 'trigger',
+                variant: 'text',
+                class: 'language-button',
+                title: t('Lingua', 'Language'),
+            },
+            [
+                slotIcon(icons.language),
+                h(
+                    'span',
+                    { class: 'language-name' },
+                    languages[state.language],
+                ),
+            ],
+        ),
         h(
             'mdui-menu',
             {
+                role: 'menu',
                 selects: 'single',
                 value: state.language,
                 onChange: ({ target }) =>
@@ -218,47 +229,46 @@ const languageMenu = () =>
                     }),
             },
             Object.entries(languages).map(([code, name]) =>
-                h('mdui-menu-item', { value: code }, name),
+                h(
+                    'mdui-menu-item',
+                    {
+                        value: code,
+                        role: 'menuitemradio',
+                        'aria-checked': state.language == code,
+                    },
+                    name,
+                ),
             ),
         ),
     ]);
+
+const pickPalette = ({ currentTarget }) => {
+    choose(currentTarget.value);
+    currentTarget.closest('mdui-dropdown').open = false;
+};
 
 const paletteMenu = () =>
     h('mdui-dropdown', { placement: 'bottom-end' }, [
         h('mdui-button-icon', { slot: 'trigger' }, [
             h('span', {
                 'aria-hidden': true,
-                style: [
-                    styles.swatch,
-                    { backgroundColor: 'var(--palette-swatch)' },
-                ],
+                class: 'palette-trigger',
             }),
             hidden(t('Palette Colori', 'Color Palette')),
         ]),
         h(
-            'mdui-menu',
-            {
-                selects: 'single',
-                value: String(state.selected.id),
-                style: styles.menu,
-                onChange: ({ target }) =>
-                    target.updateComplete.then(() => {
-                        target.value ||= String(state.selected.id);
-                        choose(target.value);
-                    }),
-            },
+            'div',
+            { class: 'palette-grid' },
             palettes.map((palette) =>
-                h('mdui-menu-item', { value: String(palette.id) }, [
-                    h('span', {
-                        slot: 'icon',
-                        'aria-hidden': true,
-                        style: [
-                            styles.swatch,
-                            { backgroundColor: `#${palette.light[0]}` },
-                        ],
-                    }),
-                    t(palette.italian, palette.english),
-                ]),
+                h('button', {
+                    type: 'button',
+                    class: 'palette-choice',
+                    value: palette.id,
+                    'aria-label': t(palette.italian, palette.english),
+                    'aria-pressed': palette.id == state.selected.id,
+                    style: { color: `#${palette.light[0]}` },
+                    onClick: pickPalette,
+                }),
             ),
         ),
     ]);
@@ -270,15 +280,15 @@ const themeButton = () =>
             { viewBox: '0 0 24 24', 'aria-hidden': true, style: styles.icon },
             [
                 h('g', { style: state.isDark && styles.none }, [
-                    h('circle', { cx: 12, cy: 12, r: 4.2 }),
+                    h('path', { d: shared.themeIcons.sun }),
                     h('path', {
                         style: styles.rays,
-                        d: 'M18 12h4.2M16.24 16.24l2.97 2.97M12 18v4.2M7.76 16.24l-2.97 2.97M6 12H1.8M7.76 7.76 4.79 4.79M12 6V1.8M16.24 7.76l2.97-2.97',
+                        d: shared.themeIcons.rays,
                     }),
                 ]),
                 h('path', {
                     style: !state.isDark && styles.none,
-                    d: 'M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z',
+                    d: shared.themeIcons.moon,
                 }),
             ],
         ),
@@ -433,12 +443,7 @@ const field = (model, key, props) =>
         name: key,
         value: model[key],
         disabled: model.sending,
-        ref: (el) =>
-            el?.updateComplete.then(() => {
-                el.renderRoot
-                    .querySelector('.input')
-                    .setAttribute('aria-label', props.label);
-            }),
+        ref: aria('.input', 'aria-label', props.label),
         onInput: (e) => {
             model[key] = e.target.value;
         },
