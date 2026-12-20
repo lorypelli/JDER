@@ -6,6 +6,7 @@ import kotlinx.serialization.json.Json
 @Serializable
 class SharedData(
     val defaultPalette: Int,
+    val themeTransitionMs: Int,
     val themeIcons: SharedThemeIcons,
     val palettes: List<SharedPalette>,
     val cursorMetrics: SharedCursorMetrics,

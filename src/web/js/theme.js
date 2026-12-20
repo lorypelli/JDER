@@ -165,6 +165,11 @@ const applyPalette = (palette) => {
     store(swatchKey, `#${palette.light[0]}`);
 };
 
+const fadeTheme = (update) =>
+    document.startViewTransition
+        ? document.startViewTransition(update)
+        : update();
+
 const applyTheme = (isDark) => {
     root.classList.toggle('mdui-theme-dark', isDark);
     root.classList.toggle('mdui-theme-light', !isDark);
@@ -261,6 +266,10 @@ const sharedReady = fetch('/shared.json')
     .then((res) => res.json())
     .then((data) => {
         shared = data;
+        root.style.setProperty(
+            '--theme-transition',
+            `${data.themeTransitionMs}ms`,
+        );
         palettes = data.palettes.map(toPalette);
         const saved = readSaved();
         applyPalette(saved.selected);

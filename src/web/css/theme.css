@@ -114,3 +114,7 @@ h3,
 p {
     margin: 0;
 }
+
+::view-transition-group(root) {
+    animation-duration: var(--theme-transition);
+}

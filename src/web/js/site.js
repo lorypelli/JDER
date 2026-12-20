@@ -178,19 +178,21 @@ const saveTheme = (isDark) => store(themeKey, String(isDark));
 
 const savePalette = (id) => store(paletteKey, id);
 
-const toggleTheme = () => {
-    state.isDark = !state.isDark;
-    saveTheme(state.isDark);
-    applyTheme(state.isDark);
-    applyCursor(state);
-};
+const toggleTheme = () =>
+    fadeTheme(() => {
+        state.isDark = !state.isDark;
+        saveTheme(state.isDark);
+        applyTheme(state.isDark);
+        applyCursor(state);
+    });
 
-const choose = (id) => {
-    state.selected = palettes.find((palette) => palette.id == id);
-    savePalette(id);
-    applyPalette(state.selected);
-    applyCursor(state);
-};
+const choose = (id) =>
+    fadeTheme(() => {
+        state.selected = palettes.find((palette) => palette.id == id);
+        savePalette(id);
+        applyPalette(state.selected);
+        applyCursor(state);
+    });
 
 const selectLanguage = (language) => {
     state.language = language;
