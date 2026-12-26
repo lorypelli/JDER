@@ -64,7 +64,7 @@ private class ActivationSpan(val lifelineId: String, val top: Float, val bottom:
 @Volatile private var cachedLayout: Pair<SequenceDiagram, SequenceLayout>? = null
 
 internal fun sequenceLayout(diagram: SequenceDiagram) =
-    cachedLayout?.takeIf { it.first == diagram }?.second
+    cachedLayout?.let { [cached, layout] -> layout.takeIf { cached == diagram } }
         ?: computeSequenceLayout(diagram).also { cachedLayout = diagram to it }
 
 private fun firstYByTarget(

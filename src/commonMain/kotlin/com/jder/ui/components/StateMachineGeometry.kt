@@ -334,11 +334,11 @@ private fun avoidingOffset(
     val obstacles =
         states
             .filter { it.id != source.id && it.id != target.id }
-            .map {
+            .mapNotNull {
                 val relative = it.center - source.center
-                dot(relative, direction) / distance to dot(relative, normal)
+                val position = dot(relative, direction) / distance
+                if (position > 0f && position < 1f) position to dot(relative, normal) else null
             }
-            .filter { it.first > 0f && it.first < 1f }
     val constraints = mutableSetOf<Pair<Float, Float>>()
     var offset = 0f
     repeat(AVOID_ITERATIONS) {
@@ -410,19 +410,19 @@ private fun edgeWithLabels(
     sourceCenter: Offset,
     targetCenter: Offset,
 ): TransitionEdge {
-    val layouts = transitions.map {
-        it.id to textMeasurer.measure(it.label(kind), transitionLabelStyle)
-    }
-    val width = layouts.maxOf { it.second.size.width }.toFloat()
-    val height = layouts.sumOf { it.second.size.height }.toFloat()
+    val layouts = transitions.map { textMeasurer.measure(it.label(kind), transitionLabelStyle) }
+    val width = layouts.maxOf { it.size.width }.toFloat()
+    val height = layouts.sumOf { it.size.height }.toFloat()
     val extent = abs(normal.x) * width / 2 + abs(normal.y) * height / 2
     val center = anchor + normal * (LABEL_GAP + extent)
     var top = center.y - height / 2
-    val labels = layouts.map { [id, layout] ->
-        val line = TransitionLabelLine(id, layout, Offset(center.x - layout.size.width / 2f, top))
-        top += layout.size.height
-        line
-    }
+    val labels =
+        transitions.zip(layouts) { transition, layout ->
+            val position = Offset(center.x - layout.size.width / 2f, top)
+            val line = TransitionLabelLine(transition.id, layout, position)
+            top += layout.size.height
+            line
+        }
     val [tip, direction] = shape.arrow()
     return TransitionEdge(
         transitionIds = transitions.map { it.id },
@@ -441,9 +441,9 @@ private fun freeDirection(occupied: List<Float>, preferred: Float, clearance: Fl
     val sorted = occupied.map(::normalizeAngle).sorted()
     val [bestStart, bestGap] =
         sorted.zipWithNext().fold(sorted.last() to sorted.first() + TWO_PI - sorted.last()) {
-            best,
+            [start, gap],
             [a, b] ->
-            if (b - a > best.second) a to b - a else best
+            if (b - a > gap) a to b - a else start to gap
         }
     return bestStart + bestGap / 2
 }
