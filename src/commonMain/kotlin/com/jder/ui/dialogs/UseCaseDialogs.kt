@@ -5,12 +5,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,8 +20,7 @@ import com.jder.strings.CommonStrings
 import com.jder.strings.UseCaseStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
-import com.jder.ui.components.DialogTitle
-import com.jder.ui.components.IconLabel
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.RadioOptionList
 import com.jder.ui.icons.ArrowRightAlt
 import com.jder.ui.icons.CropSquare
@@ -38,33 +33,23 @@ fun ActorPropertiesDialog(
     onConfirm: (name: String) -> Unit,
 ) {
     var name by remember(actorId) { mutableStateOf(actorName) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.Default.Person, UseCaseStrings.ACTOR_PROPERTIES) },
-        text = {
-            AppTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text(CommonStrings.NAME) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-            )
+    FormDialog(
+        icon = Icons.Default.Person,
+        title = UseCaseStrings.ACTOR_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(name)
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(name)
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        canConfirm = name.isNotBlank(),
+    ) {
+        AppTextField(
+            value = name,
+            onValueChange = { name = it },
+            label = { Text(CommonStrings.NAME) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+        )
+    }
 }
 
 @Composable
@@ -77,42 +62,32 @@ fun UseCasePropertiesDialog(
 ) {
     var name by remember(useCaseId) { mutableStateOf(useCaseName) }
     var documentation by remember(useCaseId) { mutableStateOf(useCaseDocumentation) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Ellipse, UseCaseStrings.USE_CASE_PROPERTIES) },
-        text = {
-            Column {
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = documentation,
-                    onValueChange = { documentation = it },
-                    label = { Text(CommonStrings.DOCUMENTATION) },
-                    modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp),
-                    maxLines = 5,
-                )
-            }
+    FormDialog(
+        icon = CustomIcons.Ellipse,
+        title = UseCaseStrings.USE_CASE_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(name, documentation)
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(name, documentation)
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        canConfirm = name.isNotBlank(),
+    ) {
+        Column {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            AppTextField(
+                value = documentation,
+                onValueChange = { documentation = it },
+                label = { Text(CommonStrings.DOCUMENTATION) },
+                modifier = Modifier.fillMaxWidth().height(120.dp).padding(top = 8.dp),
+                maxLines = 5,
+            )
+        }
+    }
 }
 
 @Composable
@@ -153,26 +128,16 @@ private fun RelationTypeDialog(
     onConfirm: (type: UseCaseRelationType) -> Unit,
 ) {
     var selected by remember(relationId) { mutableStateOf(initialType) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, title) },
-        text = {
-            RadioOptionList(UseCaseRelationType.entries, selected, { selected = it }) { it.display }
+    FormDialog(
+        icon = Icons.AutoMirrored.Default.ArrowRightAlt,
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(selected)
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(selected)
-                    onDismiss()
-                },
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+    ) {
+        RadioOptionList(UseCaseRelationType.entries, selected, { selected = it }) { it.display }
+    }
 }
 
 @Composable
@@ -187,51 +152,41 @@ fun SystemBoundaryPropertiesDialog(
     var name by remember(boundaryId) { mutableStateOf(boundaryName) }
     var width by remember(boundaryId) { mutableStateOf(boundaryWidth.toInt().toString()) }
     var height by remember(boundaryId) { mutableStateOf(boundaryHeight.toInt().toString()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.Default.CropSquare, UseCaseStrings.SYSTEM_PROPERTIES) },
-        text = {
-            Column {
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = width,
-                    onValueChange = { text -> width = text.filter { it.isDigit() } },
-                    label = { Text(CommonStrings.WIDTH) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = height,
-                    onValueChange = { text -> height = text.filter { it.isDigit() } },
-                    label = { Text(CommonStrings.HEIGHT) },
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                    singleLine = true,
-                )
-            }
+    FormDialog(
+        icon = Icons.Default.CropSquare,
+        title = UseCaseStrings.SYSTEM_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(
+                name,
+                width.toFloatOrNull()?.coerceAtLeast(100f) ?: boundaryWidth,
+                height.toFloatOrNull()?.coerceAtLeast(80f) ?: boundaryHeight,
+            )
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(
-                        name,
-                        width.toFloatOrNull()?.coerceAtLeast(100f) ?: boundaryWidth,
-                        height.toFloatOrNull()?.coerceAtLeast(80f) ?: boundaryHeight,
-                    )
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        canConfirm = name.isNotBlank(),
+    ) {
+        Column {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            AppTextField(
+                value = width,
+                onValueChange = { text -> width = text.filter { it.isDigit() } },
+                label = { Text(CommonStrings.WIDTH) },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                singleLine = true,
+            )
+            AppTextField(
+                value = height,
+                onValueChange = { text -> height = text.filter { it.isDigit() } },
+                label = { Text(CommonStrings.HEIGHT) },
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                singleLine = true,
+            )
+        }
+    }
 }

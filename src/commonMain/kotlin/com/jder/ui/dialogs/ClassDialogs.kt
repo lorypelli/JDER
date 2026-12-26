@@ -7,13 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -31,8 +27,7 @@ import com.jder.strings.ClassStrings
 import com.jder.strings.CommonStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
-import com.jder.ui.components.DialogTitle
-import com.jder.ui.components.IconLabel
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.RadioOptionList
 import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.ArrowRightAlt
@@ -52,49 +47,39 @@ fun ClassPropertiesDialog(
     var entityType by remember(entityId) { mutableStateOf(type) }
     var abstract by remember(entityId) { mutableStateOf(isAbstract) }
     var docs by remember(entityId) { mutableStateOf(documentation) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Rectangle, ClassStrings.CLASS_PROPERTIES) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppTextField(
-                    value = entityName,
-                    onValueChange = { entityName = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                Text("${CommonStrings.TYPE}:", style = MaterialTheme.typography.labelMedium)
-                RadioOptionList(ClassEntityType.entries, entityType, { entityType = it }) {
-                    it.display
-                }
-                if (entityType == ClassEntityType.CLASS) {
-                    SwitchRow(ClassStrings.CLASS_ABSTRACT, abstract) { abstract = it }
-                }
-                AppTextField(
-                    value = docs,
-                    onValueChange = { docs = it },
-                    label = { Text(CommonStrings.DOCUMENTATION) },
-                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                    maxLines = 4,
-                )
+    FormDialog(
+        icon = CustomIcons.Rectangle,
+        title = ClassStrings.CLASS_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(entityName, entityType, abstract, docs)
+        },
+        canConfirm = entityName.isNotBlank(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField(
+                value = entityName,
+                onValueChange = { entityName = it },
+                label = { Text(CommonStrings.NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            Text("${CommonStrings.TYPE}:", style = MaterialTheme.typography.labelMedium)
+            RadioOptionList(ClassEntityType.entries, entityType, { entityType = it }) {
+                it.display
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(entityName, entityType, abstract, docs)
-                    onDismiss()
-                },
-                enabled = entityName.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
+            if (entityType == ClassEntityType.CLASS) {
+                SwitchRow(ClassStrings.CLASS_ABSTRACT, abstract) { abstract = it }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            AppTextField(
+                value = docs,
+                onValueChange = { docs = it },
+                label = { Text(CommonStrings.DOCUMENTATION) },
+                modifier = Modifier.fillMaxWidth().height(100.dp),
+                maxLines = 4,
+            )
+        }
+    }
 }
 
 @Composable
@@ -116,69 +101,55 @@ fun ClassMemberDialog(
             isMethod -> ClassStrings.EDIT_METHOD
             else -> CommonStrings.EDIT_ATTRIBUTE
         }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(if (initialMember == null) Icons.Default.Add else Icons.Default.Edit, title)
+    FormDialog(
+        icon = if (initialMember == null) Icons.Default.Add else Icons.Default.Edit,
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(
+                ClassMember(
+                    id = initialMember?.id ?: newId(),
+                    name = memberName,
+                    type = memberType,
+                    visibility = visibility,
+                    isStatic = isStatic,
+                    isAbstract = isAbstract,
+                ),
+            )
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    AppTextField(
-                        value = memberName,
-                        onValueChange = { memberName = it },
-                        label = { Text(CommonStrings.NAME) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                    AppTextField(
-                        value = memberType,
-                        onValueChange = { memberType = it },
-                        label = { Text(CommonStrings.TYPE) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                }
-                Text("${ClassStrings.VISIBILITY}:", style = MaterialTheme.typography.labelMedium)
-                RadioOptionList(Visibility.entries, visibility, { visibility = it }) {
-                    "${it.symbol}  ${it.display}"
-                }
-                SwitchRow(ClassStrings.STATIC, isStatic) { isStatic = it }
-                if (isMethod) {
-                    SwitchRow(ClassStrings.METHOD_ABSTRACT, isAbstract) { isAbstract = it }
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(
-                        ClassMember(
-                            id = initialMember?.id ?: newId(),
-                            name = memberName,
-                            type = memberType,
-                            visibility = visibility,
-                            isStatic = isStatic,
-                            isAbstract = isAbstract,
-                        ),
-                    )
-                    onDismiss()
-                },
-                enabled = memberName.isNotBlank(),
+        canConfirm = memberName.isNotBlank(),
+        isNew = initialMember == null,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                IconLabel(
-                    if (initialMember == null) Icons.Default.Add else Icons.Default.Check,
-                    if (initialMember == null) CommonStrings.ADD else CommonStrings.CONFIRM,
+                AppTextField(
+                    value = memberName,
+                    onValueChange = { memberName = it },
+                    label = { Text(CommonStrings.NAME) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                )
+                AppTextField(
+                    value = memberType,
+                    onValueChange = { memberType = it },
+                    label = { Text(CommonStrings.TYPE) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
                 )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            Text("${ClassStrings.VISIBILITY}:", style = MaterialTheme.typography.labelMedium)
+            RadioOptionList(Visibility.entries, visibility, { visibility = it }) {
+                "${it.symbol}  ${it.display}"
+            }
+            SwitchRow(ClassStrings.STATIC, isStatic) { isStatic = it }
+            if (isMethod) {
+                SwitchRow(ClassStrings.METHOD_ABSTRACT, isAbstract) { isAbstract = it }
+            }
+        }
+    }
 }
 
 @Composable
@@ -197,54 +168,42 @@ fun ClassRelationPropertiesDialog(
     var sourceMulti by remember(relation.id) { mutableStateOf(relation.sourceMultiplicity) }
     var targetMulti by remember(relation.id) { mutableStateOf(relation.targetMultiplicity) }
     var label by remember(relation.id) { mutableStateOf(relation.label) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, CommonStrings.EDIT_RELATION)
+    FormDialog(
+        icon = Icons.AutoMirrored.Default.ArrowRightAlt,
+        title = CommonStrings.EDIT_RELATION,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(relType, sourceMulti, targetMulti, label)
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("${CommonStrings.TYPE}:", style = MaterialTheme.typography.labelMedium)
-                RadioOptionList(ClassRelationType.entries, relType, { relType = it }) { it.display }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppTextField(
-                        value = sourceMulti,
-                        onValueChange = { sourceMulti = it },
-                        label = { Text(ClassStrings.SOURCE_MULTIPLICITY_SHORT) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                    AppTextField(
-                        value = targetMulti,
-                        onValueChange = { targetMulti = it },
-                        label = { Text(ClassStrings.TARGET_MULTIPLICITY_SHORT) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${CommonStrings.TYPE}:", style = MaterialTheme.typography.labelMedium)
+            RadioOptionList(ClassRelationType.entries, relType, { relType = it }) { it.display }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AppTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text(CommonStrings.LABEL) },
-                    modifier = Modifier.fillMaxWidth(),
+                    value = sourceMulti,
+                    onValueChange = { sourceMulti = it },
+                    label = { Text(ClassStrings.SOURCE_MULTIPLICITY_SHORT) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                )
+                AppTextField(
+                    value = targetMulti,
+                    onValueChange = { targetMulti = it },
+                    label = { Text(ClassStrings.TARGET_MULTIPLICITY_SHORT) },
+                    modifier = Modifier.weight(1f),
                     singleLine = true,
                 )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(relType, sourceMulti, targetMulti, label)
-                    onDismiss()
-                },
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            AppTextField(
+                value = label,
+                onValueChange = { label = it },
+                label = { Text(CommonStrings.LABEL) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
+    }
 }
 
 @Composable
@@ -253,26 +212,14 @@ fun SelectClassRelationTypeDialog(
     onConfirm: (type: ClassRelationType) -> Unit,
 ) {
     var selected by remember { mutableStateOf(ClassRelationType.ASSOCIATION) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(Icons.AutoMirrored.Default.ArrowRightAlt, CommonStrings.RELATION_TYPE)
+    FormDialog(
+        icon = Icons.AutoMirrored.Default.ArrowRightAlt,
+        title = CommonStrings.RELATION_TYPE,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(selected)
         },
-        text = {
-            RadioOptionList(ClassRelationType.entries, selected, { selected = it }) { it.display }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(selected)
-                    onDismiss()
-                },
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+    ) {
+        RadioOptionList(ClassRelationType.entries, selected, { selected = it }) { it.display }
+    }
 }

@@ -18,14 +18,8 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,6 +46,8 @@ import com.jder.strings.ERStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.DropdownField
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.IconLabel
 import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.Link
@@ -65,47 +61,38 @@ fun EntityPropertiesDialog(
     var name by remember(entity.id) { mutableStateOf(entity.name) }
     var isWeak by remember(entity.id) { mutableStateOf(entity.isWeak) }
     var documentation by remember(entity.id) { mutableStateOf(entity.documentation) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Rectangle, ERStrings.ENTITY_PROPERTIES) },
-        text = {
-            Column(
+    FormDialog(
+        icon = CustomIcons.Rectangle,
+        title = ERStrings.ENTITY_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(
+                entity.copy(name = name, isWeak = isWeak, documentation = documentation),
+            )
+        },
+        canConfirm = name.isNotBlank(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                SwitchRow(ERStrings.WEAK_ENTITY, isWeak) { isWeak = it }
-                AppTextField(
-                    value = documentation,
-                    onValueChange = { documentation = it },
-                    label = { Text(CommonStrings.DOCUMENTATION) },
-                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                    maxLines = 5,
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    onConfirm(
-                        entity.copy(name = name, isWeak = isWeak, documentation = documentation),
-                    )
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+                singleLine = true,
+            )
+            SwitchRow(ERStrings.WEAK_ENTITY, isWeak) { isWeak = it }
+            AppTextField(
+                value = documentation,
+                onValueChange = { documentation = it },
+                label = { Text(CommonStrings.DOCUMENTATION) },
+                modifier = Modifier.fillMaxWidth().height(100.dp),
+                maxLines = 5,
+            )
+        }
+    }
 }
 
 @Composable
@@ -116,44 +103,35 @@ fun RelationshipPropertiesDialog(
 ) {
     var name by remember(relationship.id) { mutableStateOf(relationship.name) }
     var documentation by remember(relationship.id) { mutableStateOf(relationship.documentation) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Diamond, ERStrings.RELATIONSHIP_PROPERTIES) },
-        text = {
-            Column(
+    FormDialog(
+        icon = CustomIcons.Diamond,
+        title = ERStrings.RELATIONSHIP_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(relationship.copy(name = name, documentation = documentation))
+        },
+        canConfirm = name.isNotBlank(),
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = documentation,
-                    onValueChange = { documentation = it },
-                    label = { Text(CommonStrings.DOCUMENTATION) },
-                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                    maxLines = 5,
-                )
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    onConfirm(relationship.copy(name = name, documentation = documentation))
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+                singleLine = true,
+            )
+            AppTextField(
+                value = documentation,
+                onValueChange = { documentation = it },
+                label = { Text(CommonStrings.DOCUMENTATION) },
+                modifier = Modifier.fillMaxWidth().height(100.dp),
+                maxLines = 5,
+            )
+        }
+    }
 }
 
 @Composable
@@ -197,267 +175,187 @@ private fun AttributeDialog(
         remember(attributeId) { mutableStateOf(initialAttribute?.multiplicity ?: "") }
     var components by
         remember(attributeId) { mutableStateOf(initialAttribute?.components ?: emptyList()) }
-    var expanded by remember { mutableStateOf(false) }
     var showAddComponentDialog by remember { mutableStateOf(false) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(
-                if (initialAttribute == null) Icons.Default.Add else Icons.Default.Edit,
-                title,
-            )
+    FormDialog(
+        icon = if (initialAttribute == null) Icons.Default.Add else Icons.Default.Edit,
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            val finalIsPrimaryKey = attributeType == AttributeType.KEY || isPrimaryKey
+            val base =
+                initialAttribute
+                    ?: Attribute(
+                        id = newId(),
+                        name = name,
+                        type = attributeType,
+                    )
+            val newAttribute =
+                base.copy(
+                    name = name,
+                    type = attributeType,
+                    isPrimaryKey = finalIsPrimaryKey,
+                    components =
+                        if (attributeType == AttributeType.COMPOSITE) components else emptyList(),
+                    multiplicity =
+                        if (attributeType == AttributeType.MULTIVALUED) multiplicity else "",
+                )
+            onConfirm(newAttribute)
         },
-        text = {
-            Column(
+        canConfirm =
+            name.isNotBlank() &&
+                (attributeType != AttributeType.COMPOSITE || components.isNotEmpty()),
+        isNew = initialAttribute == null,
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                singleLine = true,
+            )
+            SwitchRow(
+                CommonStrings.PRIMARY_KEY,
+                isPrimaryKey,
+                attributeType != AttributeType.KEY,
+            ) {
+                isPrimaryKey = it
+            }
+            AnimatedVisibility(
+                visible = attributeType == AttributeType.KEY,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Text(
+                    text = ERStrings.KEY_ATTRIBUTES_HINT,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            DropdownField(
+                CommonStrings.TYPE,
+                attributeType.display,
+                AttributeType.entries,
+                { it.display },
+            ) {
+                attributeType = it
+                if (it == AttributeType.KEY) isPrimaryKey = true
+                if (it == AttributeType.COMPOSITE) isPrimaryKey = false
+            }
+            AnimatedVisibility(
+                visible = attributeType == AttributeType.MULTIVALUED,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
             ) {
                 AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
+                    value = multiplicity,
+                    onValueChange = { multiplicity = it },
+                    label = { Text(ERStrings.MULTIPLICITY_EXAMPLE) },
+                    placeholder = { Text("1..N") },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
                 )
-                SwitchRow(
-                    CommonStrings.PRIMARY_KEY,
-                    isPrimaryKey,
-                    attributeType != AttributeType.KEY,
+            }
+            AnimatedVisibility(
+                visible = attributeType == AttributeType.COMPOSITE,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    isPrimaryKey = it
-                }
-                AnimatedVisibility(
-                    visible = attributeType == AttributeType.KEY,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Text(
-                        text = ERStrings.KEY_ATTRIBUTES_HINT,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                    AppTextField(
-                        value = attributeType.display,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(CommonStrings.TYPE) },
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                        },
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(AttributeType.NORMAL.display) },
-                            onClick = {
-                                attributeType = AttributeType.NORMAL
-                                expanded = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(AttributeType.KEY.display) },
-                            onClick = {
-                                attributeType = AttributeType.KEY
-                                isPrimaryKey = true
-                                expanded = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(AttributeType.MULTIVALUED.display) },
-                            onClick = {
-                                attributeType = AttributeType.MULTIVALUED
-                                expanded = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(AttributeType.DERIVED.display) },
-                            onClick = {
-                                attributeType = AttributeType.DERIVED
-                                expanded = false
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(AttributeType.COMPOSITE.display) },
-                            onClick = {
-                                attributeType = AttributeType.COMPOSITE
-                                isPrimaryKey = false
-                                expanded = false
-                            },
-                        )
-                    }
-                }
-                AnimatedVisibility(
-                    visible = attributeType == AttributeType.MULTIVALUED,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    AppTextField(
-                        value = multiplicity,
-                        onValueChange = { multiplicity = it },
-                        label = { Text(ERStrings.MULTIPLICITY_EXAMPLE) },
-                        placeholder = { Text("1..N") },
+                    HorizontalDivider()
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                AnimatedVisibility(
-                    visible = attributeType == AttributeType.COMPOSITE,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        HorizontalDivider()
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Text(
-                                "${ERStrings.COMPONENTS} (${components.size})",
-                                style = MaterialTheme.typography.titleSmall,
-                            )
-                            IconButton(onClick = { showAddComponentDialog = true }) {
-                                Icon(Icons.Default.Add, ERStrings.ADD_COMPONENT)
-                            }
+                        Text(
+                            "${ERStrings.COMPONENTS} (${components.size})",
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        IconButton(onClick = { showAddComponentDialog = true }) {
+                            Icon(Icons.Default.Add, ERStrings.ADD_COMPONENT)
                         }
-                        if (components.isNotEmpty()) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                components.forEach { (id, name) ->
-                                    Card(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors =
-                                            CardDefaults.cardColors(
-                                                containerColor =
-                                                    MaterialTheme.colorScheme.secondaryContainer,
-                                            ),
+                    }
+                    if (components.isNotEmpty()) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                        ) {
+                            components.forEach { (id, name) ->
+                                Card(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    colors =
+                                        CardDefaults.cardColors(
+                                            containerColor =
+                                                MaterialTheme.colorScheme.secondaryContainer,
+                                        ),
+                                ) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().padding(8.dp),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                        verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(8.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically,
+                                        Text(name, style = MaterialTheme.typography.bodyMedium)
+                                        IconButton(
+                                            onClick = {
+                                                components = components.filter { it.id != id }
+                                            },
                                         ) {
-                                            Text(name, style = MaterialTheme.typography.bodyMedium)
-                                            IconButton(
-                                                onClick = {
-                                                    components = components.filter { it.id != id }
-                                                },
-                                            ) {
-                                                Icon(
-                                                    Icons.Default.Delete,
-                                                    ERStrings.REMOVE_COMPONENT,
-                                                    tint = MaterialTheme.colorScheme.error,
-                                                )
-                                            }
+                                            Icon(
+                                                Icons.Default.Delete,
+                                                ERStrings.REMOVE_COMPONENT,
+                                                tint = MaterialTheme.colorScheme.error,
+                                            )
                                         }
                                     }
                                 }
                             }
-                        } else {
-                            Text(
-                                ERStrings.NO_COMPONENTS,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(vertical = 8.dp),
-                            )
                         }
+                    } else {
+                        Text(
+                            ERStrings.NO_COMPONENTS,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 8.dp),
+                        )
                     }
                 }
             }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    if (name.isNotBlank()) {
-                        val finalIsPrimaryKey = attributeType == AttributeType.KEY || isPrimaryKey
-                        val base =
-                            initialAttribute
-                                ?: Attribute(
-                                    id = newId(),
-                                    name = name,
-                                    type = attributeType,
-                                )
-                        val newAttribute =
-                            base.copy(
-                                name = name,
-                                type = attributeType,
-                                isPrimaryKey = finalIsPrimaryKey,
-                                components =
-                                    if (attributeType == AttributeType.COMPOSITE) components
-                                    else emptyList(),
-                                multiplicity =
-                                    if (attributeType == AttributeType.MULTIVALUED) multiplicity
-                                    else "",
-                            )
-                        onConfirm(newAttribute)
-                    }
-                },
-                enabled =
-                    name.isNotBlank() &&
-                        (attributeType != AttributeType.COMPOSITE || components.isNotEmpty()),
-            ) {
-                IconLabel(
-                    if (initialAttribute != null) Icons.Default.Check else Icons.Default.Add,
-                    if (initialAttribute != null) CommonStrings.CONFIRM else CommonStrings.ADD,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        }
+    }
     if (showAddComponentDialog) {
         var componentName by remember { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { showAddComponentDialog = false },
-            title = { DialogTitle(Icons.Default.Add, ERStrings.ADD_COMPONENT) },
-            text = {
-                AppTextField(
-                    value = componentName,
-                    onValueChange = { componentName = it },
-                    label = { Text(ERStrings.COMPONENT_NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
+        FormDialog(
+            icon = Icons.Default.Add,
+            title = ERStrings.ADD_COMPONENT,
+            onDismiss = { showAddComponentDialog = false },
+            onConfirm = {
+                val newComponent =
+                    Attribute(
+                        id = newId(),
+                        name = componentName,
+                        type = AttributeType.NORMAL,
+                        isPrimaryKey = false,
+                        components = emptyList(),
+                    )
+                components = components + newComponent
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (componentName.isNotBlank()) {
-                            val newComponent =
-                                Attribute(
-                                    id = newId(),
-                                    name = componentName,
-                                    type = AttributeType.NORMAL,
-                                    isPrimaryKey = false,
-                                    components = emptyList(),
-                                )
-                            components = components + newComponent
-                            showAddComponentDialog = false
-                        }
-                    },
-                    enabled = componentName.isNotBlank(),
-                ) {
-                    IconLabel(Icons.Default.Add, CommonStrings.ADD)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showAddComponentDialog = false }) {
-                    IconLabel(Icons.Default.Close, CommonStrings.CANCEL)
-                }
-            },
-        )
+            canConfirm = componentName.isNotBlank(),
+            isNew = true,
+        ) {
+            AppTextField(
+                value = componentName,
+                onValueChange = { componentName = it },
+                label = { Text(ERStrings.COMPONENT_NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+        }
     }
 }
 
@@ -509,8 +407,6 @@ private fun ConnectionDialog(
         mutableStateOf(initial?.cardinality ?: Cardinality.ONE)
     }
     var role by remember { mutableStateOf(initial?.role.orEmpty()) }
-    var expandedEntity by remember { mutableStateOf(false) }
-    var expandedCardinality by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { DialogTitle(Icons.Default.Link, title) },
@@ -522,69 +418,21 @@ private fun ConnectionDialog(
                 if (entities.isEmpty()) {
                     Text(text = emptyMessage, modifier = Modifier.fillMaxWidth())
                 } else {
-                    ExposedDropdownMenuBox(
-                        expanded = expandedEntity,
-                        onExpandedChange = { expandedEntity = it },
+                    DropdownField(
+                        ERStrings.ENTITY,
+                        selectedEntity?.name ?: "",
+                        entities,
+                        { it.name },
                     ) {
-                        AppTextField(
-                            value = selectedEntity?.name ?: "",
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(ERStrings.ENTITY) },
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedEntity)
-                            },
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        )
-                        ExposedDropdownMenu(
-                            expanded = expandedEntity,
-                            onDismissRequest = { expandedEntity = false },
-                        ) {
-                            entities.forEach {
-                                DropdownMenuItem(
-                                    text = { Text(it.name) },
-                                    onClick = {
-                                        selectedEntity = it
-                                        expandedEntity = false
-                                    },
-                                )
-                            }
-                        }
+                        selectedEntity = it
                     }
-                    ExposedDropdownMenuBox(
-                        expanded = expandedCardinality,
-                        onExpandedChange = { expandedCardinality = it },
+                    DropdownField(
+                        ERStrings.CARDINALITY,
+                        selectedCardinality.display,
+                        Cardinality.entries,
+                        { it.display },
                     ) {
-                        AppTextField(
-                            value = selectedCardinality.display,
-                            onValueChange = {},
-                            readOnly = true,
-                            label = { Text(ERStrings.CARDINALITY) },
-                            trailingIcon = {
-                                ExposedDropdownMenuDefaults.TrailingIcon(
-                                    expanded = expandedCardinality,
-                                )
-                            },
-                            modifier =
-                                Modifier.fillMaxWidth()
-                                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                        )
-                        ExposedDropdownMenu(
-                            expanded = expandedCardinality,
-                            onDismissRequest = { expandedCardinality = false },
-                        ) {
-                            Cardinality.entries.forEach {
-                                DropdownMenuItem(
-                                    text = { Text(it.display) },
-                                    onClick = {
-                                        selectedCardinality = it
-                                        expandedCardinality = false
-                                    },
-                                )
-                            }
-                        }
+                        selectedCardinality = it
                     }
                     AppTextField(
                         value = role,
@@ -598,7 +446,7 @@ private fun ConnectionDialog(
         },
         confirmButton = {
             if (entities.isNotEmpty()) {
-                Button(
+                TextButton(
                     onClick = {
                         selectedEntity?.let {
                             onConfirm(Connection(it.id, selectedCardinality, role.trim()))

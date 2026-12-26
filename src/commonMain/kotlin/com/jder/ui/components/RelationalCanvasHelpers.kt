@@ -172,18 +172,10 @@ internal fun handleRelationalTap(
         }
         RelationalToolMode.FOREIGN_KEY -> {
             val clicked = state.diagram.tables.lastOrNull { it.bounds().contains(offset) }?.id
-            if (clicked != null) {
-                val pending = state.pendingForeignKeySourceId
-                when {
-                    pending == null -> state.pendingForeignKeySourceId = clicked
-                    pending != clicked -> {
-                        onForeignKeyCreateRequest(pending, clicked)
-                        state.pendingForeignKeySourceId = null
-                    }
-                    else -> state.pendingForeignKeySourceId = null
-                }
-            } else {
-                state.pendingForeignKeySourceId = null
+            val source = state.pendingForeignKeySourceId
+            state.pendingForeignKeySourceId = if (source == null) clicked else null
+            if (source != null && clicked != null && source != clicked) {
+                onForeignKeyCreateRequest(source, clicked)
             }
         }
         RelationalToolMode.NOTE -> {

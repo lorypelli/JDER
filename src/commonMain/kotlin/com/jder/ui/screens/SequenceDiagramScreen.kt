@@ -220,7 +220,6 @@ fun SequenceDiagramScreen(
                     state.updateLifeline(lifeline.id) {
                         it.copy(name = newName, type = newType, documentation = newDoc)
                     }
-                    showLifelineDialog = false
                     Toasts.success(SequenceStrings.LIFELINE_UPDATED)
                 },
             )
@@ -233,7 +232,6 @@ fun SequenceDiagramScreen(
                 onDismiss = { showMessageDialog = false },
                 onConfirm = { newLabel, newType ->
                     state.updateMessage(message.id) { it.copy(label = newLabel, type = newType) }
-                    showMessageDialog = false
                     Toasts.success(SequenceStrings.MESSAGE_UPDATED)
                 },
             )
@@ -254,27 +252,19 @@ fun SequenceDiagramScreen(
                             height = newHeight,
                         )
                     }
-                    showFragmentDialog = false
                     Toasts.success(SequenceStrings.FRAGMENT_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     pendingMessage?.let { (source, targetId) ->
         CreateSequenceMessageDialog(
@@ -283,7 +273,6 @@ fun SequenceDiagramScreen(
             onConfirm = { label, type ->
                 state.addMessage(source.lifelineId, targetId, source.y, label, type)
                 Toasts.success(SequenceStrings.MESSAGE_CREATED)
-                pendingMessage = null
             },
         )
     }

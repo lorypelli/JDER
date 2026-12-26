@@ -145,18 +145,10 @@ internal fun handleClassDiagramTap(
         }
         ClassToolMode.RELATION -> {
             val clicked = state.diagram.classes.lastOrNull { isPointInClassEntity(offset, it) }?.id
-            if (clicked != null) {
-                val pending = state.pendingRelationSourceId
-                when {
-                    pending == null -> state.pendingRelationSourceId = clicked
-                    pending != clicked -> {
-                        onRelationCreateRequest(pending, clicked)
-                        state.pendingRelationSourceId = null
-                    }
-                    else -> state.pendingRelationSourceId = null
-                }
-            } else {
-                state.pendingRelationSourceId = null
+            val source = state.pendingRelationSourceId
+            state.pendingRelationSourceId = if (source == null) clicked else null
+            if (source != null && clicked != null && source != clicked) {
+                onRelationCreateRequest(source, clicked)
             }
         }
         ClassToolMode.NOTE -> {

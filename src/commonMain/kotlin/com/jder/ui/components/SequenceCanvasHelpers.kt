@@ -10,6 +10,7 @@ import com.jder.domain.model.SequenceFragmentType
 import com.jder.domain.model.SequenceLifelineType
 import com.jder.domain.model.SequenceOperand
 import com.jder.domain.model.SequenceToolMode
+import com.jder.domain.model.updated
 import com.jder.strings.CommonStrings
 import com.jder.strings.SequenceStrings
 import com.jder.strings.UseCaseStrings
@@ -210,15 +211,10 @@ internal fun handleSequenceDrag(
             state.updateFragmentWithoutSave(element.id) { fragment ->
                 fragment.copy(
                     operands =
-                        fragment.operands.map {
-                            if (it.id == element.operandId) {
-                                it.copy(
-                                    offset =
-                                        (it.offset + delta.y).coerceIn(fragment.operandRange()),
-                                )
-                            } else {
-                                it
-                            }
+                        fragment.operands.updated(element.operandId) {
+                            it.copy(
+                                offset = (it.offset + delta.y).coerceIn(fragment.operandRange()),
+                            )
                         },
                 )
             }

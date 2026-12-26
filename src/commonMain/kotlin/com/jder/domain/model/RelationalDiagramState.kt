@@ -18,6 +18,9 @@ class RelationalDiagramState :
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(RelationalToolMode.SELECT)
     var pendingForeignKeySourceId by mutableStateOf<String?>(null)
 
@@ -84,28 +87,28 @@ class RelationalDiagramState :
     }
 
     fun updateTable(tableId: String, update: (RelationalTable) -> RelationalTable) {
-        edit { d -> d.copy(tables = d.tables.map { if (it.id == tableId) update(it) else it }) }
+        edit { d -> d.copy(tables = d.tables.updated(tableId, update)) }
     }
 
     fun updateTableWithoutSave(tableId: String, update: (RelationalTable) -> RelationalTable) {
         editWithoutSave { d ->
-            d.copy(tables = d.tables.map { if (it.id == tableId) update(it) else it })
+            d.copy(tables = d.tables.updated(tableId, update))
         }
     }
 
     fun updateColumn(tableId: String, column: RelationalColumn) {
         updateTable(tableId) { table ->
-            table.copy(columns = table.columns.map { if (it.id == column.id) column else it })
+            table.copy(columns = table.columns.updated(column.id) { column })
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 
@@ -141,10 +144,7 @@ class RelationalDiagramState :
                 tables =
                     d.tables.map { table ->
                         table.copy(
-                            columns =
-                                table.columns.map {
-                                    if (it.id == columnId) it.copy(reference = null) else it
-                                },
+                            columns = table.columns.updated(columnId) { it.copy(reference = null) },
                         )
                     },
             )

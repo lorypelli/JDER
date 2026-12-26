@@ -128,18 +128,10 @@ internal fun handleUseCaseTap(
         }
         UseCaseToolMode.RELATION -> {
             val clickedId = findClickedActorOrUseCase(offset, state)
-            if (clickedId != null) {
-                val pending = state.pendingRelationSourceId
-                when {
-                    pending == null -> state.pendingRelationSourceId = clickedId
-                    pending != clickedId -> {
-                        onRelationCreateRequest(pending, clickedId)
-                        state.pendingRelationSourceId = null
-                    }
-                    else -> state.pendingRelationSourceId = null
-                }
-            } else {
-                state.pendingRelationSourceId = null
+            val source = state.pendingRelationSourceId
+            state.pendingRelationSourceId = if (source == null) clickedId else null
+            if (source != null && clickedId != null && source != clickedId) {
+                onRelationCreateRequest(source, clickedId)
             }
         }
         UseCaseToolMode.NOTE -> {

@@ -26,6 +26,9 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(ERToolMode.SELECT)
 
     override val diagramName: String
@@ -102,21 +105,20 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
 
     fun updateEntity(entityId: String, update: (Entity) -> Entity) {
         edit { d ->
-            d.copy(entities = d.entities.map { if (it.id == entityId) update(it) else it })
+            d.copy(entities = d.entities.updated(entityId, update))
         }
     }
 
     fun updateEntityWithoutSave(entityId: String, update: (Entity) -> Entity) {
         editWithoutSave { d ->
-            d.copy(entities = d.entities.map { if (it.id == entityId) update(it) else it })
+            d.copy(entities = d.entities.updated(entityId, update))
         }
     }
 
     fun updateRelationship(relationshipId: String, update: (Relationship) -> Relationship) {
         edit { d ->
             d.copy(
-                relationships =
-                    d.relationships.map { if (it.id == relationshipId) update(it) else it },
+                relationships = d.relationships.updated(relationshipId, update),
             )
         }
     }
@@ -127,19 +129,18 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     ) {
         editWithoutSave { d ->
             d.copy(
-                relationships =
-                    d.relationships.map { if (it.id == relationshipId) update(it) else it },
+                relationships = d.relationships.updated(relationshipId, update),
             )
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 
@@ -198,8 +199,7 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     fun updateAttributeInEntity(entityId: String, attributeId: String, newAttribute: Attribute) {
         updateEntity(entityId) { entity ->
             entity.copy(
-                attributes =
-                    entity.attributes.map { if (it.id == attributeId) newAttribute else it },
+                attributes = entity.attributes.updated(attributeId) { newAttribute },
             )
         }
     }
@@ -211,8 +211,7 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     ) {
         updateRelationship(relationshipId) { relationship ->
             relationship.copy(
-                attributes =
-                    relationship.attributes.map { if (it.id == attributeId) newAttribute else it },
+                attributes = relationship.attributes.updated(attributeId) { newAttribute },
             )
         }
     }

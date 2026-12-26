@@ -20,6 +20,9 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(StateMachineToolMode.SELECT)
     var pendingTransitionSourceId by mutableStateOf<String?>(null)
     var simulationInput by mutableStateOf("")
@@ -123,12 +126,8 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
         edit { d ->
             d.copy(
                 states =
-                    d.states.map {
-                        if (it.id == stateId) {
-                            it.copy(name = name.trim(), output = output.trim(), isFinal = isFinal)
-                        } else {
-                            it
-                        }
+                    d.states.updated(stateId) {
+                        it.copy(name = name.trim(), output = output.trim(), isFinal = isFinal)
                     },
                 initialStateId =
                     when {
@@ -142,14 +141,14 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
 
     fun updateStateWithoutSave(stateId: String, update: (MachineState) -> MachineState) {
         editWithoutSave { d ->
-            d.copy(states = d.states.map { if (it.id == stateId) update(it) else it })
+            d.copy(states = d.states.updated(stateId, update))
         }
     }
 
     fun updateTransition(transitionId: String, update: (MachineTransition) -> MachineTransition) {
         edit { d ->
             d.copy(
-                transitions = d.transitions.map { if (it.id == transitionId) update(it) else it },
+                transitions = d.transitions.updated(transitionId, update),
             )
         }
     }
@@ -205,18 +204,18 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
         if (current.isFinal == isFinal) return
         edit { d ->
             d.copy(
-                states = d.states.map { if (it.id == stateId) it.copy(isFinal = isFinal) else it },
+                states = d.states.updated(stateId) { it.copy(isFinal = isFinal) },
             )
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 

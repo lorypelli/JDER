@@ -57,14 +57,14 @@ enum class LogicComponentType {
 
 @Serializable
 data class LogicComponent(
-    val id: String,
+    override val id: String,
     val type: LogicComponentType,
     val x: Float,
     val y: Float,
     val label: String = "",
     val inputCount: Int = MIN_GATE_INPUTS,
     val value: Boolean = false,
-) {
+) : Identified {
     val inputPinCount: Int
         get() =
             when {

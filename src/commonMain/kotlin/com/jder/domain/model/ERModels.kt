@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Entity(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
@@ -14,11 +14,11 @@ data class Entity(
     val attributes: List<Attribute> = emptyList(),
     val documentation: String = "",
     val isWeak: Boolean = false,
-)
+) : Identified
 
 @Serializable
 data class Relationship(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
@@ -27,7 +27,7 @@ data class Relationship(
     val attributes: List<Attribute> = emptyList(),
     val connections: List<Connection> = emptyList(),
     val documentation: String = "",
-)
+) : Identified
 
 fun Relationship.isManyToMany(): Boolean =
     connections.size == 2 && connections.all { it.cardinality.isMany }
@@ -54,7 +54,7 @@ enum class Cardinality(val display: String) {
 
 @Serializable
 data class Attribute(
-    val id: String,
+    override val id: String,
     val name: String,
     val type: AttributeType,
     val x: Float = 0f,
@@ -62,7 +62,7 @@ data class Attribute(
     val isPrimaryKey: Boolean = false,
     val components: List<Attribute> = emptyList(),
     val multiplicity: String = "",
-)
+) : Identified
 
 @Serializable
 enum class AttributeType {
@@ -85,13 +85,13 @@ enum class AttributeType {
 
 @Serializable
 data class Note(
-    val id: String,
+    override val id: String,
     val text: String,
     val x: Float,
     val y: Float,
     val width: Float = 240f,
     val height: Float = 180f,
-)
+) : Identified
 
 @Serializable
 data class ERDiagram(

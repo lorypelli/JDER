@@ -47,11 +47,7 @@ fun StateMachinePropertiesPanel(
         state.transition(state.selectedTransitionId)?.let {
             MachineTransitionContent(it, state, onEditTransition)
         }
-        state.selectedNoteId?.let { selId ->
-            state.diagram.notes
-                .find { it.id == selId }
-                ?.let { NotePropertiesContent(it, onEditNote) }
-        }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
     }
 }
 

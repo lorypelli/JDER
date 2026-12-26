@@ -262,27 +262,19 @@ fun LogicDiagramScreen(
                     state.updateComponent(component.id) {
                         it.copy(label = label, type = type, inputCount = inputCount, value = value)
                     }
-                    showComponentDialog = false
                     Toasts.success(LogicStrings.COMPONENT_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     if (showTruthTable) {
         TruthTableDialog(diagram = state.diagram, onDismiss = { showTruthTable = false })

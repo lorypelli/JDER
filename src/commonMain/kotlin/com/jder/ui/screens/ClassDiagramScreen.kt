@@ -211,7 +211,6 @@ fun ClassDiagramScreen(
                             documentation = newDoc,
                         )
                     }
-                    showClassDialog = false
                     Toasts.success(ClassStrings.CLASS_UPDATED)
                 },
             )
@@ -231,27 +230,19 @@ fun ClassDiagramScreen(
                             label = lbl,
                         )
                     }
-                    showRelationDialog = false
                     Toasts.success(CommonStrings.RELATION_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     memberToEdit?.let { member ->
         state.selectedClassId?.let { classId ->
@@ -261,7 +252,6 @@ fun ClassDiagramScreen(
                 onDismiss = { memberToEdit = null },
                 onConfirm = {
                     state.updateMemberInClass(classId, it)
-                    memberToEdit = null
                     Toasts.success(ClassStrings.MEMBER_UPDATED)
                 },
             )
@@ -274,7 +264,6 @@ fun ClassDiagramScreen(
                 onDismiss = { showAddAttributeDialog = false },
                 onConfirm = {
                     state.addMemberToClass(classId, it, isMethod = false)
-                    showAddAttributeDialog = false
                     Toasts.success(CommonStrings.ATTRIBUTE_ADDED)
                 },
             )
@@ -287,7 +276,6 @@ fun ClassDiagramScreen(
                 onDismiss = { showAddMethodDialog = false },
                 onConfirm = {
                     state.addMemberToClass(classId, it, isMethod = true)
-                    showAddMethodDialog = false
                     Toasts.success(ClassStrings.METHOD_ADDED)
                 },
             )
@@ -299,7 +287,6 @@ fun ClassDiagramScreen(
             onConfirm = {
                 state.addRelation(sourceId, targetId, it)
                 Toasts.success(CommonStrings.RELATION_CREATED)
-                pendingRelation = null
             },
         )
     }

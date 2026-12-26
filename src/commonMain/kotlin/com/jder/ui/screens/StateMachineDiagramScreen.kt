@@ -258,7 +258,6 @@ fun StateMachineDiagramScreen(
                 onDismiss = { showStateDialog = false },
                 onConfirm = { name, output, isInitial, isFinal ->
                     state.updateState(machineState.id, name, output, isInitial, isFinal)
-                    showStateDialog = false
                     Toasts.success(StateMachineStrings.STATE_UPDATED)
                 },
             )
@@ -277,7 +276,6 @@ fun StateMachineDiagramScreen(
                 onDismiss = { editedTransitionId = null },
                 onConfirm = { newInput, newOutput ->
                     state.updateTransition(id) { it.copy(input = newInput, output = newOutput) }
-                    editedTransitionId = null
                     Toasts.success(StateMachineStrings.TRANSITION_UPDATED)
                 },
             )
@@ -295,26 +293,18 @@ fun StateMachineDiagramScreen(
             onDismiss = { pendingTransition = null },
             onConfirm = { input, output ->
                 state.addTransition(sourceId, targetId, input, output)
-                pendingTransition = null
                 Toasts.success(StateMachineStrings.TRANSITION_CREATED)
             },
         )
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     if (showTransitionTable) {
         TransitionTableDialog(

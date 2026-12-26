@@ -7,18 +7,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,8 +25,8 @@ import com.jder.strings.CommonStrings
 import com.jder.strings.RelationalStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
-import com.jder.ui.components.DialogTitle
-import com.jder.ui.components.IconLabel
+import com.jder.ui.components.DropdownField
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.Key
 
@@ -53,53 +44,43 @@ fun TablePropertiesDialog(
     var name by remember(tableId) { mutableStateOf(tableName) }
     var width by remember(tableId) { mutableStateOf(tableWidth.toInt().toString()) }
     var documentation by remember(tableId) { mutableStateOf(tableDocumentation) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Table, RelationalStrings.TABLE_PROPERTIES) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = width,
-                    onValueChange = { text -> width = text.filter { it.isDigit() } },
-                    label = { Text(CommonStrings.WIDTH) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                AppTextField(
-                    value = documentation,
-                    onValueChange = { documentation = it },
-                    label = { Text(CommonStrings.DOCUMENTATION) },
-                    modifier = Modifier.fillMaxWidth().height(100.dp),
-                    maxLines = 4,
-                )
-            }
+    FormDialog(
+        icon = CustomIcons.Table,
+        title = RelationalStrings.TABLE_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(
+                name.trim(),
+                width.toFloatOrNull()?.coerceAtLeast(140f) ?: tableWidth,
+                documentation,
+            )
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(
-                        name.trim(),
-                        width.toFloatOrNull()?.coerceAtLeast(140f) ?: tableWidth,
-                        documentation,
-                    )
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        canConfirm = name.isNotBlank(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            AppTextField(
+                value = width,
+                onValueChange = { text -> width = text.filter { it.isDigit() } },
+                label = { Text(CommonStrings.WIDTH) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            AppTextField(
+                value = documentation,
+                onValueChange = { documentation = it },
+                label = { Text(CommonStrings.DOCUMENTATION) },
+                modifier = Modifier.fillMaxWidth().height(100.dp),
+                maxLines = 4,
+            )
+        }
+    }
 }
 
 @Composable
@@ -148,7 +129,6 @@ private fun ColumnDialog(
     var isNullable by remember(columnId) { mutableStateOf(initialColumn?.isNullable ?: false) }
     var isUnique by remember(columnId) { mutableStateOf(initialColumn?.isUnique ?: false) }
     var reference by remember(columnId) { mutableStateOf(initialColumn?.reference) }
-    var expanded by remember { mutableStateOf(false) }
     val options = tables.flatMap { table ->
         table.columns
             .filter {
@@ -162,116 +142,75 @@ private fun ColumnDialog(
             }
     }
     val selectedOption = options.find { it.reference == reference }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(if (initialColumn == null) Icons.Default.Add else Icons.Default.Edit, title)
+    FormDialog(
+        icon = if (initialColumn == null) Icons.Default.Add else Icons.Default.Edit,
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(
+                RelationalColumn(
+                    id = initialColumn?.id ?: newId(),
+                    name = name.trim(),
+                    type = type.trim(),
+                    isPrimaryKey = isPrimaryKey,
+                    isNullable = isNullable && !isPrimaryKey,
+                    isUnique = isUnique && !isPrimaryKey,
+                    reference = selectedOption?.reference,
+                ),
+            )
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    AppTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text(CommonStrings.NAME) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                    AppTextField(
-                        value = type,
-                        onValueChange = { type = it },
-                        label = { Text(CommonStrings.TYPE) },
-                        placeholder = { Text(CommonStrings.example("INT")) },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                    )
-                }
-                SwitchRow(CommonStrings.PRIMARY_KEY, isPrimaryKey) { isPrimaryKey = it }
-                SwitchRow(RelationalStrings.NULLABLE, isNullable && !isPrimaryKey, !isPrimaryKey) {
-                    isNullable = it
-                }
-                SwitchRow(
-                    RelationalStrings.UNIQUE_VALUE,
-                    isUnique && !isPrimaryKey,
-                    !isPrimaryKey,
-                ) {
-                    isUnique = it
-                }
-                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                    AppTextField(
-                        value = selectedOption?.label ?: RelationalStrings.NO_REFERENCE,
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(RelationalStrings.FOREIGN_KEY_TARGET) },
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                        },
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        DropdownMenuItem(
-                            text = { Text(RelationalStrings.NO_REFERENCE) },
-                            onClick = {
-                                reference = null
-                                expanded = false
-                            },
-                        )
-                        options.forEach { [optionReference, label] ->
-                            DropdownMenuItem(
-                                text = { Text(label) },
-                                onClick = {
-                                    reference = optionReference
-                                    expanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-                if (options.isEmpty()) {
-                    Text(
-                        RelationalStrings.FOREIGN_KEY_REQUIREMENT,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(
-                        RelationalColumn(
-                            id = initialColumn?.id ?: newId(),
-                            name = name.trim(),
-                            type = type.trim(),
-                            isPrimaryKey = isPrimaryKey,
-                            isNullable = isNullable && !isPrimaryKey,
-                            isUnique = isUnique && !isPrimaryKey,
-                            reference = selectedOption?.reference,
-                        ),
-                    )
-                    onDismiss()
-                },
-                enabled = name.isNotBlank(),
+        canConfirm = name.isNotBlank(),
+        isNew = initialColumn == null,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                IconLabel(
-                    if (initialColumn != null) Icons.Default.Check else Icons.Default.Add,
-                    if (initialColumn != null) CommonStrings.CONFIRM else CommonStrings.ADD,
+                AppTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(CommonStrings.NAME) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
+                )
+                AppTextField(
+                    value = type,
+                    onValueChange = { type = it },
+                    label = { Text(CommonStrings.TYPE) },
+                    placeholder = { Text(CommonStrings.example("INT")) },
+                    modifier = Modifier.weight(1f),
+                    singleLine = true,
                 )
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            SwitchRow(CommonStrings.PRIMARY_KEY, isPrimaryKey) { isPrimaryKey = it }
+            SwitchRow(RelationalStrings.NULLABLE, isNullable && !isPrimaryKey, !isPrimaryKey) {
+                isNullable = it
+            }
+            SwitchRow(
+                RelationalStrings.UNIQUE_VALUE,
+                isUnique && !isPrimaryKey,
+                !isPrimaryKey,
+            ) {
+                isUnique = it
+            }
+            DropdownField(
+                label = RelationalStrings.FOREIGN_KEY_TARGET,
+                value = selectedOption?.label ?: RelationalStrings.NO_REFERENCE,
+                options = listOf(null) + options,
+                optionLabel = { it?.label ?: RelationalStrings.NO_REFERENCE },
+            ) {
+                reference = it?.reference
+            }
+            if (options.isEmpty()) {
+                Text(
+                    RelationalStrings.FOREIGN_KEY_REQUIREMENT,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
 }
 
 @Composable
@@ -285,7 +224,6 @@ fun ForeignKeyDialog(
     var targetId by remember { mutableStateOf(initialTargetId) }
     var isPartOfPrimaryKey by remember { mutableStateOf(false) }
     var isNullable by remember { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
     val target = tables.find { it.id == targetId }
     val keyColumns = target?.primaryKey.orEmpty()
     var columnNames by
@@ -300,107 +238,77 @@ fun ForeignKeyDialog(
                     .orEmpty(),
             )
         }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(Icons.Default.Key, RelationalStrings.NEW_FOREIGN_KEY) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "${CommonStrings.FROM}: ${sourceTable.name}",
-                    style = MaterialTheme.typography.bodyMedium,
+    FormDialog(
+        icon = Icons.Default.Key,
+        title = RelationalStrings.NEW_FOREIGN_KEY,
+        onDismiss = onDismiss,
+        onConfirm = {
+            target?.let { (id) ->
+                onConfirm(
+                    keyColumns.map { (val keyId = id, val type) ->
+                        RelationalColumn(
+                            id = newId(),
+                            name = columnNames[keyId].orEmpty().trim(),
+                            type = type,
+                            isPrimaryKey = isPartOfPrimaryKey,
+                            isNullable = isNullable && !isPartOfPrimaryKey,
+                            reference = RelationalReference(id, keyId),
+                        )
+                    },
                 )
-                ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-                    AppTextField(
-                        value = target?.name ?: "",
-                        onValueChange = {},
-                        readOnly = true,
-                        label = { Text(RelationalStrings.REFERENCED_TABLE) },
-                        trailingIcon = {
-                            ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
-                        },
-                        modifier =
-                            Modifier.fillMaxWidth()
-                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    )
-                    ExposedDropdownMenu(
-                        expanded = expanded,
-                        onDismissRequest = { expanded = false },
-                    ) {
-                        tables.forEach { (id, name) ->
-                            DropdownMenuItem(
-                                text = { Text(name) },
-                                onClick = {
-                                    targetId = id
-                                    expanded = false
-                                },
-                            )
-                        }
-                    }
-                }
-                target?.let { referenced ->
-                    if (keyColumns.isEmpty()) {
-                        Text(
-                            RelationalStrings.tableWithoutPrimaryKey(referenced.name),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-                    keyColumns.forEach { (id, name) ->
-                        AppTextField(
-                            value = columnNames[id].orEmpty(),
-                            onValueChange = { columnNames = columnNames + (id to it) },
-                            label = {
-                                Text(RelationalStrings.columnFor("${referenced.name}.${name}"))
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-                    }
-                }
-                if (keyColumns.isNotEmpty()) {
-                    SwitchRow(RelationalStrings.PART_OF_PRIMARY_KEY, isPartOfPrimaryKey) {
-                        isPartOfPrimaryKey = it
-                    }
-                    SwitchRow(
-                        RelationalStrings.NULLABLE,
-                        isNullable && !isPartOfPrimaryKey,
-                        !isPartOfPrimaryKey,
-                    ) {
-                        isNullable = it
-                    }
-                }
             }
         },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    target?.let { (id) ->
-                        onConfirm(
-                            keyColumns.map { (val keyId = id, val type) ->
-                                RelationalColumn(
-                                    id = newId(),
-                                    name = columnNames[keyId].orEmpty().trim(),
-                                    type = type,
-                                    isPrimaryKey = isPartOfPrimaryKey,
-                                    isNullable = isNullable && !isPartOfPrimaryKey,
-                                    reference = RelationalReference(id, keyId),
-                                )
-                            },
-                        )
-                    }
-                    onDismiss()
-                },
-                enabled =
-                    keyColumns.isNotEmpty() &&
-                        keyColumns.all { columnNames[it.id].orEmpty().isNotBlank() },
+        canConfirm =
+            keyColumns.isNotEmpty() && keyColumns.all { columnNames[it.id].orEmpty().isNotBlank() },
+        isNew = true,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                "${CommonStrings.FROM}: ${sourceTable.name}",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            DropdownField(
+                RelationalStrings.REFERENCED_TABLE,
+                target?.name ?: "",
+                tables,
+                { it.name },
             ) {
-                IconLabel(Icons.Default.Add, CommonStrings.ADD)
+                targetId = it.id
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            target?.let { referenced ->
+                if (keyColumns.isEmpty()) {
+                    Text(
+                        RelationalStrings.tableWithoutPrimaryKey(referenced.name),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                keyColumns.forEach { (id, name) ->
+                    AppTextField(
+                        value = columnNames[id].orEmpty(),
+                        onValueChange = { columnNames = columnNames + (id to it) },
+                        label = {
+                            Text(RelationalStrings.columnFor("${referenced.name}.${name}"))
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                }
+            }
+            if (keyColumns.isNotEmpty()) {
+                SwitchRow(RelationalStrings.PART_OF_PRIMARY_KEY, isPartOfPrimaryKey) {
+                    isPartOfPrimaryKey = it
+                }
+                SwitchRow(
+                    RelationalStrings.NULLABLE,
+                    isNullable && !isPartOfPrimaryKey,
+                    !isPartOfPrimaryKey,
+                ) {
+                    isNullable = it
+                }
+            }
+        }
+    }
 }
 
 private fun defaultForeignKeyName(

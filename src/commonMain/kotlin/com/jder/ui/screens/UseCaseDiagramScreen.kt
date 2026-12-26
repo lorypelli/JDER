@@ -187,7 +187,6 @@ fun UseCaseDiagramScreen(
                 onDismiss = { showActorDialog = false },
                 onConfirm = { newName ->
                     state.updateActor(id) { it.copy(name = newName) }
-                    showActorDialog = false
                     Toasts.success(UseCaseStrings.ACTOR_UPDATED)
                 },
             )
@@ -204,7 +203,6 @@ fun UseCaseDiagramScreen(
                     state.updateUseCase(useCase.id) {
                         it.copy(name = newName, documentation = newDoc)
                     }
-                    showUseCaseDialog = false
                     Toasts.success(UseCaseStrings.USE_CASE_UPDATED)
                 },
             )
@@ -217,27 +215,19 @@ fun UseCaseDiagramScreen(
                 onDismiss = { showRelationDialog = false },
                 onConfirm = { newType ->
                     state.updateRelation(relation.id) { it.copy(type = newType) }
-                    showRelationDialog = false
                     Toasts.success(CommonStrings.RELATION_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     if (showSystemBoundaryDialog) {
         state.systemBoundary(state.selectedSystemBoundaryId)?.let { boundary ->
@@ -251,7 +241,6 @@ fun UseCaseDiagramScreen(
                     state.updateSystemBoundary(boundary.id) {
                         it.copy(name = newName, width = newWidth, height = newHeight)
                     }
-                    showSystemBoundaryDialog = false
                     Toasts.success(UseCaseStrings.SYSTEM_UPDATED)
                 },
             )
@@ -263,7 +252,6 @@ fun UseCaseDiagramScreen(
             onConfirm = {
                 state.addRelation(sourceId, targetId, it)
                 Toasts.success(CommonStrings.RELATION_CREATED)
-                pendingRelation = null
             },
         )
     }

@@ -41,30 +41,20 @@ fun ClassPropertiesPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PropertiesPanelHeader(onClose)
-        state.selectedClassId?.let { selId ->
-            state.diagram.classes
-                .find { it.id == selId }
-                ?.let {
-                    ClassEntityPropertiesContent(
-                        it,
-                        onEditClass,
-                        onAddAttribute,
-                        onAddMethod,
-                        onEditMember,
-                        onDeleteMember,
-                    )
-                }
+        state.classEntity(state.selectedClassId)?.let {
+            ClassEntityPropertiesContent(
+                it,
+                onEditClass,
+                onAddAttribute,
+                onAddMethod,
+                onEditMember,
+                onDeleteMember,
+            )
         }
-        state.selectedRelationId?.let { selId ->
-            state.diagram.relations
-                .find { it.id == selId }
-                ?.let { ClassRelationPropertiesContent(it, state, onEditRelation) }
+        state.relation(state.selectedRelationId)?.let {
+            ClassRelationPropertiesContent(it, state, onEditRelation)
         }
-        state.selectedNoteId?.let { selId ->
-            state.diagram.notes
-                .find { it.id == selId }
-                ?.let { NotePropertiesContent(it, onEditNote) }
-        }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
     }
 }
 

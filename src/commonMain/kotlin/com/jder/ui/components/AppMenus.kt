@@ -417,35 +417,14 @@ private fun selectionEntries(selection: DiagramSelectionMenu?): List<AppMenuEntr
 
 private fun helpEntries(uriHandler: UriHandler, onAbout: () -> Unit): List<AppMenuEntry> =
     buildList {
-        add(
-            AppMenuEntry.Action(
-                MenuStrings.USER_GUIDE,
-                icon = Icons.AutoMirrored.Default.MenuBook,
-            ) {
-                uriHandler.openSafely(GUIDE_URL)
-            },
-        )
-        add(
-            AppMenuEntry.Action(MenuStrings.WEBSITE, icon = Icons.Default.Public) {
-                uriHandler.openSafely(WEBSITE_URL)
-            },
-        )
+        fun link(label: String, icon: ImageVector, url: String) =
+            add(AppMenuEntry.Action(label, icon = icon) { uriHandler.openSafely(url) })
+        link(MenuStrings.USER_GUIDE, Icons.AutoMirrored.Default.MenuBook, GUIDE_URL)
+        link(MenuStrings.WEBSITE, Icons.Default.Public, WEBSITE_URL)
         add(AppMenuEntry.Separator)
-        add(
-            AppMenuEntry.Action(MenuStrings.REPORT_ISSUE, icon = Icons.Default.BugReport) {
-                uriHandler.openSafely("$REPOSITORY_URL/issues")
-            },
-        )
-        add(
-            AppMenuEntry.Action(MenuStrings.CONTACT_SUPPORT, icon = Icons.Default.Email) {
-                uriHandler.openSafely(SUPPORT_URL)
-            },
-        )
-        add(
-            AppMenuEntry.Action(MenuStrings.SOURCE_CODE, icon = Icons.Default.Code) {
-                uriHandler.openSafely(REPOSITORY_URL)
-            },
-        )
+        link(MenuStrings.REPORT_ISSUE, Icons.Default.BugReport, "$REPOSITORY_URL/issues")
+        link(MenuStrings.CONTACT_SUPPORT, Icons.Default.Email, SUPPORT_URL)
+        link(MenuStrings.SOURCE_CODE, Icons.Default.Code, REPOSITORY_URL)
         if (!usesSystemMenuBar) {
             add(AppMenuEntry.Separator)
             add(

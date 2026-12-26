@@ -54,11 +54,7 @@ fun SequencePropertiesPanel(
         state.fragment(state.selectedFragmentId)?.let {
             FragmentPropertiesContent(it, onEditFragment)
         }
-        state.selectedNoteId?.let { selId ->
-            state.diagram.notes
-                .find { it.id == selId }
-                ?.let { NotePropertiesContent(it, onEditNote) }
-        }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
     }
 }
 

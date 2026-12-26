@@ -203,27 +203,19 @@ fun RelationalDiagramScreen(
                     state.updateTable(table.id) {
                         it.copy(name = newName, width = newWidth, documentation = newDoc)
                     }
-                    showTableDialog = false
                     Toasts.success(RelationalStrings.TABLE_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     if (showAddColumnDialog) {
         state.selectedTableId?.let { tableId ->
@@ -232,7 +224,6 @@ fun RelationalDiagramScreen(
                 onDismiss = { showAddColumnDialog = false },
                 onConfirm = {
                     state.addColumns(tableId, listOf(it))
-                    showAddColumnDialog = false
                     Toasts.success(RelationalStrings.COLUMN_ADDED)
                 },
             )
@@ -245,7 +236,6 @@ fun RelationalDiagramScreen(
             onDismiss = { columnToEdit = null },
             onConfirm = {
                 state.updateColumn(edit.tableId, it)
-                columnToEdit = null
                 Toasts.success(RelationalStrings.COLUMN_UPDATED)
             },
         )
@@ -259,7 +249,6 @@ fun RelationalDiagramScreen(
                 onDismiss = { foreignKeyRequest = null },
                 onConfirm = {
                     state.addColumns(source.id, it)
-                    foreignKeyRequest = null
                     Toasts.success(RelationalStrings.FOREIGN_KEY_CREATED)
                 },
             )

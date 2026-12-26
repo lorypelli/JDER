@@ -7,25 +7,25 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class RelationalColumn(
-    val id: String,
+    override val id: String,
     val name: String,
     val type: String = "",
     val isPrimaryKey: Boolean = false,
     val isNullable: Boolean = false,
     val isUnique: Boolean = false,
     val reference: RelationalReference? = null,
-)
+) : Identified
 
 @Serializable
 data class RelationalTable(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val width: Float = 220f,
     val columns: List<RelationalColumn> = emptyList(),
     val documentation: String = "",
-) {
+) : Identified {
     val primaryKey: List<RelationalColumn>
         get() = columns.filter { it.isPrimaryKey }
 }

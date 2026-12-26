@@ -24,24 +24,24 @@ enum class StateMachineKind(val diagramType: DiagramType) {
 
 @Serializable
 data class MachineState(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val output: String = "",
     val isFinal: Boolean = false,
-)
+) : Identified
 
 @Serializable
 data class MachineTransition(
-    val id: String,
+    override val id: String,
     val sourceId: String,
     val targetId: String,
     val input: String,
     val output: String = "",
     val bend: Float? = null,
     val loopAngle: Float? = null,
-) {
+) : Identified {
     val inputSymbols: List<String>
         get() = parseInputSymbols(input)
 

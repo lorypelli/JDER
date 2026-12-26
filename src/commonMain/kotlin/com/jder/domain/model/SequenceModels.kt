@@ -25,14 +25,14 @@ enum class SequenceLifelineType {
 
 @Serializable
 data class SequenceLifeline(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val type: SequenceLifelineType = SequenceLifelineType.OBJECT,
     val width: Float = 120f,
     val documentation: String = "",
-)
+) : Identified
 
 @Serializable
 enum class SequenceMessageType {
@@ -55,13 +55,13 @@ enum class SequenceMessageType {
 
 @Serializable
 data class SequenceMessage(
-    val id: String,
+    override val id: String,
     val sourceId: String,
     val targetId: String,
     val y: Float,
     val label: String = "",
     val type: SequenceMessageType = SequenceMessageType.SYNC,
-) {
+) : Identified {
     val isSelfMessage: Boolean
         get() = sourceId == targetId
 }
@@ -93,11 +93,12 @@ enum class SequenceFragmentType(val keyword: String) {
 }
 
 @Serializable
-data class SequenceOperand(val id: String, val offset: Float, val condition: String = "")
+data class SequenceOperand(override val id: String, val offset: Float, val condition: String = "") :
+    Identified
 
 @Serializable
 data class SequenceFragment(
-    val id: String,
+    override val id: String,
     val type: SequenceFragmentType,
     val x: Float,
     val y: Float,
@@ -105,7 +106,7 @@ data class SequenceFragment(
     val height: Float = 160f,
     val condition: String = "",
     val operands: List<SequenceOperand> = emptyList(),
-)
+) : Identified
 
 @Serializable
 data class SequenceDiagram(

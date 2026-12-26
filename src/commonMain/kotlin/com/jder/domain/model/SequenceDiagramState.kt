@@ -20,6 +20,9 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(SequenceToolMode.SELECT)
     var pendingMessageSource by mutableStateOf<SequenceAnchor?>(null)
 
@@ -144,7 +147,7 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
 
     fun updateLifeline(lifelineId: String, update: (SequenceLifeline) -> SequenceLifeline) {
         edit { d ->
-            d.copy(lifelines = d.lifelines.map { if (it.id == lifelineId) update(it) else it })
+            d.copy(lifelines = d.lifelines.updated(lifelineId, update))
         }
     }
 
@@ -153,19 +156,19 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
         update: (SequenceLifeline) -> SequenceLifeline,
     ) {
         editWithoutSave { d ->
-            d.copy(lifelines = d.lifelines.map { if (it.id == lifelineId) update(it) else it })
+            d.copy(lifelines = d.lifelines.updated(lifelineId, update))
         }
     }
 
     fun updateMessage(messageId: String, update: (SequenceMessage) -> SequenceMessage) {
         edit { d ->
-            d.copy(messages = d.messages.map { if (it.id == messageId) update(it) else it })
+            d.copy(messages = d.messages.updated(messageId, update))
         }
     }
 
     fun updateMessageWithoutSave(messageId: String, update: (SequenceMessage) -> SequenceMessage) {
         editWithoutSave { d ->
-            d.copy(messages = d.messages.map { if (it.id == messageId) update(it) else it })
+            d.copy(messages = d.messages.updated(messageId, update))
         }
     }
 
@@ -175,7 +178,7 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
 
     fun updateFragment(fragmentId: String, update: (SequenceFragment) -> SequenceFragment) {
         edit { d ->
-            d.copy(fragments = d.fragments.map { if (it.id == fragmentId) update(it) else it })
+            d.copy(fragments = d.fragments.updated(fragmentId, update))
         }
     }
 
@@ -184,17 +187,17 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
         update: (SequenceFragment) -> SequenceFragment,
     ) {
         editWithoutSave { d ->
-            d.copy(fragments = d.fragments.map { if (it.id == fragmentId) update(it) else it })
+            d.copy(fragments = d.fragments.updated(fragmentId, update))
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 

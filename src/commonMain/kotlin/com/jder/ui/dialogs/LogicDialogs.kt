@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
@@ -52,6 +51,7 @@ import com.jder.strings.LogicStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.IconLabel
 import com.jder.ui.components.SwitchRow
 import com.jder.ui.components.icon
@@ -73,105 +73,91 @@ fun LogicComponentPropertiesDialog(
             mutableStateOf(component.inputCount.coerceIn(MIN_GATE_INPUTS, MAX_GATE_INPUTS))
         }
     var value by remember(component.id) { mutableStateOf(component.value) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = {
-            DialogTitle(
-                component.type.icon,
-                when (component.type) {
-                    LogicComponentType.INPUT -> LogicStrings.INPUT_PROPERTIES
-                    LogicComponentType.OUTPUT -> LogicStrings.OUTPUT_PROPERTIES
-                    else -> LogicStrings.GATE_PROPERTIES
-                },
-            )
+    FormDialog(
+        icon = component.type.icon,
+        title =
+            when (component.type) {
+                LogicComponentType.INPUT -> LogicStrings.INPUT_PROPERTIES
+                LogicComponentType.OUTPUT -> LogicStrings.OUTPUT_PROPERTIES
+                else -> LogicStrings.GATE_PROPERTIES
+            },
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(label.trim(), type, inputCount, value)
         },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppTextField(
-                    value = label,
-                    onValueChange = { label = it },
-                    label = { Text(CommonStrings.LABEL) },
-                    placeholder = {
-                        if (component.type.isGate) Text(LogicStrings.GATE_LABEL_EXAMPLE)
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                if (component.type.isGate) {
-                    Text("${LogicStrings.GATE_TYPE}:", style = MaterialTheme.typography.labelMedium)
-                    LogicComponentType.gates.chunked(4).forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            row.forEach { gate ->
-                                FilterChip(
-                                    selected = type == gate,
-                                    onClick = { type = gate },
-                                    label = { Text(gate.display) },
-                                    leadingIcon = {
-                                        Icon(
-                                            CustomIcons.gate(gate),
-                                            null,
-                                            modifier = Modifier.size(18.dp),
-                                        )
-                                    },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField(
+                value = label,
+                onValueChange = { label = it },
+                label = { Text(CommonStrings.LABEL) },
+                placeholder = {
+                    if (component.type.isGate) Text(LogicStrings.GATE_LABEL_EXAMPLE)
+                },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            if (component.type.isGate) {
+                Text("${LogicStrings.GATE_TYPE}:", style = MaterialTheme.typography.labelMedium)
+                LogicComponentType.gates.chunked(4).forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { gate ->
+                            FilterChip(
+                                selected = type == gate,
+                                onClick = { type = gate },
+                                label = { Text(gate.display) },
+                                leadingIcon = {
+                                    Icon(
+                                        CustomIcons.gate(gate),
+                                        null,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
+                if (type.supportsMultipleInputs) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            LogicStrings.INPUT_COUNT,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            IconButton(
+                                onClick = { inputCount-- },
+                                enabled = inputCount > MIN_GATE_INPUTS,
+                            ) {
+                                Icon(
+                                    Icons.Default.Remove,
+                                    contentDescription = LogicStrings.REMOVE_INPUT,
+                                )
+                            }
+                            Text("$inputCount", style = MaterialTheme.typography.titleMedium)
+                            IconButton(
+                                onClick = { inputCount++ },
+                                enabled = inputCount < MAX_GATE_INPUTS,
+                            ) {
+                                Icon(
+                                    Icons.Default.Add,
+                                    contentDescription = LogicStrings.ADD_INPUT,
                                 )
                             }
                         }
                     }
-                    if (type.supportsMultipleInputs) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                LogicStrings.INPUT_COUNT,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(
-                                    onClick = { inputCount-- },
-                                    enabled = inputCount > MIN_GATE_INPUTS,
-                                ) {
-                                    Icon(
-                                        Icons.Default.Remove,
-                                        contentDescription = LogicStrings.REMOVE_INPUT,
-                                    )
-                                }
-                                Text("$inputCount", style = MaterialTheme.typography.titleMedium)
-                                IconButton(
-                                    onClick = { inputCount++ },
-                                    enabled = inputCount < MAX_GATE_INPUTS,
-                                ) {
-                                    Icon(
-                                        Icons.Default.Add,
-                                        contentDescription = LogicStrings.ADD_INPUT,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                if (component.type == LogicComponentType.INPUT) {
-                    SwitchRow("${LogicStrings.VALUE}: ${if (value) "1" else "0"}", value) {
-                        value = it
-                    }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(label.trim(), type, inputCount, value)
-                    onDismiss()
-                },
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
+            if (component.type == LogicComponentType.INPUT) {
+                SwitchRow("${LogicStrings.VALUE}: ${if (value) "1" else "0"}", value) {
+                    value = it
+                }
             }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        }
+    }
 }
 
 private fun bit(value: Boolean?): String =

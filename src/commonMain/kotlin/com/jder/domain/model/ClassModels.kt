@@ -71,18 +71,18 @@ enum class ClassRelationType {
 
 @Serializable
 data class ClassRelation(
-    val id: String,
+    override val id: String,
     val sourceId: String,
     val targetId: String,
     val type: ClassRelationType,
     val sourceMultiplicity: String = "",
     val targetMultiplicity: String = "",
     val label: String = "",
-)
+) : Identified
 
 @Serializable
 data class ClassEntity(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
@@ -92,7 +92,7 @@ data class ClassEntity(
     val methods: List<ClassMember> = emptyList(),
     val isAbstract: Boolean = false,
     val documentation: String = "",
-)
+) : Identified
 
 @Serializable
 data class ClassDiagram(

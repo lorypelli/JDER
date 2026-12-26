@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
@@ -51,6 +50,7 @@ import com.jder.strings.StateMachineStrings
 import com.jder.ui.components.AppTextField
 import com.jder.ui.components.CustomIcons
 import com.jder.ui.components.DialogTitle
+import com.jder.ui.components.FormDialog
 import com.jder.ui.components.IconLabel
 import com.jder.ui.components.SwitchRow
 import com.jder.ui.icons.ContentCopy
@@ -76,51 +76,41 @@ fun MachineStatePropertiesDialog(
     var initial by remember(machineState.id) { mutableStateOf(isInitial) }
     var final by remember(machineState.id) { mutableStateOf(machineState.isFinal) }
     val isDuplicate = name.trim() in otherNames
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.MachineState, StateMachineStrings.STATE_PROPERTIES) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    FormDialog(
+        icon = CustomIcons.MachineState,
+        title = StateMachineStrings.STATE_PROPERTIES,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(name.trim(), output.trim(), initial, final)
+        },
+        canConfirm = name.isNotBlank() && !isDuplicate,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(CommonStrings.NAME) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = isDuplicate,
+            )
+            if (isDuplicate) ErrorText(StateMachineStrings.DUPLICATE_STATE_NAME)
+            if (kind.hasStateOutputs) {
                 AppTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(CommonStrings.NAME) },
+                    value = output,
+                    onValueChange = { output = it },
+                    label = { Text(LogicStrings.OUTPUT) },
+                    placeholder = { Text(CommonStrings.example("0")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    isError = isDuplicate,
                 )
-                if (isDuplicate) ErrorText(StateMachineStrings.DUPLICATE_STATE_NAME)
-                if (kind.hasStateOutputs) {
-                    AppTextField(
-                        value = output,
-                        onValueChange = { output = it },
-                        label = { Text(LogicStrings.OUTPUT) },
-                        placeholder = { Text(CommonStrings.example("0")) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                    )
-                    HintText(StateMachineStrings.MOORE_STATE_OUTPUT_HINT)
-                }
-                SwitchRow(StateMachineStrings.INITIAL_STATE, initial) { initial = it }
-                SwitchRow(StateMachineStrings.FINAL_STATE, final) { final = it }
-                HintText(StateMachineStrings.FINAL_STATES_HINT)
+                HintText(StateMachineStrings.MOORE_STATE_OUTPUT_HINT)
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(name.trim(), output.trim(), initial, final)
-                    onDismiss()
-                },
-                enabled = name.isNotBlank() && !isDuplicate,
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+            SwitchRow(StateMachineStrings.INITIAL_STATE, initial) { initial = it }
+            SwitchRow(StateMachineStrings.FINAL_STATE, final) { final = it }
+            HintText(StateMachineStrings.FINAL_STATES_HINT)
+        }
+    }
 }
 
 @Composable
@@ -138,59 +128,49 @@ fun MachineTransitionPropertiesDialog(
     var input by remember { mutableStateOf(initialInput) }
     var output by remember { mutableStateOf(initialOutput) }
     val repeated = parseInputSymbols(input).filter { it in usedSymbols }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { DialogTitle(CustomIcons.Transition, title) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    if (sourceName == targetName) StateMachineStrings.selfTransition(sourceName)
-                    else StateMachineStrings.transitionBetween(sourceName, targetName),
-                    style = MaterialTheme.typography.bodyMedium,
+    FormDialog(
+        icon = CustomIcons.Transition,
+        title = title,
+        onDismiss = onDismiss,
+        onConfirm = {
+            onConfirm(input.trim(), output.trim())
+        },
+        canConfirm = parseInputSymbols(input).isNotEmpty(),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                if (sourceName == targetName) StateMachineStrings.selfTransition(sourceName)
+                else StateMachineStrings.transitionBetween(sourceName, targetName),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            AppTextField(
+                value = input,
+                onValueChange = { input = it },
+                label = { Text(LogicStrings.INPUT) },
+                placeholder = { Text(CommonStrings.example("1")) },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            if (repeated.isEmpty()) {
+                HintText(StateMachineStrings.MULTIPLE_INPUTS_HINT)
+            } else {
+                ErrorText(
+                    StateMachineStrings.repeatedInputs(sourceName, repeated.joinToString(", ")),
                 )
+            }
+            if (kind.hasTransitionOutputs) {
                 AppTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    label = { Text(LogicStrings.INPUT) },
-                    placeholder = { Text(CommonStrings.example("1")) },
+                    value = output,
+                    onValueChange = { output = it },
+                    label = { Text(LogicStrings.OUTPUT) },
+                    placeholder = { Text(CommonStrings.example("0")) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                if (repeated.isEmpty()) {
-                    HintText(StateMachineStrings.MULTIPLE_INPUTS_HINT)
-                } else {
-                    ErrorText(
-                        StateMachineStrings.repeatedInputs(sourceName, repeated.joinToString(", ")),
-                    )
-                }
-                if (kind.hasTransitionOutputs) {
-                    AppTextField(
-                        value = output,
-                        onValueChange = { output = it },
-                        label = { Text(LogicStrings.OUTPUT) },
-                        placeholder = { Text(CommonStrings.example("0")) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                    )
-                    HintText(StateMachineStrings.MEALY_TRANSITION_OUTPUT_HINT)
-                }
+                HintText(StateMachineStrings.MEALY_TRANSITION_OUTPUT_HINT)
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onConfirm(input.trim(), output.trim())
-                    onDismiss()
-                },
-                enabled = parseInputSymbols(input).isNotEmpty(),
-            ) {
-                IconLabel(Icons.Default.Check, CommonStrings.CONFIRM)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Close, CommonStrings.CANCEL) }
-        },
-    )
+        }
+    }
 }
 
 @Composable

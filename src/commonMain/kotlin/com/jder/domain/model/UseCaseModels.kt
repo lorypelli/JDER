@@ -6,24 +6,24 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class Actor(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val width: Float = 50f,
     val height: Float = 90f,
-)
+) : Identified
 
 @Serializable
 data class UseCase(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val width: Float = 160f,
     val height: Float = 60f,
     val documentation: String = "",
-)
+) : Identified
 
 @Serializable
 enum class UseCaseRelationType {
@@ -44,21 +44,21 @@ enum class UseCaseRelationType {
 
 @Serializable
 data class UseCaseRelation(
-    val id: String,
+    override val id: String,
     val sourceId: String,
     val targetId: String,
     val type: UseCaseRelationType,
-)
+) : Identified
 
 @Serializable
 data class SystemBoundary(
-    val id: String,
+    override val id: String,
     val name: String,
     val x: Float,
     val y: Float,
     val width: Float = 400f,
     val height: Float = 300f,
-)
+) : Identified
 
 @Serializable
 data class UseCaseDiagram(

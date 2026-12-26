@@ -59,14 +59,10 @@ fun LogicPropertiesPanel(
         state.component(state.selectedComponentId)?.let {
             LogicComponentContent(it, state, onEditComponent)
         }
-        state.selectedWireId?.let { selId ->
-            state.diagram.wires.find { it.id == selId }?.let { LogicWireContent(it, state) }
-        }
-        state.selectedNoteId?.let { selId ->
-            state.diagram.notes
-                .find { it.id == selId }
-                ?.let { NotePropertiesContent(it, onEditNote) }
-        }
+        state.diagram.wires
+            .find { it.id == state.selectedWireId }
+            ?.let { LogicWireContent(it, state) }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
     }
 }
 

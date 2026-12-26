@@ -40,54 +40,25 @@ fun UseCasePropertiesPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PropertiesPanelHeader(onClose)
-        state.selectedActorId?.let { selId ->
-            state.diagram.actors
-                .find { it.id == selId }
-                ?.let { ActorPropertiesContent(it, onEditActor) }
+        state.actor(state.selectedActorId)?.let { ActorPropertiesContent(it, onEditActor) }
+        state.useCase(state.selectedUseCaseId)?.let { UseCasePropertiesContent(it, onEditUseCase) }
+        state.relation(state.selectedRelationId)?.let {
+            RelationPropertiesContent(
+                it,
+                findElementName(it.sourceId, state),
+                findElementName(it.targetId, state),
+                onEditRelation,
+            )
         }
-        state.selectedUseCaseId?.let { selId ->
-            state.diagram.useCases
-                .find { it.id == selId }
-                ?.let { UseCasePropertiesContent(it, onEditUseCase) }
-        }
-        state.selectedRelationId?.let { selId ->
-            state.diagram.relations
-                .find { it.id == selId }
-                ?.let {
-                    RelationPropertiesContent(
-                        it,
-                        findElementName(it.sourceId, state),
-                        findElementName(it.targetId, state),
-                        onEditRelation,
-                    )
-                }
-        }
-        state.selectedNoteId?.let { selId ->
-            state.diagram.notes
-                .find { it.id == selId }
-                ?.let { NotePropertiesContent(it, onEditNote) }
-        }
-        state.selectedSystemBoundaryId?.let { selId ->
-            state.diagram.systemBoundaries
-                .find { it.id == selId }
-                ?.let { SystemBoundaryPropertiesContent(it, onEditSystemBoundary) }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
+        state.systemBoundary(state.selectedSystemBoundaryId)?.let {
+            SystemBoundaryPropertiesContent(it, onEditSystemBoundary)
         }
     }
 }
 
-private fun findElementName(id: String, state: UseCaseDiagramState): String {
-    state.diagram.actors
-        .find { it.id == id }
-        ?.let {
-            return it.name
-        }
-    state.diagram.useCases
-        .find { it.id == id }
-        ?.let {
-            return it.name
-        }
-    return UseCaseStrings.UNKNOWN_ELEMENT
-}
+private fun findElementName(id: String, state: UseCaseDiagramState): String =
+    state.actor(id)?.name ?: state.useCase(id)?.name ?: UseCaseStrings.UNKNOWN_ELEMENT
 
 @Composable
 private fun ActorPropertiesContent(actor: Actor, onEdit: () -> Unit) {

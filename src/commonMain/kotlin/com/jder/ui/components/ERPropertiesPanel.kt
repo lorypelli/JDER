@@ -47,39 +47,30 @@ fun ERPropertiesPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         PropertiesPanelHeader(onClose)
-        state.selectedEntityId?.let { selId ->
-            val entity = state.diagram.entities.find { it.id == selId }
-            entity?.let {
-                EntityPropertiesContent(
-                    entity = it,
-                    onEditEntity = onEditEntity,
-                    onAddAttribute = onAddAttribute,
-                    onEditAttribute = onEditAttribute,
-                    onDeleteAttribute = onDeleteAttribute,
-                )
-            }
+        state.entity(state.selectedEntityId)?.let {
+            EntityPropertiesContent(
+                entity = it,
+                onEditEntity = onEditEntity,
+                onAddAttribute = onAddAttribute,
+                onEditAttribute = onEditAttribute,
+                onDeleteAttribute = onDeleteAttribute,
+            )
         }
-        state.selectedRelationshipId?.let { selId ->
-            val relationship = state.diagram.relationships.find { it.id == selId }
-            relationship?.let {
-                RelationshipPropertiesContent(
-                    relationship = it,
-                    entities = state.diagram.entities,
-                    onEditRelationship = onEditRelationship,
-                    onAddAttribute = onAddAttribute,
-                    onAddConnection = onAddConnection,
-                    onEditAttribute = onEditAttribute,
-                    onDeleteAttribute = onDeleteAttribute,
-                    onEditConnection = onEditConnection,
-                    onDeleteConnection = onDeleteConnection,
-                    onConvertToAssociativeEntity = onConvertToAssociativeEntity,
-                )
-            }
+        state.relationship(state.selectedRelationshipId)?.let {
+            RelationshipPropertiesContent(
+                relationship = it,
+                entities = state.diagram.entities,
+                onEditRelationship = onEditRelationship,
+                onAddAttribute = onAddAttribute,
+                onAddConnection = onAddConnection,
+                onEditAttribute = onEditAttribute,
+                onDeleteAttribute = onDeleteAttribute,
+                onEditConnection = onEditConnection,
+                onDeleteConnection = onDeleteConnection,
+                onConvertToAssociativeEntity = onConvertToAssociativeEntity,
+            )
         }
-        state.selectedNoteId?.let { selId ->
-            val note = state.diagram.notes.find { it.id == selId }
-            note?.let { NotePropertiesContent(note = it, onEdit = onEditNote) }
-        }
+        state.selectedNote?.let { NotePropertiesContent(it, onEditNote) }
     }
 }
 

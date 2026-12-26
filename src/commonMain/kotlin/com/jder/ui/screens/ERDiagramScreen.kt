@@ -228,7 +228,6 @@ fun ERDiagramScreen(
                 onDismiss = { showEntityDialog = false },
                 onConfirm = { updated ->
                     state.updateEntity(entity.id) { updated }
-                    showEntityDialog = false
                     Toasts.success(ERStrings.ENTITY_UPDATED)
                 },
             )
@@ -241,27 +240,19 @@ fun ERDiagramScreen(
                 onDismiss = { showRelationshipDialog = false },
                 onConfirm = { updated ->
                     state.updateRelationship(it.id) { updated }
-                    showRelationshipDialog = false
                     Toasts.success(CommonStrings.RELATION_UPDATED)
                 },
             )
         }
     }
     if (showNoteDialog) {
-        state.diagram.notes
-            .find { it.id == state.selectedNoteId }
-            ?.let { (id, text) ->
-                NotePropertiesDialog(
-                    noteId = id,
-                    noteText = text,
-                    onDismiss = { showNoteDialog = false },
-                    onConfirm = { newText ->
-                        state.updateNote(id) { it.copy(text = newText) }
-                        showNoteDialog = false
-                        Toasts.success(CommonStrings.NOTE_UPDATED)
-                    },
-                )
-            }
+        state.selectedNote?.let {
+            NotePropertiesDialog(
+                note = it,
+                onDismiss = { showNoteDialog = false },
+                onUpdate = state::updateNote,
+            )
+        }
     }
     if (showAddAttributeDialog) {
         AddAttributeDialog(
@@ -271,7 +262,6 @@ fun ERDiagramScreen(
                 state.selectedRelationshipId?.let {
                     state.addAttributeToRelationship(it, attribute)
                 }
-                showAddAttributeDialog = false
                 Toasts.success(CommonStrings.ATTRIBUTE_ADDED)
             },
         )
@@ -287,7 +277,6 @@ fun ERDiagramScreen(
                 state.selectedRelationshipId?.let {
                     state.updateAttributeInRelationship(it, attribute.id, updated)
                 }
-                attributeToEdit = null
                 Toasts.success(CommonStrings.ATTRIBUTE_UPDATED)
             },
         )

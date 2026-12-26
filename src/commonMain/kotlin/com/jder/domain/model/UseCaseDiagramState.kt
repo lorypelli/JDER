@@ -20,6 +20,9 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var selectedSystemBoundaryId by mutableStateOf<String?>(null)
         private set
 
@@ -142,48 +145,47 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
     }
 
     fun updateActor(actorId: String, update: (Actor) -> Actor) {
-        edit { d -> d.copy(actors = d.actors.map { if (it.id == actorId) update(it) else it }) }
+        edit { d -> d.copy(actors = d.actors.updated(actorId, update)) }
     }
 
     fun updateActorWithoutSave(actorId: String, update: (Actor) -> Actor) {
         editWithoutSave { d ->
-            d.copy(actors = d.actors.map { if (it.id == actorId) update(it) else it })
+            d.copy(actors = d.actors.updated(actorId, update))
         }
     }
 
     fun updateUseCase(useCaseId: String, update: (UseCase) -> UseCase) {
         edit { d ->
-            d.copy(useCases = d.useCases.map { if (it.id == useCaseId) update(it) else it })
+            d.copy(useCases = d.useCases.updated(useCaseId, update))
         }
     }
 
     fun updateUseCaseWithoutSave(useCaseId: String, update: (UseCase) -> UseCase) {
         editWithoutSave { d ->
-            d.copy(useCases = d.useCases.map { if (it.id == useCaseId) update(it) else it })
+            d.copy(useCases = d.useCases.updated(useCaseId, update))
         }
     }
 
     fun updateRelation(relationId: String, update: (UseCaseRelation) -> UseCaseRelation) {
         edit { d ->
-            d.copy(relations = d.relations.map { if (it.id == relationId) update(it) else it })
+            d.copy(relations = d.relations.updated(relationId, update))
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 
     fun updateSystemBoundary(boundaryId: String, update: (SystemBoundary) -> SystemBoundary) {
         edit { d ->
             d.copy(
-                systemBoundaries =
-                    d.systemBoundaries.map { if (it.id == boundaryId) update(it) else it },
+                systemBoundaries = d.systemBoundaries.updated(boundaryId, update),
             )
         }
     }
@@ -194,8 +196,7 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
     ) {
         editWithoutSave { d ->
             d.copy(
-                systemBoundaries =
-                    d.systemBoundaries.map { if (it.id == boundaryId) update(it) else it },
+                systemBoundaries = d.systemBoundaries.updated(boundaryId, update),
             )
         }
     }

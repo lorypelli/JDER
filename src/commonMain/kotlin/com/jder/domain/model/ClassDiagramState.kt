@@ -17,6 +17,9 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(ClassToolMode.SELECT)
     var pendingRelationSourceId by mutableStateOf<String?>(null)
 
@@ -101,28 +104,28 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
     }
 
     fun updateClass(classId: String, update: (ClassEntity) -> ClassEntity) {
-        edit { d -> d.copy(classes = d.classes.map { if (it.id == classId) update(it) else it }) }
+        edit { d -> d.copy(classes = d.classes.updated(classId, update)) }
     }
 
     fun updateClassWithoutSave(classId: String, update: (ClassEntity) -> ClassEntity) {
         editWithoutSave { d ->
-            d.copy(classes = d.classes.map { if (it.id == classId) update(it) else it })
+            d.copy(classes = d.classes.updated(classId, update))
         }
     }
 
     fun updateRelation(relationId: String, update: (ClassRelation) -> ClassRelation) {
         edit { d ->
-            d.copy(relations = d.relations.map { if (it.id == relationId) update(it) else it })
+            d.copy(relations = d.relations.updated(relationId, update))
         }
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 

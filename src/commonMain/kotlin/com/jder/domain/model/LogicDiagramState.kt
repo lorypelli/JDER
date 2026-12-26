@@ -17,6 +17,9 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
+    val selectedNote: Note?
+        get() = diagram.notes.find { it.id == selectedNoteId }
+
     var toolMode by mutableStateOf(LogicToolMode.SELECT)
     var pendingWireSource by mutableStateOf<LogicEndpoint?>(null)
     var showSimulation by mutableStateOf(true)
@@ -103,8 +106,7 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
 
     fun updateComponent(componentId: String, update: (LogicComponent) -> LogicComponent) {
         edit { d ->
-            d.copy(components = d.components.map { if (it.id == componentId) update(it) else it })
-                .withValidWires()
+            d.copy(components = d.components.updated(componentId, update)).withValidWires()
         }
     }
 
@@ -113,7 +115,7 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
         update: (LogicComponent) -> LogicComponent,
     ) {
         editWithoutSave { d ->
-            d.copy(components = d.components.map { if (it.id == componentId) update(it) else it })
+            d.copy(components = d.components.updated(componentId, update))
         }
     }
 
@@ -167,12 +169,12 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
     }
 
     fun updateNote(noteId: String, update: (Note) -> Note) {
-        edit { d -> d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it }) }
+        edit { d -> d.copy(notes = d.notes.updated(noteId, update)) }
     }
 
     fun updateNoteWithoutSave(noteId: String, update: (Note) -> Note) {
         editWithoutSave { d ->
-            d.copy(notes = d.notes.map { if (it.id == noteId) update(it) else it })
+            d.copy(notes = d.notes.updated(noteId, update))
         }
     }
 
