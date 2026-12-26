@@ -59,17 +59,27 @@ fun UpdateAvailableDialog(update: Update, onDownloaded: () -> Unit, onDismiss: (
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(AppStrings.UPDATE_AVAILABLE_MESSAGE)
                 if (isDownloading) {
-                    LinearProgressIndicator({ progress }, Modifier.fillMaxWidth())
+                    LinearProgressIndicator(
+                        { progress },
+                        Modifier.fillMaxWidth(),
+                        drawStopIndicator = {},
+                    )
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { isDownloading = true }, enabled = !isDownloading) {
-                IconLabel(Icons.Default.Download, AppStrings.UPDATE)
+            if (!isDownloading) {
+                TextButton(onClick = { isDownloading = true }) {
+                    IconLabel(Icons.Default.Download, AppStrings.UPDATE)
+                }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { IconLabel(Icons.Default.Schedule, AppStrings.LATER) }
+            if (!isDownloading) {
+                TextButton(onClick = onDismiss) {
+                    IconLabel(Icons.Default.Schedule, AppStrings.LATER)
+                }
+            }
         },
     )
 }
