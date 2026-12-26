@@ -14,8 +14,10 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
+import com.jder.data.Update
 import com.jder.data.UpdateChecker
 import com.jder.domain.model.DiagramType
+import com.jder.strings.AppStrings
 import com.jder.strings.CommandLineStrings
 import com.jder.strings.FileStrings
 import com.jder.ui.components.AppMenuBar
@@ -38,6 +40,7 @@ import com.jder.ui.utils.resourcePainter
 import com.jder.ui.utils.setDockIcon
 import java.awt.Color
 import java.awt.Dimension
+import java.io.IOException
 import kotlinx.coroutines.runBlocking
 
 fun main(args: Array<String>) {
@@ -63,24 +66,30 @@ fun main(args: Array<String>) {
         var currentType by remember { mutableStateOf(startup.type) }
         var pendingNewDiagram by remember { mutableStateOf<DiagramType?>(null) }
         var showExitDialog by remember { mutableStateOf(false) }
-        var shouldExit by remember { mutableStateOf(false) }
-        var updateUrl by remember { mutableStateOf<String?>(null) }
+        var availableUpdate by remember { mutableStateOf<Update?>(null) }
+        var downloadedUpdate by remember { mutableStateOf<Update?>(null) }
         LaunchedEffect(Unit) {
-            updateUrl = UpdateChecker.findUpdate().getOrNull()
+            availableUpdate = UpdateChecker.findUpdate().getOrNull()
         }
         fun selectType(type: DiagramType) {
             if (currentType == null) startup.pendingOptions?.let { openStartupDiagramAs(type, it) }
             currentType = type
         }
+        fun exit() {
+            try {
+                downloadedUpdate?.let(UpdateChecker::install)
+                exitApplication()
+            } catch (e: IOException) {
+                downloadedUpdate = null
+                Toasts.error(AppStrings.UPDATE_FAILED, e)
+            }
+        }
         fun requestExit() {
             if (!menuHost.flushAutoSave() || workspace.hasUnsavedChanges) {
                 showExitDialog = true
             } else {
-                exitApplication()
+                exit()
             }
-        }
-        if (shouldExit) {
-            exitApplication()
         }
         Window(
             onCloseRequest = { requestExit() },
@@ -134,17 +143,29 @@ fun main(args: Array<String>) {
                 systemMenuBar = { menus, onAbout -> AppMenuBar(menus, onAbout) },
             ) {
                 ThemedCursors()
-                updateUrl?.let {
-                    UpdateAvailableDialog(downloadUrl = it, onDismiss = { updateUrl = null })
+                availableUpdate?.let {
+                    UpdateAvailableDialog(
+                        update = it,
+                        onDownloaded = {
+                            availableUpdate = null
+                            downloadedUpdate = it
+                            requestExit()
+                        },
+                        onDismiss = { availableUpdate = null },
+                    )
                 }
                 if (showExitDialog) {
                     ConfirmDialog(
                         title = FileStrings.CONFIRM_EXIT_TITLE,
                         message = FileStrings.CONFIRM_EXIT_MESSAGE,
-                        onDismiss = { showExitDialog = false },
+                        onDismiss = {
+                            showExitDialog = false
+                            downloadedUpdate?.download?.delete()
+                            downloadedUpdate = null
+                        },
                         onConfirm = {
                             showExitDialog = false
-                            shouldExit = true
+                            exit()
                         },
                     )
                 }

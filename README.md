@@ -176,7 +176,7 @@ Apri [jder.it/app](https://jder.it/app): non servono né Java né installazioni.
 java -jar JDER.jar
 ```
 
-All'avvio JDER controlla l'ultima release su GitHub e, se il `JDER.jar` pubblicato è diverso da quello in uso, propone di scaricare l'aggiornamento.
+All'avvio JDER controlla l'ultima release su GitHub e, se il `JDER.jar` pubblicato è diverso da quello in uso, propone di aggiornarlo: scarica il nuovo file, lo sostituisce a quello in uso e riavvia l'app.
 
 ### Riga di comando
 

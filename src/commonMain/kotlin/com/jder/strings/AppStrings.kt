@@ -9,12 +9,13 @@ object AppStrings {
     val UPDATE_AVAILABLE by text("Aggiornamento disponibile", "Update available")
     val UPDATE_AVAILABLE_MESSAGE by
         text(
-            "È disponibile una nuova versione di JDER. Scarica il nuovo JDER.jar e usalo al " +
-                "posto di quello attuale.",
-            "A new version of JDER is available. Download the new JDER.jar and use it " +
-                "instead of the current one.",
+            "È disponibile una nuova versione di JDER. Aggiornando, JDER si chiude e si riapre.",
+            "A new version of JDER is available. Updating closes and reopens JDER.",
         )
-    val DOWNLOAD by text("Scarica", "Download")
+    val UPDATE by text("Aggiorna", "Update")
+    val UPDATE_FAILED by text("Aggiornamento non riuscito", "Update failed")
+    val CORRUPTED_DOWNLOAD by
+        text("il file scaricato è danneggiato", "the downloaded file is corrupted")
     val LATER by text("Più tardi", "Later")
     val ABOUT_TEXT by
         text(
