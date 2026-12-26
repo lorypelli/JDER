@@ -36,7 +36,7 @@ import com.jder.strings.LogicStrings
 import com.jder.ui.icons.Remove
 import com.jder.ui.icons.ToggleOn
 
-fun logicValueLabel(value: Boolean?): String =
+fun logicValueLabel(value: Boolean?) =
     when (value) {
         true -> LogicStrings.HIGH_VALUE
         false -> LogicStrings.LOW_VALUE

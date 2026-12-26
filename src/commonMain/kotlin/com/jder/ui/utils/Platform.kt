@@ -1,6 +1,5 @@
 package com.jder.ui.utils
 
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.Font
@@ -26,22 +25,21 @@ expect fun readSharedJson(): String
 
 expect fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight): Font
 
-fun shortcutLabel(key: String, hasShift: Boolean = false): String =
+fun shortcutLabel(key: String, hasShift: Boolean = false) =
     if (isMacOS) "⌘${if (hasShift) "⇧" else ""}$key"
     else "Ctrl+${if (hasShift) "Shift+" else ""}$key"
 
-fun decodeImage(bytes: ByteArray): ImageBitmap = Image.makeFromEncoded(bytes).toComposeImageBitmap()
+fun decodeImage(bytes: ByteArray) = Image.makeFromEncoded(bytes).toComposeImageBitmap()
 
-suspend fun loadImageResource(path: String): ImageBitmap? =
+suspend fun loadImageResource(path: String) =
     try {
         decodeImage(readResource(path))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Throwable) {
+    } catch (e: Throwable) {
+        if (e is CancellationException) throw e
         null
     }
 
-fun fileName(path: String): String = path.substringAfterLast('/').substringAfterLast('\\')
+fun fileName(path: String) = path.substringAfterLast('/').substringAfterLast('\\')
 
 fun UriHandler.openSafely(url: String) {
     try {

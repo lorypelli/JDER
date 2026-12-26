@@ -8,17 +8,17 @@ enum class StateMachineKind(val diagramType: DiagramType) {
     MEALY(DiagramType.MEALY),
     MOORE(DiagramType.MOORE);
 
-    val defaultName: String
+    val defaultName
         get() =
             when (this) {
                 MEALY -> DiagramTypeStrings.NEW_MEALY_MACHINE
                 MOORE -> DiagramTypeStrings.NEW_MOORE_MACHINE
             }
 
-    val hasStateOutputs: Boolean
+    val hasStateOutputs
         get() = this == MOORE
 
-    val hasTransitionOutputs: Boolean
+    val hasTransitionOutputs
         get() = this == MEALY
 }
 
@@ -42,16 +42,16 @@ data class MachineTransition(
     val bend: Float? = null,
     val loopAngle: Float? = null,
 ) : Identified {
-    val inputSymbols: List<String>
+    val inputSymbols
         get() = parseInputSymbols(input)
 
-    val isLoop: Boolean
+    val isLoop
         get() = sourceId == targetId
 
-    val hasCustomShape: Boolean
+    val hasCustomShape
         get() = bend != null || loopAngle != null
 
-    fun sharesArrowWith(other: MachineTransition): Boolean =
+    fun sharesArrowWith(other: MachineTransition) =
         sourceId == other.sourceId &&
             targetId == other.targetId &&
             bend == other.bend &&
@@ -66,12 +66,12 @@ data class StateMachineDiagram(
     val transitions: List<MachineTransition> = emptyList(),
     val notes: List<Note> = emptyList(),
 ) {
-    fun arrowOf(transition: MachineTransition): List<MachineTransition> = transitions.filter {
+    fun arrowOf(transition: MachineTransition) = transitions.filter {
         it.sharesArrowWith(transition)
     }
 }
 
-fun parseInputSymbols(input: String): List<String> =
+fun parseInputSymbols(input: String) =
     input.split(',').map { it.trim() }.filter { it.isNotEmpty() }.distinct()
 
 fun MachineTransition.label(kind: StateMachineKind): String {

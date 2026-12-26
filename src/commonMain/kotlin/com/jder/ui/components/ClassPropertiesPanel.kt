@@ -103,7 +103,7 @@ private fun MemberList(
     }
 }
 
-private fun memberDetails(member: ClassMember): String = buildString {
+private fun memberDetails(member: ClassMember) = buildString {
     append(member.type)
     if (member.isStatic) append(" [static]")
     if (member.isAbstract) append(" [abstract]")

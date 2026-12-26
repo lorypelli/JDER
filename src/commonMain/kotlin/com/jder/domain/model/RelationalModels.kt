@@ -26,7 +26,7 @@ data class RelationalTable(
     val columns: List<RelationalColumn> = emptyList(),
     val documentation: String = "",
 ) : Identified {
-    val primaryKey: List<RelationalColumn>
+    val primaryKey
         get() = columns.filter { it.isPrimaryKey }
 }
 
@@ -92,7 +92,7 @@ fun RelationalDiagram.foreignKeys(): List<RelationalForeignKey> {
     }
 }
 
-fun RelationalDiagram.foreignKey(columnId: String?): RelationalForeignKey? =
+fun RelationalDiagram.foreignKey(columnId: String?) =
     foreignKeys().find { it.column.id == columnId }
 
 fun RelationalDiagram.qualifiedColumnName(reference: RelationalReference): String? {

@@ -25,7 +25,6 @@ import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.util.url
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.io.encoding.Base64
 import kotlin.js.json
 import kotlin.time.Clock
@@ -93,14 +92,7 @@ private suspend fun sessionKey(env: Env) =
 private suspend fun ApplicationCall.signedIn(): Boolean {
     val token = cookie(sessionCookie) ?: return false
     val parser = Jwt.parser().verifyWith(sessionKey(env)).requireAudience(sessionCookie).build()
-    try {
-        parser.parseSigned(token)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Throwable) {
-        return false
-    }
-    return true
+    return runSuspendCatching { parser.parseSigned(token) }.isSuccess
 }
 
 private suspend fun hmacKey(secret: String) =
@@ -229,7 +221,7 @@ private suspend fun ApplicationCall.identify() {
 }
 
 suspend fun ApplicationCall.callback() {
-    try {
+    runSuspendCatching {
         identify()
         val token =
             Jwt.builder()
@@ -238,11 +230,8 @@ suspend fun ApplicationCall.callback() {
                 .signWith(sessionKey(env))
                 .compact()
         setCookie(sessionCookie, token, sessionDuration.inWholeSeconds)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (_: Throwable) {
-        setCookie(deniedCookie, "1", 15)
     }
+        .onFailure { setCookie(deniedCookie, "1", 15) }
     removeCookie(loginCookie)
     respondRedirect("/admin")
 }

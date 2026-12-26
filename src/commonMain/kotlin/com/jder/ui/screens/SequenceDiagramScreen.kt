@@ -60,7 +60,7 @@ fun SequenceDiagramScreen(
             SequenceContextMenuType.NOTE -> showNoteDialog = true
         }
     }
-    fun selectedType(): SequenceContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedLifelineId != null -> SequenceContextMenuType.LIFELINE
             state.selectedMessageId != null -> SequenceContextMenuType.MESSAGE
@@ -68,14 +68,14 @@ fun SequenceDiagramScreen(
             state.selectedNoteId != null -> SequenceContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: SequenceContextMenuType): String =
+    fun actionsTitle(type: SequenceContextMenuType) =
         when (type) {
             SequenceContextMenuType.LIFELINE -> SequenceStrings.LIFELINE_ACTIONS
             SequenceContextMenuType.MESSAGE -> SequenceStrings.MESSAGE_ACTIONS
             SequenceContextMenuType.FRAGMENT -> SequenceStrings.FRAGMENT_ACTIONS
             SequenceContextMenuType.NOTE -> CommonStrings.NOTE_ACTIONS
         }
-    fun actions(type: SequenceContextMenuType): List<ContextMenuItem> = buildList {
+    fun actions(type: SequenceContextMenuType) = buildList {
         add(
             ContextMenuItem(
                 if (type == SequenceContextMenuType.NOTE) CommonStrings.EDIT_TEXT

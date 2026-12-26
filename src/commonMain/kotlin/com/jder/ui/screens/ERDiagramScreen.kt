@@ -67,14 +67,14 @@ fun ERDiagramScreen(
             Toasts.success(ERStrings.RELATIONSHIP_CONVERTED)
         }
     }
-    fun selectedType(): ERContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedEntityId != null -> ERContextMenuType.ENTITY
             state.selectedRelationshipId != null -> ERContextMenuType.RELATIONSHIP
             state.selectedNoteId != null -> ERContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: ERContextMenuType): String =
+    fun actionsTitle(type: ERContextMenuType) =
         when (type) {
             ERContextMenuType.ENTITY -> ERStrings.ENTITY_ACTIONS
             ERContextMenuType.RELATIONSHIP -> CommonStrings.RELATION_ACTIONS

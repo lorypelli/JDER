@@ -64,20 +64,20 @@ fun RelationalDiagramScreen(
     fun requestForeignKey() {
         state.selectedTableId?.let { foreignKeyRequest = ForeignKeyRequest(it, null) }
     }
-    fun selectedType(): RelationalContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedTableId != null -> RelationalContextMenuType.TABLE
             state.selectedForeignKeyId != null -> RelationalContextMenuType.FOREIGN_KEY
             state.selectedNoteId != null -> RelationalContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: RelationalContextMenuType): String =
+    fun actionsTitle(type: RelationalContextMenuType) =
         when (type) {
             RelationalContextMenuType.TABLE -> RelationalStrings.TABLE_ACTIONS
             RelationalContextMenuType.FOREIGN_KEY -> RelationalStrings.FOREIGN_KEY_ACTIONS
             RelationalContextMenuType.NOTE -> CommonStrings.NOTE_ACTIONS
         }
-    fun actions(type: RelationalContextMenuType): List<ContextMenuItem> = buildList {
+    fun actions(type: RelationalContextMenuType) = buildList {
         add(
             ContextMenuItem(
                 if (type == RelationalContextMenuType.NOTE) CommonStrings.EDIT_TEXT

@@ -66,7 +66,7 @@ internal class TransitionLabelLine(
     val layout: TextLayoutResult,
     val topLeft: Offset,
 ) {
-    val rect: Rect
+    val rect
         get() =
             Rect(
                 topLeft,
@@ -87,7 +87,7 @@ internal class TransitionEdge(
     val points: List<Offset>,
     val labels: List<TransitionLabelLine>,
 ) {
-    val isLoop: Boolean
+    val isLoop
         get() = shape is TransitionShape.Loop
 }
 
@@ -100,7 +100,7 @@ internal data class StateMachineLayout(
     private val edgesByTransition =
         edges.flatMap { edge -> edge.transitionIds.map { it to edge } }.toMap()
 
-    fun edgeOf(transitionId: String?): TransitionEdge? = edgesByTransition[transitionId]
+    fun edgeOf(transitionId: String?) = edgesByTransition[transitionId]
 }
 
 private data class ArrowKey(
@@ -109,11 +109,11 @@ private data class ArrowKey(
     val bend: Float?,
     val loopAngle: Float?,
 ) {
-    val isLoop: Boolean
+    val isLoop
         get() = sourceId == targetId
 }
 
-internal val MachineState.center: Offset
+internal val MachineState.center
     get() = Offset(x, y)
 
 internal fun stateMachineLayout(
@@ -234,7 +234,7 @@ internal fun transitionPreviewShape(
     }
 }
 
-internal fun TransitionShape.arrow(): Pair<Offset, Offset> =
+internal fun TransitionShape.arrow() =
     when (this) {
         is TransitionShape.Line -> end to ((end - start).normalizedOrNull() ?: Offset(1f, 0f))
         is TransitionShape.Curve -> end to ((end - control).normalizedOrNull() ?: Offset(1f, 0f))
@@ -244,7 +244,7 @@ internal fun TransitionShape.arrow(): Pair<Offset, Offset> =
         }
     }
 
-internal fun TransitionShape.samplePoints(): List<Offset> =
+internal fun TransitionShape.samplePoints() =
     when (this) {
         is TransitionShape.Line ->
             (0..LINE_SAMPLES).map { start + (end - start) * (it / LINE_SAMPLES.toFloat()) }
@@ -263,7 +263,7 @@ internal fun quadraticPoint(start: Offset, control: Offset, end: Offset, t: Floa
     return start * (u * u) + control * (2 * u * t) + end * (t * t)
 }
 
-internal fun distanceToPolyline(point: Offset, points: List<Offset>): Float =
+internal fun distanceToPolyline(point: Offset, points: List<Offset>) =
     points.zipWithNext { a, b -> distanceToSegment(point, a, b) }.minOrNull()
         ?: points.firstOrNull()?.let { (it - point).getDistance() }
         ?: Float.MAX_VALUE
@@ -392,7 +392,7 @@ private fun loopEdge(
     )
 }
 
-private fun loopShape(center: Offset, angle: Float): TransitionShape.Loop =
+private fun loopShape(center: Offset, angle: Float) =
     TransitionShape.Loop(
         center = center + unitVector(angle) * LOOP_DISTANCE,
         radius = LOOP_RADIUS,
@@ -448,22 +448,22 @@ private fun freeDirection(occupied: List<Float>, preferred: Float, clearance: Fl
     return bestStart + bestGap / 2
 }
 
-private fun normalizeAngle(angle: Float): Float = ((angle % TWO_PI) + TWO_PI) % TWO_PI
+private fun normalizeAngle(angle: Float) = ((angle % TWO_PI) + TWO_PI) % TWO_PI
 
 private fun angleBetween(a: Float, b: Float): Float {
     val difference = normalizeAngle(a - b)
     return min(difference, TWO_PI - difference)
 }
 
-private fun toRadians(degrees: Float): Float = (degrees.toDouble() * (PI / 180.0)).toFloat()
+private fun toRadians(degrees: Float) = (degrees.toDouble() * (PI / 180.0)).toFloat()
 
-internal fun toDegrees(radians: Float): Float = (radians.toDouble() * (180.0 / PI)).toFloat()
+internal fun toDegrees(radians: Float) = (radians.toDouble() * (180.0 / PI)).toFloat()
 
-private fun angleOf(vector: Offset): Float = atan2(vector.y, vector.x)
+private fun angleOf(vector: Offset) = atan2(vector.y, vector.x)
 
-private fun unitVector(angle: Float): Offset = Offset(cos(angle), sin(angle))
+private fun unitVector(angle: Float) = Offset(cos(angle), sin(angle))
 
-private fun dot(a: Offset, b: Offset): Float = a.x * b.x + a.y * b.y
+private fun dot(a: Offset, b: Offset) = a.x * b.x + a.y * b.y
 
 private fun Offset.normalizedOrNull(): Offset? {
     val length = getDistance()

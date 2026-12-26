@@ -4,7 +4,6 @@ import externals.Env
 import externals.WorkerEntrypoint
 import externals.fetch
 import io.ktor.server.engine.embeddedServer
-import kotlin.js.Promise
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -60,5 +59,5 @@ private suspend fun route(request: Request, env: Env): Response {
 
 @JsExport.Default
 class Api : WorkerEntrypoint() {
-    fun fetch(request: Request): Promise<Response> = scope.promise { route(request, env) }
+    fun fetch(request: Request) = scope.promise { route(request, env) }
 }

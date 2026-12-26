@@ -30,12 +30,12 @@ class StateMachineRun(
     val error: String?,
     val isAccepted: Boolean? = null,
 ) {
-    val reachedState: MachineState?
+    val reachedState
         get() = steps.lastOrNull()?.nextState ?: initialState
 }
 
 object StateMachineAnalyzer {
-    fun inputAlphabet(diagram: StateMachineDiagram): List<String> =
+    fun inputAlphabet(diagram: StateMachineDiagram) =
         diagram.transitions.flatMap { it.inputSymbols }.distinct().sortedWith(symbolOrder)
 
     fun transitionTable(diagram: StateMachineDiagram): TransitionTable {
@@ -52,14 +52,14 @@ object StateMachineAnalyzer {
         return TransitionTable(symbols, rows)
     }
 
-    fun isConflict(cell: List<MachineTransition>, kind: StateMachineKind): Boolean =
+    fun isConflict(cell: List<MachineTransition>, kind: StateMachineKind) =
         cell
             .distinctBy { (val targetId, val output) ->
                 targetId to output.trim().takeIf { kind.hasTransitionOutputs }
             }
             .size > 1
 
-    fun issues(diagram: StateMachineDiagram, kind: StateMachineKind): List<String> = buildList {
+    fun issues(diagram: StateMachineDiagram, kind: StateMachineKind) = buildList {
         if (diagram.states.isEmpty()) return@buildList
         val names = diagram.states.associate { (id, name) -> id to name }
         val initial = diagram.states.find { it.id == diagram.initialStateId }

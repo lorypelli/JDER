@@ -45,10 +45,10 @@ actual fun <T> DiagramFileHost(
     var showSaveAsDialog by remember { mutableStateOf(false) }
     var showExportDialog by remember { mutableStateOf(false) }
     val currentRenderImage by rememberUpdatedState(renderImage)
-    fun currentImageKey(): Any =
+    fun currentImageKey() =
         Triple(state.imageKey, themeState.selectedPalette, Localization.language)
     fun exportImage() = renderExportImage(themeState, currentRenderImage)
-    fun writeAutoExport(file: File, key: Any, image: () -> ImageBitmap): Result<Unit> =
+    fun writeAutoExport(file: File, key: Any, image: () -> ImageBitmap) =
         if (key == state.exportedImageKey) Result.success(Unit)
         else exportPng(image(), file).onSuccess { state.exportedImageKey = key }
     fun writeDiagram(file: File): Result<Unit> {
@@ -58,15 +58,15 @@ actual fun <T> DiagramFileHost(
             state.markAsSaved(file.absolutePath)
         }
     }
-    fun autoSaveFile(): File? =
+    fun autoSaveFile() =
         state.currentFile?.takeIf { state.isAutoSaveEnabled && state.isModified }?.let(::File)
-    fun autoExportFile(key: Any): File? =
+    fun autoExportFile(key: Any) =
         state.imageFile
             ?.takeIf { state.isAutoExportEnabled && key != state.exportedImageKey }
             ?.let(::File)
-    fun autoSave(file: File): Boolean =
+    fun autoSave(file: File) =
         writeDiagram(file).onFailure { Toasts.error(FileStrings.AUTO_SAVE_FAILED, it) }.isSuccess
-    fun reportAutoExport(result: Result<Unit>): Boolean =
+    fun reportAutoExport(result: Result<Unit>) =
         result.onFailure { Toasts.error(FileStrings.AUTO_EXPORT_FAILED, it) }.isSuccess
     fun flushAutoSave(): Boolean {
         imageExport?.join()

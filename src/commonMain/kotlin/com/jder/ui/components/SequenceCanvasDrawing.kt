@@ -136,11 +136,11 @@ internal fun sequenceDiagramBounds(diagram: SequenceDiagram, textMeasurer: TextM
 }
 
 private class MessageLabel(val text: TextLayoutResult, val topLeft: Offset) {
-    val bounds: Rect
+    val bounds
         get() = labelBackground(text, topLeft)
 }
 
-private fun labelBackground(text: TextLayoutResult, topLeft: Offset): Rect =
+private fun labelBackground(text: TextLayoutResult, topLeft: Offset) =
     Rect(topLeft, text.size.toSize()).inflate(2f)
 
 private fun DrawScope.drawLabel(text: TextLayoutResult, topLeft: Offset, palette: DiagramPalette) {
@@ -428,7 +428,7 @@ private fun DrawScope.drawStereotypeIcon(
     }
 }
 
-private fun fragmentColor(isSelected: Boolean, palette: DiagramPalette): Color =
+private fun fragmentColor(isSelected: Boolean, palette: DiagramPalette) =
     if (isSelected) palette.selected else palette.secondary.copy(alpha = 0.8f)
 
 private fun DrawScope.drawSequenceFragment(

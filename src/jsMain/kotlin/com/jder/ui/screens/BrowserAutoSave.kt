@@ -15,7 +15,7 @@ internal class AutoSave(val fileName: String, val isEnabled: Boolean, val diagra
 
 private fun autoSaveKey(type: DiagramType) = storageKey("autoSave-${type.key}")
 
-internal fun readAutoSave(type: DiagramType): AutoSave? = runCatching {
+internal fun readAutoSave(type: DiagramType) = runCatching {
     localStorageItem(autoSaveKey(type))?.let {
         Json.decodeFromString(AutoSave.serializer(), it)
     }

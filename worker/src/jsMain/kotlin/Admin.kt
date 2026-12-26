@@ -77,8 +77,12 @@ fun Application.admin() {
     install(ContentNegotiation) { json(codec) }
     install(StatusPages) {
         exception<Failure> { call, failure -> call.respond(failure.status) }
-        exception<BadRequestException> { call, _ -> call.respond(HttpStatusCode.BadRequest) }
-        exception<Throwable> { call, _ -> call.respond(HttpStatusCode.InternalServerError) }
+        exception<Throwable> { call, error ->
+            call.respond(
+                if (error is BadRequestException) HttpStatusCode.BadRequest
+                else HttpStatusCode.InternalServerError,
+            )
+        }
     }
     routing {
         route("/admin") {

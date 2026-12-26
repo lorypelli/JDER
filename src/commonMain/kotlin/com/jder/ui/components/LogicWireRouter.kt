@@ -46,10 +46,9 @@ private object LogicRouteCache {
     }
 }
 
-internal fun logicWireRoutes(diagram: LogicDiagram): Map<String, List<Offset>> =
-    LogicRouteCache.routesFor(diagram)
+internal fun logicWireRoutes(diagram: LogicDiagram) = LogicRouteCache.routesFor(diagram)
 
-internal fun logicWirePoints(start: Offset, end: Offset): List<Offset> =
+internal fun logicWirePoints(start: Offset, end: Offset) =
     routeCandidates(start, end, Rect(start, 0f), Rect(end, 0f))
         .minBy { it.preference + (it.points.size - 2) * BEND_PENALTY }
         .points
@@ -224,7 +223,7 @@ private fun routeCost(
     return cost
 }
 
-private fun segmentHitsRect(a: Offset, b: Offset, rect: Rect): Boolean =
+private fun segmentHitsRect(a: Offset, b: Offset, rect: Rect) =
     if (a.y == b.y) {
         a.y > rect.top &&
             a.y < rect.bottom &&

@@ -49,7 +49,7 @@ import kotlinx.coroutines.launch
 
 private val menuItemHeight = 36.dp
 
-private val MenuShortcut.label: String
+private val MenuShortcut.label
     get() = buildString {
         if (isMacOS) {
             if (isControl) append("⌃")

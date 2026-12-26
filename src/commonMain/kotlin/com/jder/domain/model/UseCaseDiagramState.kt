@@ -20,7 +20,7 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var selectedSystemBoundaryId by mutableStateOf<String?>(null)
@@ -29,10 +29,10 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
     var toolMode by mutableStateOf(UseCaseToolMode.SELECT)
     var pendingRelationSourceId by mutableStateOf<String?>(null)
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_USE_CASE_DIAGRAM }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() =
             diagram.actors.isEmpty() &&
                 diagram.useCases.isEmpty() &&
@@ -40,7 +40,7 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
                 diagram.notes.isEmpty() &&
                 diagram.systemBoundaries.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() =
             selectedActorId != null ||
                 selectedUseCaseId != null ||
@@ -48,7 +48,7 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
                 selectedNoteId != null ||
                 selectedSystemBoundaryId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == UseCaseToolMode.SELECT
 
     override fun withName(diagram: UseCaseDiagram, name: String) = diagram.copy(name = name)
@@ -101,13 +101,13 @@ class UseCaseDiagramState : DiagramEditorState<UseCaseDiagram>({ UseCaseDiagram(
         return null
     }
 
-    fun actor(id: String?): Actor? = diagram.actors.find { it.id == id }
+    fun actor(id: String?) = diagram.actors.find { it.id == id }
 
-    fun useCase(id: String?): UseCase? = diagram.useCases.find { it.id == id }
+    fun useCase(id: String?) = diagram.useCases.find { it.id == id }
 
-    fun relation(id: String?): UseCaseRelation? = diagram.relations.find { it.id == id }
+    fun relation(id: String?) = diagram.relations.find { it.id == id }
 
-    fun systemBoundary(id: String?): SystemBoundary? = diagram.systemBoundaries.find { it.id == id }
+    fun systemBoundary(id: String?) = diagram.systemBoundaries.find { it.id == id }
 
     fun addActor(x: Float, y: Float, name: String) {
         val actor = Actor(id = newId(), name = name, x = x, y = y)

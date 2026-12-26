@@ -57,14 +57,14 @@ fun LogicDiagramScreen(
     var showNoteDialog by remember { mutableStateOf(false) }
     var showTruthTable by remember { mutableStateOf(false) }
     var contextMenu by remember { mutableStateOf<ContextMenuRequest<LogicContextMenuType>?>(null) }
-    fun selectedType(): LogicContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedComponentId != null -> LogicContextMenuType.COMPONENT
             state.selectedWireId != null -> LogicContextMenuType.WIRE
             state.selectedNoteId != null -> LogicContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: LogicContextMenuType): String =
+    fun actionsTitle(type: LogicContextMenuType) =
         when (type) {
             LogicContextMenuType.COMPONENT ->
                 when (state.component(state.selectedComponentId)?.type) {

@@ -38,10 +38,9 @@ open class DiagramFileRepository<T>(
     }
 }
 
-fun detectDiagramType(text: String): DiagramType? = detectDiagramType(parseJsonObject(text))
+fun detectDiagramType(text: String) = detectDiagramType(parseJsonObject(text))
 
-private fun parseJsonObject(text: String): JsonObject =
-    diagramJson.parseToJsonElement(text).jsonObject
+private fun parseJsonObject(text: String) = diagramJson.parseToJsonElement(text).jsonObject
 
 private fun detectDiagramType(content: JsonObject): DiagramType? {
     val declared = content[DIAGRAM_TYPE_KEY]?.jsonPrimitive?.contentOrNull

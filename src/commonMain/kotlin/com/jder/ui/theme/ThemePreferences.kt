@@ -9,12 +9,12 @@ private const val DARK_THEME_KEY = "darkTheme"
 private const val PALETTE_KEY = "palette"
 
 object ThemePreferences {
-    fun savedDarkTheme(): Boolean = runCatching {
+    fun savedDarkTheme() = runCatching {
         readPreference(DARK_THEME_KEY).toBoolean()
     }
         .getOrDefault(false)
 
-    fun savedPalette(): ColorPalette =
+    fun savedPalette() =
         runCatching { readPreference(PALETTE_KEY) }
             .getOrNull()
             ?.let { id -> ColorPalettes.allPalettes.find { it.id.toString() == id } }

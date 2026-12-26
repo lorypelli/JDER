@@ -160,17 +160,17 @@ fun LogicComponentPropertiesDialog(
     }
 }
 
-private fun bit(value: Boolean?): String =
+private fun bit(value: Boolean?) =
     when (value) {
         true -> "1"
         false -> "0"
         null -> "?"
     }
 
-private fun columnName(component: LogicComponent): String =
+private fun columnName(component: LogicComponent) =
     component.label.ifBlank { component.type.display }
 
-private fun LogicTruthTable.toClipboardText(): String = buildString {
+private fun LogicTruthTable.toClipboardText() = buildString {
     append(
         buildList {
                 addAll(inputs.map(::columnName))

@@ -171,7 +171,7 @@ private class Candidate(val summary: Summary, val detail: Detail) {
 
 private inline fun <reified T> T.toJs(): Any = JSON.parse(codec.encodeToString(this))
 
-suspend fun <T, R> List<T>.parallel(block: suspend (T) -> R): List<R> = coroutineScope {
+suspend fun <T, R> List<T>.parallel(block: suspend (T) -> R) = coroutineScope {
     map { async { block(it) } }.awaitAll()
 }
 
@@ -233,7 +233,7 @@ suspend fun download(env: Env, id: Long, index: Int): Download {
     return Download(bytes, res.headers.get("Content-Type").orEmpty())
 }
 
-private suspend fun <T> runSuspendCatching(block: suspend () -> T): Result<T> =
+suspend fun <T> runSuspendCatching(block: suspend () -> T) =
     try {
         Result.success(block())
     } catch (e: CancellationException) {
@@ -264,9 +264,8 @@ private suspend fun smtp(env: Env, mails: List<Mail>) {
     }
         .getOrElse { throw Failure(HttpStatusCode.BadGateway) }
     try {
-        mails.parallel { mailer.send(it.toJs()).await() }
-    } catch (_: Throwable) {
-        throw Failure(HttpStatusCode.BadGateway)
+        runSuspendCatching { mails.parallel { mailer.send(it.toJs()).await() } }
+            .onFailure { throw Failure(HttpStatusCode.BadGateway) }
     } finally {
         mailer.close().await()
     }

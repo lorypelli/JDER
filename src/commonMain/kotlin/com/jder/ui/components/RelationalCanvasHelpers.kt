@@ -33,7 +33,7 @@ sealed interface RelationalElement {
     data class NoteRef(override val id: String) : RelationalElement
 }
 
-internal val RelationalElement.contextMenuType: RelationalContextMenuType
+internal val RelationalElement.contextMenuType
     get() =
         when (this) {
             is RelationalElement.TableRef,
@@ -42,18 +42,18 @@ internal val RelationalElement.contextMenuType: RelationalContextMenuType
             is RelationalElement.NoteRef -> RelationalContextMenuType.NOTE
         }
 
-internal val RelationalTable.height: Float
+internal val RelationalTable.height
     get() =
         RELATIONAL_HEADER_HEIGHT +
             maxOf(columns.size, 1) * RELATIONAL_ROW_HEIGHT +
             TABLE_BOTTOM_PADDING
 
-internal fun RelationalTable.bounds(): Rect = Rect(x, y, x + width, y + height)
+internal fun RelationalTable.bounds() = Rect(x, y, x + width, y + height)
 
-internal fun RelationalTable.rowTop(index: Int): Float =
+internal fun RelationalTable.rowTop(index: Int) =
     y + RELATIONAL_HEADER_HEIGHT + index * RELATIONAL_ROW_HEIGHT
 
-private fun RelationalTable.rowCenterY(columnId: String): Float =
+private fun RelationalTable.rowCenterY(columnId: String) =
     rowTop(columns.indexOfFirst { it.id == columnId }.coerceAtLeast(0)) + RELATIONAL_ROW_HEIGHT / 2
 
 private fun RelationalTable.columnIdAt(point: Offset): String? {
@@ -113,7 +113,7 @@ private fun elbowPositions(startX: Float, endX: Float): Sequence<Float> {
         .flatMap { sequenceOf(middle - it, middle + it) }
 }
 
-private fun Rect.crosses(start: Offset, end: Offset): Boolean =
+private fun Rect.crosses(start: Offset, end: Offset) =
     maxOf(start.x, end.x) > left &&
         minOf(start.x, end.x) < right &&
         maxOf(start.y, end.y) > top &&

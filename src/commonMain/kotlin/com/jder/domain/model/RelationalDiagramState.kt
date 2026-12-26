@@ -18,22 +18,22 @@ class RelationalDiagramState :
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(RelationalToolMode.SELECT)
     var pendingForeignKeySourceId by mutableStateOf<String?>(null)
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_RELATIONAL_SCHEMA }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() = diagram.tables.isEmpty() && diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() = selectedTableId != null || selectedForeignKeyId != null || selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == RelationalToolMode.SELECT
 
     override fun withName(diagram: RelationalDiagram, name: String) = diagram.copy(name = name)
@@ -68,7 +68,7 @@ class RelationalDiagramState :
         return null
     }
 
-    fun table(id: String?): RelationalTable? = diagram.tables.find { it.id == id }
+    fun table(id: String?) = diagram.tables.find { it.id == id }
 
     fun addTable(x: Float, y: Float, name: String) {
         val table = RelationalTable(id = newId(), name = name, x = x, y = y)
@@ -180,7 +180,7 @@ class RelationalDiagramState :
 
     private fun RelationalDiagram.withoutReferences(
         isRemoved: (RelationalReference) -> Boolean,
-    ): RelationalDiagram =
+    ) =
         copy(
             tables =
                 tables.map { table ->

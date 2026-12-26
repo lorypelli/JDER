@@ -61,5 +61,5 @@ private fun MenuScope.MenuEntry(entry: AppMenuEntry) {
     }
 }
 
-private val MenuShortcut.keyShortcut: KeyShortcut
+private val MenuShortcut.keyShortcut
     get() = KeyShortcut(key, ctrl = isControl, meta = isCommand, alt = isAlt, shift = isShift)

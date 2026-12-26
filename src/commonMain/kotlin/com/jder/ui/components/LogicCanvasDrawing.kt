@@ -29,14 +29,14 @@ private const val XOR_GAP = 7f
 private const val NOT_INSET = 8f
 private const val OR_BACK_DEPTH = 0.22f
 
-internal fun DiagramPalette.signalColor(value: Boolean?): Color =
+internal fun DiagramPalette.signalColor(value: Boolean?) =
     when (value) {
         true -> signalHigh
         false -> signalLow
         null -> signalUnknown
     }
 
-private fun DiagramPalette.neutralWire(): Color = lerp(background, text, 0.8f)
+private fun DiagramPalette.neutralWire() = lerp(background, text, 0.8f)
 
 internal fun DrawScope.drawLogicDiagram(
     diagram: LogicDiagram,

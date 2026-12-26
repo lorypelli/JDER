@@ -300,7 +300,7 @@ private fun highlightColor(
     isHovered: Boolean,
     baseColor: Color,
     selectedColor: Color,
-): Color? =
+) =
     when {
         isSelected -> selectedColor.copy(alpha = 0.08f)
         isHovered -> baseColor.copy(alpha = 0.05f)
@@ -331,7 +331,7 @@ private class AttributeLabel(
     val multiplicity: TextLayoutResult?,
     val multiplicityTopLeft: Offset,
 ) {
-    val bounds: Rect
+    val bounds
         get() = Rect(topLeft, text.size.toSize())
 }
 

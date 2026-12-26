@@ -11,7 +11,7 @@ enum class ClassEntityType(val stereotype: String) {
     ENUM("<<enum>>"),
     ABSTRACT_CLASS("<<abstract>>");
 
-    val display: String
+    val display
         get() =
             when (this) {
                 CLASS -> ClassStrings.CLASS
@@ -28,7 +28,7 @@ enum class Visibility(val symbol: String) {
     PROTECTED("#"),
     PACKAGE("~");
 
-    val display: String
+    val display
         get() =
             when (this) {
                 PUBLIC -> ClassStrings.PUBLIC
@@ -57,7 +57,7 @@ enum class ClassRelationType {
     REALIZATION,
     DEPENDENCY;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 ASSOCIATION -> CommonStrings.ASSOCIATION

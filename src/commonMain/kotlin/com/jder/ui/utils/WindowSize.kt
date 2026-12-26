@@ -18,9 +18,9 @@ object Breakpoints {
 
 private val compactMaxHeight = 480.dp
 
-@Composable fun isCompactWidth(): Boolean = windowSizeMatches { it.width < Breakpoints.sm }
+@Composable fun isCompactWidth() = windowSizeMatches { it.width < Breakpoints.sm }
 
-@Composable fun isCompactHeight(): Boolean = windowSizeMatches { it.height < compactMaxHeight }
+@Composable fun isCompactHeight() = windowSizeMatches { it.height < compactMaxHeight }
 
 @Composable
 fun windowSizeMatches(predicate: (DpSize) -> Boolean): Boolean {

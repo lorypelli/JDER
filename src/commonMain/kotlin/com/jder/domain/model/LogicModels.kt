@@ -8,7 +8,7 @@ const val MIN_GATE_INPUTS = 2
 const val MAX_GATE_INPUTS = 8
 const val LOGIC_GRID_SIZE = 10f
 
-fun snapToLogicGrid(value: Float): Float = (value / LOGIC_GRID_SIZE).roundToInt() * LOGIC_GRID_SIZE
+fun snapToLogicGrid(value: Float) = (value / LOGIC_GRID_SIZE).roundToInt() * LOGIC_GRID_SIZE
 
 sealed interface LogicPin {
     data object Output : LogicPin
@@ -30,7 +30,7 @@ enum class LogicComponentType {
     XOR,
     XNOR;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 INPUT -> LogicStrings.INPUT
@@ -38,16 +38,16 @@ enum class LogicComponentType {
                 else -> name
             }
 
-    val isGate: Boolean
+    val isGate
         get() = this != INPUT && this != OUTPUT
 
-    val hasOutput: Boolean
+    val hasOutput
         get() = this != OUTPUT
 
-    val isNegated: Boolean
+    val isNegated
         get() = this == NOT || this == NAND || this == NOR || this == XNOR
 
-    val supportsMultipleInputs: Boolean
+    val supportsMultipleInputs
         get() = isGate && this != NOT
 
     companion object {
@@ -65,7 +65,7 @@ data class LogicComponent(
     val inputCount: Int = MIN_GATE_INPUTS,
     val value: Boolean = false,
 ) : Identified {
-    val inputPinCount: Int
+    val inputPinCount
         get() =
             when {
                 type == LogicComponentType.INPUT -> 0
@@ -73,7 +73,7 @@ data class LogicComponent(
                 else -> 1
             }
 
-    val displayName: String
+    val displayName
         get() = if (label.isBlank()) type.display else "${type.display} $label"
 }
 

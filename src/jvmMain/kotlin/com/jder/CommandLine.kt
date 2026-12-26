@@ -56,7 +56,7 @@ fun parseCommandLine(args: Array<String>): CommandLineOptions {
     return CommandLineOptions(jsonFile, pngFile, warnings = warnings)
 }
 
-private fun File.withExtension(extension: String): File =
+private fun File.withExtension(extension: String) =
     if (name.endsWith(extension, ignoreCase = true)) this else File(path + extension)
 
 private fun File.takeIfUsable(option: String, warnings: MutableList<String>): File? {
@@ -87,7 +87,7 @@ fun prepareStartupDiagram(
     }
 }
 
-fun readDiagramType(file: File): Result<DiagramType?> =
+fun readDiagramType(file: File) =
     if (!file.exists()) Result.success(null) else runCatching { detectDiagramType(file) }
 
 fun <T> openStartupDiagram(slot: DiagramSlot<T>, options: CommandLineOptions): Boolean {

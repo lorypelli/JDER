@@ -21,7 +21,7 @@ sealed interface ClassElement {
     data class NoteRef(override val id: String) : ClassElement
 }
 
-internal val ClassElement.contextMenuType: ClassContextMenuType
+internal val ClassElement.contextMenuType
     get() =
         when (this) {
             is ClassElement.ClassRef -> ClassContextMenuType.CLASS
@@ -36,7 +36,7 @@ internal fun classEntityHeight(entity: ClassEntity): Float {
     return headerH + attrH + methodH
 }
 
-internal fun isPointInClassEntity(point: Offset, entity: ClassEntity): Boolean =
+internal fun isPointInClassEntity(point: Offset, entity: ClassEntity) =
     point.x >= entity.x &&
         point.x <= entity.x + entity.width &&
         point.y >= entity.y &&

@@ -46,7 +46,7 @@ fun FrameWindowScope.ThemedCursors() {
     LaunchedEffect(color, outline) { window.cursor = installCursors(color, outline) }
 }
 
-private fun installCursors(color: Color, outline: Color): Cursor =
+private fun installCursors(color: Color, outline: Color) =
     sharedData.cursors
         .mapValues { [role, shape] -> shape.install(roles.getValue(role), color, outline) }
         .getValue("default")

@@ -28,7 +28,7 @@ actual suspend fun readResource(path: String): ByteArray {
     return fetchBytes(preload?.getAttribute("href") ?: "/$path")
 }
 
-actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight): Font =
+actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight) =
     Font(name, bytes, weight)
 
-actual fun readSharedJson(): String = sharedJson()
+actual fun readSharedJson() = sharedJson()

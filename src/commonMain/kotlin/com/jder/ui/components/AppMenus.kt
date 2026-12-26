@@ -76,7 +76,7 @@ class DiagramMenuCommands(
 class DiagramMenuHost {
     var commands by mutableStateOf<DiagramMenuCommands?>(null)
 
-    fun flushAutoSave(): Boolean = commands?.flushAutoSave?.invoke() != false
+    fun flushAutoSave() = commands?.flushAutoSave?.invoke() != false
 }
 
 val LocalDiagramMenuHost = staticCompositionLocalOf<DiagramMenuHost?> { null }
@@ -150,7 +150,7 @@ fun appMenus(
     onAbout: () -> Unit,
     onExit: (() -> Unit)?,
     uriHandler: UriHandler,
-): List<AppMenu> = buildList {
+) = buildList {
     if (commands != null) {
         add(AppMenu(MenuStrings.FILE, Icons.Default.Description) { fileEntries(commands, onExit) })
         add(AppMenu(MenuStrings.EDIT, Icons.Default.Edit) { editEntries(commands) })
@@ -192,65 +192,64 @@ fun autoExportToggle(state: DiagramEditorState<*>, onToggle: () -> Unit) =
 internal fun commandShortcut(key: Key, keyLabel: String, isShift: Boolean = false) =
     MenuShortcut(key, keyLabel, isCommand = true, isShift = isShift)
 
-private fun fileEntries(commands: DiagramMenuCommands, onExit: (() -> Unit)?): List<AppMenuEntry> =
-    buildList {
-        add(
-            AppMenuEntry.Action(
-                MenuStrings.NEW_DIAGRAM,
-                commandShortcut(Key.N, "N").takeIf { hasNewDiagramShortcut },
-                icon = Icons.Default.NoteAdd,
-                onClick = commands.onNewDiagram,
-            ),
-        )
-        add(
-            AppMenuEntry.Action(
-                MenuStrings.OPEN_DIAGRAM_ELLIPSIS,
-                commandShortcut(Key.O, "O"),
-                icon = Icons.Default.FolderOpen,
-                onClick = commands.onOpenDiagram,
-            ),
-        )
+private fun fileEntries(commands: DiagramMenuCommands, onExit: (() -> Unit)?) = buildList {
+    add(
+        AppMenuEntry.Action(
+            MenuStrings.NEW_DIAGRAM,
+            commandShortcut(Key.N, "N").takeIf { hasNewDiagramShortcut },
+            icon = Icons.Default.NoteAdd,
+            onClick = commands.onNewDiagram,
+        ),
+    )
+    add(
+        AppMenuEntry.Action(
+            MenuStrings.OPEN_DIAGRAM_ELLIPSIS,
+            commandShortcut(Key.O, "O"),
+            icon = Icons.Default.FolderOpen,
+            onClick = commands.onOpenDiagram,
+        ),
+    )
+    add(AppMenuEntry.Separator)
+    add(
+        AppMenuEntry.Action(
+            CommonStrings.SAVE,
+            commandShortcut(Key.S, "S"),
+            icon = Icons.Default.Save,
+            onClick = commands.onSaveDiagram,
+        ),
+    )
+    add(
+        AppMenuEntry.Action(
+            MenuStrings.SAVE_AS_ELLIPSIS,
+            commandShortcut(Key.S, "S", isShift = true),
+            icon = Icons.Default.SaveAs,
+            onClick = commands.onSaveAsDiagram,
+        ),
+    )
+    commands.onToggleAutoSave?.let { add(autoSaveToggle(commands.state, it)) }
+    add(AppMenuEntry.Separator)
+    add(
+        AppMenuEntry.Action(
+            MenuStrings.EXPORT_PNG_ELLIPSIS,
+            commandShortcut(Key.E, "E"),
+            isEnabled = !commands.state.isEmpty,
+            icon = Icons.Default.Image,
+            onClick = commands.onExportPNG,
+        ),
+    )
+    commands.onToggleAutoExport?.let { add(autoExportToggle(commands.state, it)) }
+    if (onExit != null && !usesSystemMenuBar) {
         add(AppMenuEntry.Separator)
         add(
             AppMenuEntry.Action(
-                CommonStrings.SAVE,
-                commandShortcut(Key.S, "S"),
-                icon = Icons.Default.Save,
-                onClick = commands.onSaveDiagram,
+                MenuStrings.EXIT,
+                MenuShortcut(Key.F4, "F4", isAlt = true),
+                icon = Icons.AutoMirrored.Default.ExitToApp,
+                onClick = onExit,
             ),
         )
-        add(
-            AppMenuEntry.Action(
-                MenuStrings.SAVE_AS_ELLIPSIS,
-                commandShortcut(Key.S, "S", isShift = true),
-                icon = Icons.Default.SaveAs,
-                onClick = commands.onSaveAsDiagram,
-            ),
-        )
-        commands.onToggleAutoSave?.let { add(autoSaveToggle(commands.state, it)) }
-        add(AppMenuEntry.Separator)
-        add(
-            AppMenuEntry.Action(
-                MenuStrings.EXPORT_PNG_ELLIPSIS,
-                commandShortcut(Key.E, "E"),
-                isEnabled = !commands.state.isEmpty,
-                icon = Icons.Default.Image,
-                onClick = commands.onExportPNG,
-            ),
-        )
-        commands.onToggleAutoExport?.let { add(autoExportToggle(commands.state, it)) }
-        if (onExit != null && !usesSystemMenuBar) {
-            add(AppMenuEntry.Separator)
-            add(
-                AppMenuEntry.Action(
-                    MenuStrings.EXIT,
-                    MenuShortcut(Key.F4, "F4", isAlt = true),
-                    icon = Icons.AutoMirrored.Default.ExitToApp,
-                    onClick = onExit,
-                ),
-            )
-        }
     }
+}
 
 private fun editEntries(commands: DiagramMenuCommands): List<AppMenuEntry> {
     val state = commands.state
@@ -288,7 +287,7 @@ private fun viewEntries(
     window: AppWindow,
     currentType: DiagramType?,
     onTypeChange: (DiagramType) -> Unit,
-): List<AppMenuEntry> = buildList {
+) = buildList {
     add(
         AppMenuEntry.Action(
             MenuStrings.ZOOM_IN,
@@ -415,24 +414,23 @@ private fun selectionEntries(selection: DiagramSelectionMenu?): List<AppMenuEntr
         }
     }
 
-private fun helpEntries(uriHandler: UriHandler, onAbout: () -> Unit): List<AppMenuEntry> =
-    buildList {
-        fun link(label: String, icon: ImageVector, url: String) =
-            add(AppMenuEntry.Action(label, icon = icon) { uriHandler.openSafely(url) })
-        link(MenuStrings.USER_GUIDE, Icons.AutoMirrored.Default.MenuBook, GUIDE_URL)
-        link(MenuStrings.WEBSITE, Icons.Default.Public, WEBSITE_URL)
+private fun helpEntries(uriHandler: UriHandler, onAbout: () -> Unit) = buildList {
+    fun link(label: String, icon: ImageVector, url: String) =
+        add(AppMenuEntry.Action(label, icon = icon) { uriHandler.openSafely(url) })
+    link(MenuStrings.USER_GUIDE, Icons.AutoMirrored.Default.MenuBook, GUIDE_URL)
+    link(MenuStrings.WEBSITE, Icons.Default.Public, WEBSITE_URL)
+    add(AppMenuEntry.Separator)
+    link(MenuStrings.REPORT_ISSUE, Icons.Default.BugReport, "$REPOSITORY_URL/issues")
+    link(MenuStrings.CONTACT_SUPPORT, Icons.Default.Email, SUPPORT_URL)
+    link(MenuStrings.SOURCE_CODE, Icons.Default.Code, REPOSITORY_URL)
+    if (!usesSystemMenuBar) {
         add(AppMenuEntry.Separator)
-        link(MenuStrings.REPORT_ISSUE, Icons.Default.BugReport, "$REPOSITORY_URL/issues")
-        link(MenuStrings.CONTACT_SUPPORT, Icons.Default.Email, SUPPORT_URL)
-        link(MenuStrings.SOURCE_CODE, Icons.Default.Code, REPOSITORY_URL)
-        if (!usesSystemMenuBar) {
-            add(AppMenuEntry.Separator)
-            add(
-                AppMenuEntry.Action(
-                    MenuStrings.ABOUT,
-                    icon = Icons.Default.Info,
-                    onClick = onAbout,
-                ),
-            )
-        }
+        add(
+            AppMenuEntry.Action(
+                MenuStrings.ABOUT,
+                icon = Icons.Default.Info,
+                onClick = onAbout,
+            ),
+        )
     }
+}

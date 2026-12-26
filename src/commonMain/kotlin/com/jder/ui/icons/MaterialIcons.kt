@@ -7,7 +7,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 
-private fun icon(name: String, vararg paths: String, autoMirror: Boolean = false): ImageVector =
+private fun icon(name: String, vararg paths: String, autoMirror: Boolean = false) =
     materialIcon(name, autoMirror) {
         paths.fold(this) { builder, path ->
             builder.addPath(

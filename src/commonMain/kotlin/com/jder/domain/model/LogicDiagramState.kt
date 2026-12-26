@@ -17,7 +17,7 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(LogicToolMode.SELECT)
@@ -26,19 +26,19 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
     var simulation by mutableStateOf(LogicSimulation.EMPTY)
         private set
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_LOGIC_DIAGRAM }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() = diagram.components.isEmpty() && diagram.wires.isEmpty() && diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() = selectedComponentId != null || selectedWireId != null || selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == LogicToolMode.SELECT
 
-    override val imageKey: Any
+    override val imageKey
         get() = Triple(diagram, showSimulation, simulation.values.takeIf { showSimulation })
 
     override fun withName(diagram: LogicDiagram, name: String) = diagram.copy(name = name)
@@ -89,7 +89,7 @@ class LogicDiagramState : DiagramEditorState<LogicDiagram>({ LogicDiagram(name =
         return null
     }
 
-    fun component(id: String?): LogicComponent? = diagram.components.find { it.id == id }
+    fun component(id: String?) = diagram.components.find { it.id == id }
 
     fun addComponent(type: LogicComponentType, x: Float, y: Float) {
         val component =

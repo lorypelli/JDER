@@ -33,11 +33,11 @@ private val mouseDoubleTapSlop = 12.dp
 internal interface DiagramPointerHandler {
     fun onTap(position: Offset) {}
 
-    fun onDoubleTap(position: Offset): Boolean = false
+    fun onDoubleTap(position: Offset) = false
 
     fun onContextClick(position: Offset, screenPosition: Offset) {}
 
-    fun onDragStart(position: Offset): Boolean = false
+    fun onDragStart(position: Offset) = false
 
     fun onDrag(position: Offset, delta: Offset) {}
 
@@ -69,7 +69,7 @@ private class TapTracker {
 internal fun Modifier.diagramPointerInput(
     state: DiagramEditorState<*>,
     handler: DiagramPointerHandler,
-): Modifier = onSizeChanged {
+) = onSizeChanged {
     state.viewportSize = it.toSize()
 }
     .pointerInput(state, handler) {

@@ -268,14 +268,14 @@ private fun DrawScope.drawRelationalTable(
 private fun TextMeasurer.columnBadges(
     column: RelationalColumn,
     palette: DiagramPalette,
-): List<TextLayoutResult> = buildList {
+) = buildList {
     if (column.isPrimaryKey) add(badge("PK", palette.tertiary))
     if (column.reference != null) add(badge("FK", palette.secondary))
     if (column.isUnique && !column.isPrimaryKey) add(badge("UQ", palette.primary))
 }
 
-private fun TextMeasurer.badge(label: String, color: Color): TextLayoutResult =
+private fun TextMeasurer.badge(label: String, color: Color) =
     measure(label, diagramTextStyle(color = color, fontSize = 9.sp, fontWeight = FontWeight.Bold))
 
-private fun badgeRowWidth(row: List<TextLayoutResult>): Float =
+private fun badgeRowWidth(row: List<TextLayoutResult>) =
     if (row.isEmpty()) 0f else row.sumOf { it.size.width } + BADGE_GAP * (row.size - 1)

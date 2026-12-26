@@ -20,30 +20,30 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(SequenceToolMode.SELECT)
     var pendingMessageSource by mutableStateOf<SequenceAnchor?>(null)
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_SEQUENCE_DIAGRAM }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() =
             diagram.lifelines.isEmpty() &&
                 diagram.messages.isEmpty() &&
                 diagram.fragments.isEmpty() &&
                 diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() =
             selectedLifelineId != null ||
                 selectedMessageId != null ||
                 selectedFragmentId != null ||
                 selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == SequenceToolMode.SELECT
 
     override fun withName(diagram: SequenceDiagram, name: String) = diagram.copy(name = name)
@@ -87,11 +87,11 @@ class SequenceDiagramState : DiagramEditorState<SequenceDiagram>({ SequenceDiagr
         return null
     }
 
-    fun lifeline(id: String?): SequenceLifeline? = diagram.lifelines.find { it.id == id }
+    fun lifeline(id: String?) = diagram.lifelines.find { it.id == id }
 
-    fun message(id: String?): SequenceMessage? = diagram.messages.find { it.id == id }
+    fun message(id: String?) = diagram.messages.find { it.id == id }
 
-    fun fragment(id: String?): SequenceFragment? = diagram.fragments.find { it.id == id }
+    fun fragment(id: String?) = diagram.fragments.find { it.id == id }
 
     fun addLifeline(type: SequenceLifelineType, x: Float, y: Float, name: String) {
         val lifeline =

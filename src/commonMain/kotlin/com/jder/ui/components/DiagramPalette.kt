@@ -23,7 +23,7 @@ data class DiagramPalette(
     val signalLow: Color,
     val signalUnknown: Color,
 ) {
-    val selected: Color
+    val selected
         get() = tertiary
 }
 
@@ -47,6 +47,6 @@ fun ColorScheme.toDiagramPalette(): DiagramPalette {
     )
 }
 
-fun ColorScheme.toExportPalette(): DiagramPalette =
+fun ColorScheme.toExportPalette() =
     toDiagramPalette()
         .copy(background = Color.White, surface = Color.White, textBackground = Color.White)

@@ -13,10 +13,10 @@ private val replacements =
         '\t' to " ",
     )
 
-fun isSupportedInput(char: Char): Boolean =
+fun isSupportedInput(char: Char) =
     char == '\n' || char in ' '..'~' || (char in 'À'..'ÿ' && char != '×' && char != '÷')
 
-private fun String.normalizeInput(): String = buildString {
+private fun String.normalizeInput() = buildString {
     for (char in this@normalizeInput) {
         val replacement = replacements[char]
         when {

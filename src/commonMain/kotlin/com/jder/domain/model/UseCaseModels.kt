@@ -32,7 +32,7 @@ enum class UseCaseRelationType {
     EXTEND,
     GENERALIZATION;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 ASSOCIATION -> CommonStrings.ASSOCIATION

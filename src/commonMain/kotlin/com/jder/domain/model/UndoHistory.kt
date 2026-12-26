@@ -6,10 +6,10 @@ class UndoHistory<T>(private val maxSize: Int = 50) {
     private val undoStack = mutableStateListOf<T>()
     private val redoStack = mutableStateListOf<T>()
 
-    val canUndo: Boolean
+    val canUndo
         get() = undoStack.isNotEmpty()
 
-    val canRedo: Boolean
+    val canRedo
         get() = redoStack.isNotEmpty()
 
     fun record(snapshot: T) {

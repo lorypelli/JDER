@@ -17,22 +17,22 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(ClassToolMode.SELECT)
     var pendingRelationSourceId by mutableStateOf<String?>(null)
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_CLASS_DIAGRAM }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() = diagram.classes.isEmpty() && diagram.relations.isEmpty() && diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() = selectedClassId != null || selectedRelationId != null || selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == ClassToolMode.SELECT
 
     override fun withName(diagram: ClassDiagram, name: String) = diagram.copy(name = name)
@@ -68,9 +68,9 @@ class ClassDiagramState : DiagramEditorState<ClassDiagram>({ ClassDiagram(name =
         return null
     }
 
-    fun classEntity(id: String?): ClassEntity? = diagram.classes.find { it.id == id }
+    fun classEntity(id: String?) = diagram.classes.find { it.id == id }
 
-    fun relation(id: String?): ClassRelation? = diagram.relations.find { it.id == id }
+    fun relation(id: String?) = diagram.relations.find { it.id == id }
 
     fun addClass(x: Float, y: Float, name: String, type: ClassEntityType = ClassEntityType.CLASS) {
         val newClass =

@@ -32,7 +32,7 @@ private val tabHorizontalPadding = 8.dp
 private val tabVerticalPadding = 10.dp
 private val tabIndicatorHeight = 3.dp
 
-internal val DiagramType.wrappingLabel: String
+internal val DiagramType.wrappingLabel
     get() = tabLabel.replace("/", "/$WORD_JOINER")
 
 @Composable

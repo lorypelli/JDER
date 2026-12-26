@@ -315,7 +315,7 @@ private fun defaultForeignKeyName(
     source: RelationalTable,
     target: RelationalTable,
     keyColumn: RelationalColumn,
-): String =
+) =
     if (source.columns.none { it.name.equals(keyColumn.name, ignoreCase = true) }) {
         keyColumn.name
     } else {

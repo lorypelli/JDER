@@ -29,8 +29,7 @@ data class Relationship(
     val documentation: String = "",
 ) : Identified
 
-fun Relationship.isManyToMany(): Boolean =
-    connections.size == 2 && connections.all { it.cardinality.isMany }
+fun Relationship.isManyToMany() = connections.size == 2 && connections.all { it.cardinality.isMany }
 
 @Serializable
 data class Connection(
@@ -48,7 +47,7 @@ enum class Cardinality(val display: String) {
     ZERO_MANY("(0,N)"),
     ONE_MANY("(1,N)");
 
-    val isMany: Boolean
+    val isMany
         get() = this == MANY || this == ZERO_MANY || this == ONE_MANY
 }
 
@@ -72,7 +71,7 @@ enum class AttributeType {
     DERIVED,
     COMPOSITE;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 NORMAL -> ERStrings.NORMAL

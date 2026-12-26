@@ -57,7 +57,7 @@ fun UseCasePropertiesPanel(
     }
 }
 
-private fun findElementName(id: String, state: UseCaseDiagramState): String =
+private fun findElementName(id: String, state: UseCaseDiagramState) =
     state.actor(id)?.name ?: state.useCase(id)?.name ?: UseCaseStrings.UNKNOWN_ELEMENT
 
 @Composable

@@ -13,7 +13,7 @@ fun baseFileName(input: String, extension: String): String {
     }
 }
 
-fun fileNameError(baseName: String): String? =
+fun fileNameError(baseName: String) =
     when {
         baseName.isBlank() -> FileStrings.FILE_NAME_REQUIRED
         baseName.any { it in INVALID_FILE_NAME_CHARACTERS } -> FileStrings.FILE_NAME_INVALID

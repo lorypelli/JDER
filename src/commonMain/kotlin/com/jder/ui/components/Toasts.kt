@@ -91,17 +91,17 @@ object Toasts {
     }
 }
 
-fun Throwable.describe(): String =
+fun Throwable.describe() =
     message?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim()
         ?: this::class.simpleName.orEmpty()
 
 private class ShownToast(val toast: Toast) {
     val visibility = MutableTransitionState(false).apply { targetState = true }
     var timerRestarts by mutableIntStateOf(0)
-    val isLeaving: Boolean
+    val isLeaving
         get() = !visibility.targetState
 
-    val isGone: Boolean
+    val isGone
         get() = visibility.isIdle && !visibility.currentState
 
     fun dismiss() {
@@ -149,7 +149,7 @@ fun ToastHost(isDarkTheme: Boolean) {
 private data class ToastColors(val container: Color, val content: Color, val icon: Color)
 
 @Composable
-private fun ToastType.colors(isDarkTheme: Boolean): ToastColors =
+private fun ToastType.colors(isDarkTheme: Boolean) =
     when (this) {
         ToastType.SUCCESS ->
             if (isDarkTheme) ToastColors(Color(0xFF1E3A26), Color(0xFFD3F2DA), Color(0xFF7DD99A))

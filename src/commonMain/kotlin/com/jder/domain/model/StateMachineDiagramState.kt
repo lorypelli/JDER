@@ -20,23 +20,23 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(StateMachineToolMode.SELECT)
     var pendingTransitionSourceId by mutableStateOf<String?>(null)
     var simulationInput by mutableStateOf("")
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { kind.defaultName }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() = diagram.states.isEmpty() && diagram.transitions.isEmpty() && diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() = selectedStateId != null || selectedTransitionId != null || selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == StateMachineToolMode.SELECT
 
     override fun withName(diagram: StateMachineDiagram, name: String) = diagram.copy(name = name)
@@ -72,11 +72,11 @@ class StateMachineDiagramState(val kind: StateMachineKind) :
         return null
     }
 
-    fun machineState(id: String?): MachineState? = diagram.states.find { it.id == id }
+    fun machineState(id: String?) = diagram.states.find { it.id == id }
 
-    fun transition(id: String?): MachineTransition? = diagram.transitions.find { it.id == id }
+    fun transition(id: String?) = diagram.transitions.find { it.id == id }
 
-    fun isInitial(stateId: String): Boolean = diagram.initialStateId == stateId
+    fun isInitial(stateId: String) = diagram.initialStateId == stateId
 
     fun addState(x: Float, y: Float) {
         val state =

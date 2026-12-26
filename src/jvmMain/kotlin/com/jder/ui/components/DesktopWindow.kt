@@ -7,7 +7,7 @@ import com.jder.ui.utils.isMacOS
 class DesktopWindow(private val windowState: WindowState) : AppWindow {
     override val canToggleFullscreen: Boolean = true
 
-    override val isFullscreen: Boolean
+    override val isFullscreen
         get() = windowState.placement == WindowPlacement.Fullscreen
 
     override fun toggleFullscreen() {

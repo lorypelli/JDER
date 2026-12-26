@@ -42,12 +42,12 @@ class DiagramWorkspace {
     val mealyRepository = StateMachineDiagramRepository(StateMachineKind.MEALY)
     val mooreRepository = StateMachineDiagramRepository(StateMachineKind.MOORE)
 
-    val hasUnsavedChanges: Boolean
+    val hasUnsavedChanges
         get() = DiagramType.entries.any { state(it).isModified }
 
-    fun state(type: DiagramType): DiagramEditorState<*> = slot(type).state
+    fun state(type: DiagramType) = slot(type).state
 
-    fun slot(type: DiagramType): DiagramSlot<*> =
+    fun slot(type: DiagramType) =
         when (type) {
             DiagramType.ER -> DiagramSlot(erState, erRepository)
             DiagramType.RELATIONAL -> DiagramSlot(relationalState, relationalRepository)

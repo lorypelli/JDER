@@ -27,7 +27,7 @@ sealed interface UseCaseElement {
     data class SystemRef(override val id: String) : UseCaseElement
 }
 
-internal val UseCaseElement.contextMenuType: UseCaseContextMenuType
+internal val UseCaseElement.contextMenuType
     get() =
         when (this) {
             is UseCaseElement.ActorRef -> UseCaseContextMenuType.ACTOR
@@ -37,7 +37,7 @@ internal val UseCaseElement.contextMenuType: UseCaseContextMenuType
             is UseCaseElement.SystemRef -> UseCaseContextMenuType.SYSTEM
         }
 
-internal fun isPointInActor(point: Offset, actor: Actor): Boolean =
+internal fun isPointInActor(point: Offset, actor: Actor) =
     point.x >= actor.x &&
         point.x <= actor.x + actor.width &&
         point.y >= actor.y &&
@@ -53,7 +53,7 @@ internal fun isPointInUseCase(point: Offset, useCase: UseCase): Boolean {
     return dx * dx + dy * dy <= 1f
 }
 
-internal fun SystemBoundary.contains(point: Offset): Boolean =
+internal fun SystemBoundary.contains(point: Offset) =
     point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
 
 internal fun isPointNearRelation(
@@ -66,7 +66,7 @@ internal fun isPointNearRelation(
     return distanceToSegment(point, start, end) <= 8f
 }
 
-internal fun findClickedActorOrUseCase(offset: Offset, state: UseCaseDiagramState): String? =
+internal fun findClickedActorOrUseCase(offset: Offset, state: UseCaseDiagramState) =
     state.diagram.useCases.lastOrNull { isPointInUseCase(offset, it) }?.id
         ?: state.diagram.actors.lastOrNull { isPointInActor(offset, it) }?.id
 

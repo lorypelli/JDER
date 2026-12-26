@@ -54,8 +54,8 @@ fun StateMachineDiagramScreen(
     var contextMenu by remember {
         mutableStateOf<ContextMenuRequest<StateMachineContextMenuType>?>(null)
     }
-    fun stateName(stateId: String): String = state.machineState(stateId)?.name.orEmpty()
-    fun usedSymbols(stateId: String, excludedId: String?): Set<String> =
+    fun stateName(stateId: String) = state.machineState(stateId)?.name.orEmpty()
+    fun usedSymbols(stateId: String, excludedId: String?) =
         state.diagram.transitions
             .filter { (id, sourceId) -> sourceId == stateId && id != excludedId }
             .flatMapTo(mutableSetOf()) { it.inputSymbols }
@@ -71,20 +71,20 @@ fun StateMachineDiagramScreen(
             StateMachineContextMenuType.NOTE -> showNoteDialog = true
         }
     }
-    fun selectedType(): StateMachineContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedStateId != null -> StateMachineContextMenuType.STATE
             state.selectedTransitionId != null -> StateMachineContextMenuType.TRANSITION
             state.selectedNoteId != null -> StateMachineContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: StateMachineContextMenuType): String =
+    fun actionsTitle(type: StateMachineContextMenuType) =
         when (type) {
             StateMachineContextMenuType.STATE -> StateMachineStrings.STATE_ACTIONS
             StateMachineContextMenuType.TRANSITION -> StateMachineStrings.TRANSITION_ACTIONS
             StateMachineContextMenuType.NOTE -> CommonStrings.NOTE_ACTIONS
         }
-    fun actions(type: StateMachineContextMenuType): List<ContextMenuItem> = buildList {
+    fun actions(type: StateMachineContextMenuType) = buildList {
         when (type) {
             StateMachineContextMenuType.STATE -> {
                 add(

@@ -61,7 +61,7 @@ fun UseCaseDiagramScreen(
             UseCaseContextMenuType.SYSTEM -> showSystemBoundaryDialog = true
         }
     }
-    fun selectedType(): UseCaseContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedActorId != null -> UseCaseContextMenuType.ACTOR
             state.selectedUseCaseId != null -> UseCaseContextMenuType.USE_CASE
@@ -70,7 +70,7 @@ fun UseCaseDiagramScreen(
             state.selectedSystemBoundaryId != null -> UseCaseContextMenuType.SYSTEM
             else -> null
         }
-    fun actionsTitle(type: UseCaseContextMenuType): String =
+    fun actionsTitle(type: UseCaseContextMenuType) =
         when (type) {
             UseCaseContextMenuType.ACTOR -> UseCaseStrings.ACTOR_ACTIONS
             UseCaseContextMenuType.USE_CASE -> UseCaseStrings.USE_CASE_ACTIONS
@@ -78,7 +78,7 @@ fun UseCaseDiagramScreen(
             UseCaseContextMenuType.NOTE -> CommonStrings.NOTE_ACTIONS
             UseCaseContextMenuType.SYSTEM -> UseCaseStrings.SYSTEM_ACTIONS
         }
-    fun actions(type: UseCaseContextMenuType): List<ContextMenuItem> =
+    fun actions(type: UseCaseContextMenuType) =
         listOf(
             ContextMenuItem(
                 when (type) {

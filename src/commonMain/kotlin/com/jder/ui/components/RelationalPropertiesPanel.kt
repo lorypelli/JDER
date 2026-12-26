@@ -108,16 +108,15 @@ private fun TablePropertiesContent(
     DocumentationCard(table.documentation)
 }
 
-private fun columnDetails(column: RelationalColumn, diagram: RelationalDiagram): String =
-    buildList {
-        if (column.type.isNotBlank()) add(column.type)
-        if (column.isPrimaryKey) add(RelationalStrings.PRIMARY_KEY_TAG)
-        column.reference?.let {
-            add(RelationalStrings.references(diagram.qualifiedColumnName(it) ?: "?"))
-        }
-        if (column.isUnique && !column.isPrimaryKey) add(RelationalStrings.UNIQUE_TAG)
-        if (column.isNullable) add(RelationalStrings.OPTIONAL_TAG)
+private fun columnDetails(column: RelationalColumn, diagram: RelationalDiagram) = buildList {
+    if (column.type.isNotBlank()) add(column.type)
+    if (column.isPrimaryKey) add(RelationalStrings.PRIMARY_KEY_TAG)
+    column.reference?.let {
+        add(RelationalStrings.references(diagram.qualifiedColumnName(it) ?: "?"))
     }
+    if (column.isUnique && !column.isPrimaryKey) add(RelationalStrings.UNIQUE_TAG)
+    if (column.isNullable) add(RelationalStrings.OPTIONAL_TAG)
+}
     .joinToString(" · ")
 
 @Composable

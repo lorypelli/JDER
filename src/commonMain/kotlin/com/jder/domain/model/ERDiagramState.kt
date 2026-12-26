@@ -26,22 +26,22 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
     var selectedNoteId by mutableStateOf<String?>(null)
         private set
 
-    val selectedNote: Note?
+    val selectedNote
         get() = diagram.notes.find { it.id == selectedNoteId }
 
     var toolMode by mutableStateOf(ERToolMode.SELECT)
 
-    override val diagramName: String
+    override val diagramName
         get() = diagram.name.ifEmpty { DiagramTypeStrings.NEW_ER_DIAGRAM_NAME }
 
-    override val isEmpty: Boolean
+    override val isEmpty
         get() =
             diagram.entities.isEmpty() && diagram.relationships.isEmpty() && diagram.notes.isEmpty()
 
-    override val hasSelection: Boolean
+    override val hasSelection
         get() = selectedEntityId != null || selectedRelationshipId != null || selectedNoteId != null
 
-    override val isSelectTool: Boolean
+    override val isSelectTool
         get() = toolMode == ERToolMode.SELECT
 
     override fun withName(diagram: ERDiagram, name: String) = diagram.copy(name = name)
@@ -81,9 +81,9 @@ class ERDiagramState : DiagramEditorState<ERDiagram>({ ERDiagram(name = "") }) {
         return null
     }
 
-    fun entity(id: String?): Entity? = diagram.entities.find { it.id == id }
+    fun entity(id: String?) = diagram.entities.find { it.id == id }
 
-    fun relationship(id: String?): Relationship? = diagram.relationships.find { it.id == id }
+    fun relationship(id: String?) = diagram.relationships.find { it.id == id }
 
     fun addEntity(x: Float, y: Float, name: String) {
         val newEntity = Entity(id = newId(), name = name, x = x, y = y)

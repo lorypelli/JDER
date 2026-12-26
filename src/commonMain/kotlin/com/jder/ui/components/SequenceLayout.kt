@@ -18,7 +18,7 @@ private const val ACTIVATION_PADDING = 10f
 private const val SELF_ACTIVATION_LENGTH = 24f
 private const val MIN_LIFELINE_LENGTH = 220f
 
-internal val SequenceLifelineType.headHeight: Float
+internal val SequenceLifelineType.headHeight
     get() =
         when (this) {
             SequenceLifelineType.OBJECT -> 40f
@@ -32,7 +32,7 @@ internal class SequenceLifelineLayout(
     val lineBottom: Float,
     val isDestroyed: Boolean,
 ) {
-    val centerX: Float
+    val centerX
         get() = head.center.x
 }
 
@@ -63,14 +63,14 @@ private class ActivationSpan(val lifelineId: String, val top: Float, val bottom:
 
 @Volatile private var cachedLayout: Pair<SequenceDiagram, SequenceLayout>? = null
 
-internal fun sequenceLayout(diagram: SequenceDiagram): SequenceLayout =
+internal fun sequenceLayout(diagram: SequenceDiagram) =
     cachedLayout?.takeIf { it.first == diagram }?.second
         ?: computeSequenceLayout(diagram).also { cachedLayout = diagram to it }
 
 private fun firstYByTarget(
     messages: List<SequenceMessage>,
     type: SequenceMessageType,
-): Map<String, Float> =
+) =
     messages
         .filter { !it.isSelfMessage && it.type == type }
         .distinctBy { it.targetId }

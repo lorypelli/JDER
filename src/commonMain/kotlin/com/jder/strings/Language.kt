@@ -11,7 +11,7 @@ enum class Language(val displayName: String, val code: String) {
     ENGLISH("English", "en");
 
     companion object {
-        fun saved(): Language =
+        fun saved() =
             runCatching { readPreference(LANGUAGE_KEY) }.getOrNull()?.let(::fromCode) ?: ENGLISH
 
         fun save(language: Language) =
@@ -19,6 +19,6 @@ enum class Language(val displayName: String, val code: String) {
                 Toasts.error(MenuStrings.LANGUAGE_SAVE_FAILED, it)
             }
 
-        private fun fromCode(code: String): Language? = entries.find { it.code == code }
+        private fun fromCode(code: String) = entries.find { it.code == code }
     }
 }

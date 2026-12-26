@@ -38,7 +38,7 @@ sealed interface SequenceElement {
     data class NoteRef(override val id: String) : SequenceElement
 }
 
-internal val SequenceElement.contextMenuType: SequenceContextMenuType
+internal val SequenceElement.contextMenuType
     get() =
         when (this) {
             is SequenceElement.LifelineRef,
@@ -49,12 +49,12 @@ internal val SequenceElement.contextMenuType: SequenceContextMenuType
             is SequenceElement.NoteRef -> SequenceContextMenuType.NOTE
         }
 
-internal fun SequenceFragment.bounds(): Rect = Rect(x, y, x + width, y + height)
+internal fun SequenceFragment.bounds() = Rect(x, y, x + width, y + height)
 
-internal fun SequenceFragment.operandRange(): ClosedFloatingPointRange<Float> =
+internal fun SequenceFragment.operandRange() =
     MIN_OPERAND_OFFSET..maxOf(MIN_OPERAND_OFFSET, height - MIN_OPERAND_OFFSET)
 
-internal fun SequenceFragment.operandY(operand: SequenceOperand): Float =
+internal fun SequenceFragment.operandY(operand: SequenceOperand) =
     y + operand.offset.coerceIn(operandRange())
 
 internal fun hitTestSequenceDiagram(diagram: SequenceDiagram, point: Offset): SequenceElement? {
@@ -119,7 +119,7 @@ internal fun hitTestSequenceDiagram(diagram: SequenceDiagram, point: Offset): Se
     return null
 }
 
-internal fun sequenceLifelineAt(diagram: SequenceDiagram, point: Offset): String? =
+internal fun sequenceLifelineAt(diagram: SequenceDiagram, point: Offset) =
     when (val element = hitTestSequenceDiagram(diagram, point)) {
         is SequenceElement.LifelineRef,
         is SequenceElement.LifelineLineRef -> element.id
@@ -184,7 +184,7 @@ internal fun handleSequenceTap(
     }
 }
 
-private fun defaultLifelineName(type: SequenceLifelineType): String =
+private fun defaultLifelineName(type: SequenceLifelineType) =
     when (type) {
         SequenceLifelineType.ACTOR -> UseCaseStrings.ACTOR
         SequenceLifelineType.OBJECT -> ":${SequenceStrings.OBJECT}"

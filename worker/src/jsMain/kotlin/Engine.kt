@@ -33,7 +33,7 @@ private class Bindings(val env: Env)
 
 private val bindings = AttributeKey<Bindings>("bindings")
 
-val ApplicationCall.env: Env
+val ApplicationCall.env
     get() = attributes[bindings].env
 
 object Workers : ApplicationEngineFactory<WorkersEngine, BaseApplicationEngine.Configuration> {

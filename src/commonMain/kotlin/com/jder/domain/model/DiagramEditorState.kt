@@ -83,9 +83,9 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
         dragSnapshot = null
     }
 
-    fun canUndo(): Boolean = history.canUndo
+    fun canUndo() = history.canUndo
 
-    fun canRedo(): Boolean = history.canRedo
+    fun canRedo() = history.canRedo
 
     fun undo() {
         commitDragState()
@@ -132,7 +132,7 @@ abstract class DiagramEditorState<T>(private val createEmptyDiagram: () -> T) {
         exportedImageKey = key
     }
 
-    fun diagramNamed(name: String): T = withName(diagram, name)
+    fun diagramNamed(name: String) = withName(diagram, name)
 
     fun updateDiagramName(newName: String) {
         diagram = withName(diagram, newName)

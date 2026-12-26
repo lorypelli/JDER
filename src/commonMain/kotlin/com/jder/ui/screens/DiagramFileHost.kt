@@ -34,4 +34,4 @@ expect fun <T> DiagramFileHost(
 fun renderExportImage(
     themeState: ThemeState,
     renderImage: (DiagramPalette) -> ImageBitmap,
-): ImageBitmap = renderImage(themeState.selectedPalette.lightScheme.toExportPalette())
+) = renderImage(themeState.selectedPalette.lightScheme.toExportPalette())

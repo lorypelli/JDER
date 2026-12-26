@@ -28,7 +28,7 @@ sealed interface ERElement {
     ) : ERElement
 }
 
-internal val ERElement.contextMenuType: ERContextMenuType
+internal val ERElement.contextMenuType
     get() =
         when (this) {
             is ERElement.EntityRef -> ERContextMenuType.ENTITY
@@ -52,7 +52,7 @@ internal fun isPointInDiamond(
     return (dx + dy) <= 1.0
 }
 
-internal fun Entity.contains(point: Offset): Boolean =
+internal fun Entity.contains(point: Offset) =
     point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
 
 internal fun calculateAttributePosition(
@@ -81,7 +81,7 @@ private fun attributeAt(
     ownerWidth: Float,
     ownerHeight: Float,
     point: Offset,
-): Attribute? =
+) =
     attributes.indices
         .reversed()
         .firstOrNull {
@@ -232,7 +232,7 @@ private fun orbitAttribute(
     ownerWidth: Float,
     ownerHeight: Float,
     delta: Offset,
-): List<Attribute> = attributes.mapIndexed { index, attribute ->
+) = attributes.mapIndexed { index, attribute ->
     if (attribute.id != attributeId) return@mapIndexed attribute
     val center = Offset(ownerX + ownerWidth / 2, ownerY + ownerHeight / 2)
     val current =

@@ -38,7 +38,7 @@ fun FrameWindowScope.DockMenu(onNewDiagram: (DiagramType) -> Unit) {
     }
 }
 
-private val DiagramType.newDiagramLabel: String
+private val DiagramType.newDiagramLabel
     get() =
         when (this) {
             DiagramType.ER -> DiagramTypeStrings.NEW_ER_DIAGRAM

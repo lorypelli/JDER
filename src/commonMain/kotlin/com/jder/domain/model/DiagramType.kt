@@ -12,7 +12,7 @@ enum class DiagramType(val key: String, val markerKeys: Set<String>) {
     MEALY("mealy", setOf("states", "transitions")),
     MOORE("moore", setOf("states", "transitions"));
 
-    val tabLabel: String
+    val tabLabel
         get() =
             when (this) {
                 ER -> DiagramTypeStrings.ER_DIAGRAM
@@ -25,7 +25,7 @@ enum class DiagramType(val key: String, val markerKeys: Set<String>) {
                 MOORE -> DiagramTypeStrings.MOORE_MACHINE
             }
 
-    val displayName: String
+    val displayName
         get() =
             when (this) {
                 ER -> DiagramTypeStrings.AN_ER_DIAGRAM

@@ -22,7 +22,7 @@ object ColorPalettes {
 
     val default: ColorPalette = allPalettes.first { it.id == sharedData.defaultPalette }
 
-    private fun colors(mode: SharedColors): List<Color> =
+    private fun colors(mode: SharedColors) =
         listOf(mode.primary, mode.secondary, mode.tertiary).flatten().map {
             Color(0xFF000000 or it.toLong(16))
         }

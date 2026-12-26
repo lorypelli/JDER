@@ -186,7 +186,7 @@ fun TransitionTableDialog(
         }
     val names = remember(diagram) { diagram.states.associate { (id, name) -> id to name } }
     val hasStates = diagram.states.isNotEmpty()
-    fun cellText(cell: List<MachineTransition>): String =
+    fun cellText(cell: List<MachineTransition>) =
         if (cell.isEmpty()) MISSING
         else
             cell
@@ -489,7 +489,7 @@ private fun simulationRows(run: StateMachineRun, kind: StateMachineKind): List<L
     return (rows + listOf(last)).map { row -> row.map { it.ifEmpty { "?" } } }
 }
 
-private fun sequenceExample(alphabet: List<String>): String =
+private fun sequenceExample(alphabet: List<String>) =
     when {
         alphabet.isEmpty() || listOf("0", "1").containsAll(alphabet) -> "0110"
         alphabet.all { it.length == 1 } -> alphabet.take(4).joinToString("")
@@ -513,7 +513,7 @@ private fun SimulationRow(cells: List<String>, outputIndex: Int, isHeader: Boole
 }
 
 @Composable
-private fun stripeColor(index: Int): Color =
+private fun stripeColor(index: Int) =
     if (index % 2 == 1) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
     else Color.Transparent
 

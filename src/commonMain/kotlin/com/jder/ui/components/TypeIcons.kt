@@ -1,14 +1,13 @@
 package com.jder.ui.components
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.ui.graphics.vector.ImageVector
 import com.jder.domain.model.DiagramType
 import com.jder.domain.model.LogicComponentType
 import com.jder.ui.icons.AccountTree
 import com.jder.ui.icons.Lightbulb
 import com.jder.ui.icons.ToggleOn
 
-val DiagramType.icon: ImageVector
+val DiagramType.icon
     get() =
         when (this) {
             DiagramType.ER -> CustomIcons.Diamond
@@ -21,7 +20,7 @@ val DiagramType.icon: ImageVector
             DiagramType.MOORE -> CustomIcons.MachineState
         }
 
-val LogicComponentType.icon: ImageVector
+val LogicComponentType.icon
     get() =
         when (this) {
             LogicComponentType.INPUT -> Icons.Default.ToggleOn

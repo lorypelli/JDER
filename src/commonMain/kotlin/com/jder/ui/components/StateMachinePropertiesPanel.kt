@@ -23,7 +23,7 @@ import com.jder.strings.StateMachineStrings
 import com.jder.ui.icons.AutoFixHigh
 import com.jder.ui.icons.SwapHoriz
 
-fun finalStateActionLabel(isFinal: Boolean): String =
+fun finalStateActionLabel(isFinal: Boolean) =
     if (isFinal) StateMachineStrings.REMOVE_FROM_FINAL_STATES
     else StateMachineStrings.SET_FINAL_STATE
 
@@ -136,5 +136,5 @@ private fun MachineTransitionContent(
     )
 }
 
-private fun stateName(state: StateMachineDiagramState, stateId: String): String =
+private fun stateName(state: StateMachineDiagramState, stateId: String) =
     state.machineState(stateId)?.name ?: StateMachineStrings.UNKNOWN_STATE

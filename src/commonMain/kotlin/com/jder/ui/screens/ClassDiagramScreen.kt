@@ -58,20 +58,20 @@ fun ClassDiagramScreen(
             ClassContextMenuType.NOTE -> showNoteDialog = true
         }
     }
-    fun selectedType(): ClassContextMenuType? =
+    fun selectedType() =
         when {
             state.selectedClassId != null -> ClassContextMenuType.CLASS
             state.selectedRelationId != null -> ClassContextMenuType.RELATION
             state.selectedNoteId != null -> ClassContextMenuType.NOTE
             else -> null
         }
-    fun actionsTitle(type: ClassContextMenuType): String =
+    fun actionsTitle(type: ClassContextMenuType) =
         when (type) {
             ClassContextMenuType.CLASS -> ClassStrings.CLASS_ACTIONS
             ClassContextMenuType.RELATION -> CommonStrings.RELATION_ACTIONS
             ClassContextMenuType.NOTE -> CommonStrings.NOTE_ACTIONS
         }
-    fun actions(type: ClassContextMenuType): List<ContextMenuItem> = buildList {
+    fun actions(type: ClassContextMenuType) = buildList {
         add(
             ContextMenuItem(
                 when (type) {

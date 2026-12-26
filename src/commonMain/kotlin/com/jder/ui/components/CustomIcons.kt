@@ -15,7 +15,7 @@ object CustomIcons {
         name: String,
         strokeWidth: Float = 2f,
         pathBuilder: PathBuilder.() -> Unit,
-    ): ImageVector =
+    ) =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .apply {
                 path(
@@ -314,7 +314,7 @@ object CustomIcons {
         }
     }
 
-    fun gate(type: LogicComponentType): ImageVector =
+    fun gate(type: LogicComponentType) =
         when (type) {
             LogicComponentType.AND -> AndGate
             LogicComponentType.NAND -> NandGate

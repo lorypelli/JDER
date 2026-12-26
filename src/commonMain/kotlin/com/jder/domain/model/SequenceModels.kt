@@ -12,7 +12,7 @@ enum class SequenceLifelineType {
     CONTROL,
     ENTITY;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 ACTOR -> UseCaseStrings.ACTOR
@@ -42,7 +42,7 @@ enum class SequenceMessageType {
     CREATE,
     DESTROY;
 
-    val display: String
+    val display
         get() =
             when (this) {
                 SYNC -> SequenceStrings.SYNCHRONOUS
@@ -62,7 +62,7 @@ data class SequenceMessage(
     val label: String = "",
     val type: SequenceMessageType = SequenceMessageType.SYNC,
 ) : Identified {
-    val isSelfMessage: Boolean
+    val isSelfMessage
         get() = sourceId == targetId
 }
 
@@ -76,7 +76,7 @@ enum class SequenceFragmentType(val keyword: String) {
     CRITICAL("critical"),
     REF("ref");
 
-    val display: String
+    val display
         get() =
             when (this) {
                 ALT -> SequenceStrings.ALTERNATIVE
@@ -88,7 +88,7 @@ enum class SequenceFragmentType(val keyword: String) {
                 REF -> SequenceStrings.REFERENCE
             }
 
-    val hasOperands: Boolean
+    val hasOperands
         get() = this == ALT || this == PAR
 }
 

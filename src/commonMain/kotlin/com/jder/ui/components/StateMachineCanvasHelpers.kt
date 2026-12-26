@@ -1,7 +1,6 @@
 package com.jder.ui.components
 
 import androidx.compose.ui.geometry.Offset
-import com.jder.domain.model.MachineState
 import com.jder.domain.model.StateMachineDiagram
 import com.jder.domain.model.StateMachineDiagramState
 import com.jder.domain.model.StateMachineToolMode
@@ -22,7 +21,7 @@ sealed interface StateMachineElement {
     data class NoteRef(override val id: String) : StateMachineElement
 }
 
-internal val StateMachineElement.contextMenuType: StateMachineContextMenuType
+internal val StateMachineElement.contextMenuType
     get() =
         when (this) {
             is StateMachineElement.StateRef,
@@ -31,7 +30,7 @@ internal val StateMachineElement.contextMenuType: StateMachineContextMenuType
             is StateMachineElement.NoteRef -> StateMachineContextMenuType.NOTE
         }
 
-internal fun machineStateAt(diagram: StateMachineDiagram, point: Offset): MachineState? =
+internal fun machineStateAt(diagram: StateMachineDiagram, point: Offset) =
     diagram.states.lastOrNull {
         (it.center - point).getDistance() <= MACHINE_STATE_RADIUS + MACHINE_RING_HIT
     }

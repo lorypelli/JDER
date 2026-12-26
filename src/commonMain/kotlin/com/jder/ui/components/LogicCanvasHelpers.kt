@@ -36,28 +36,28 @@ sealed interface LogicElement {
     data class NoteRef(override val id: String) : LogicElement
 }
 
-internal val LogicComponent.width: Float
+internal val LogicComponent.width
     get() = if (type.isGate) LOGIC_GATE_WIDTH else LOGIC_IO_WIDTH
 
-internal val LogicComponent.height: Float
+internal val LogicComponent.height
     get() = if (type.isGate) maxOf(40f, LOGIC_PIN_SPACING * inputPinCount) else LOGIC_IO_HEIGHT
 
-internal fun LogicComponent.bounds(): Rect = Rect(x, y, x + width, y + height)
+internal fun LogicComponent.bounds() = Rect(x, y, x + width, y + height)
 
-internal fun LogicComponent.inputPinPosition(index: Int): Offset =
+internal fun LogicComponent.inputPinPosition(index: Int) =
     Offset(x, y + height / 2 + (index - (inputPinCount - 1) / 2f) * LOGIC_PIN_SPACING)
 
-internal fun LogicComponent.outputPinPosition(): Offset = Offset(x + width, y + height / 2)
+internal fun LogicComponent.outputPinPosition() = Offset(x + width, y + height / 2)
 
-internal fun LogicComponent.toggleRect(): Rect = Rect(x + 46f, y + 8f, x + 72f, y + 32f)
+internal fun LogicComponent.toggleRect() = Rect(x + 46f, y + 8f, x + 72f, y + 32f)
 
-internal fun LogicComponent.pinPosition(pin: LogicPin): Offset =
+internal fun LogicComponent.pinPosition(pin: LogicPin) =
     when (pin) {
         LogicPin.Output -> outputPinPosition()
         is LogicPin.Input -> inputPinPosition(pin.index)
     }
 
-internal fun logicComponentSize(type: LogicComponentType): Size =
+internal fun logicComponentSize(type: LogicComponentType) =
     if (type.isGate) Size(LOGIC_GATE_WIDTH, 40f) else Size(LOGIC_IO_WIDTH, LOGIC_IO_HEIGHT)
 
 internal fun logicPinAt(diagram: LogicDiagram, point: Offset): LogicElement.PinRef? {
@@ -113,7 +113,7 @@ internal fun hitTestLogicDiagram(diagram: LogicDiagram, point: Offset): LogicEle
     return null
 }
 
-internal fun LogicElement?.toEndpoint(): LogicEndpoint? =
+internal fun LogicElement?.toEndpoint() =
     when (this) {
         is LogicElement.PinRef -> LogicEndpoint(id, pin)
         is LogicElement.ToggleRef -> LogicEndpoint(id, null)
@@ -220,7 +220,7 @@ internal fun handleLogicTap(state: LogicDiagramState, point: Offset) {
     }
 }
 
-internal val LogicElement.contextMenuType: LogicContextMenuType
+internal val LogicElement.contextMenuType
     get() =
         when (this) {
             is LogicElement.WireRef -> LogicContextMenuType.WIRE

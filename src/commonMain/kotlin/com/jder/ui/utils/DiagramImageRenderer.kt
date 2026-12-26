@@ -46,7 +46,7 @@ private const val MAX_EXPORT_DIMENSION = 16_000f
 
 private val exportTextMeasurer by lazy { createDiagramTextMeasurer() }
 
-fun renderERDiagramToBitmap(diagram: ERDiagram, palette: DiagramPalette): ImageBitmap =
+fun renderERDiagramToBitmap(diagram: ERDiagram, palette: DiagramPalette) =
     renderDiagramImage(erDiagramBounds(diagram, exportTextMeasurer), palette) {
         drawERDiagram(diagram, palette, exportTextMeasurer)
     }
@@ -54,22 +54,22 @@ fun renderERDiagramToBitmap(diagram: ERDiagram, palette: DiagramPalette): ImageB
 fun renderRelationalDiagramToBitmap(
     diagram: RelationalDiagram,
     palette: DiagramPalette,
-): ImageBitmap =
+) =
     renderDiagramImage(relationalDiagramBounds(diagram), palette) {
         drawRelationalDiagram(diagram, palette, exportTextMeasurer)
     }
 
-fun renderClassDiagramToBitmap(diagram: ClassDiagram, palette: DiagramPalette): ImageBitmap =
+fun renderClassDiagramToBitmap(diagram: ClassDiagram, palette: DiagramPalette) =
     renderDiagramImage(classDiagramBounds(diagram), palette) {
         drawClassDiagram(diagram, palette, exportTextMeasurer)
     }
 
-fun renderUseCaseDiagramToBitmap(diagram: UseCaseDiagram, palette: DiagramPalette): ImageBitmap =
+fun renderUseCaseDiagramToBitmap(diagram: UseCaseDiagram, palette: DiagramPalette) =
     renderDiagramImage(useCaseDiagramBounds(diagram, exportTextMeasurer), palette) {
         drawUseCaseDiagram(diagram, palette, exportTextMeasurer)
     }
 
-fun renderSequenceDiagramToBitmap(diagram: SequenceDiagram, palette: DiagramPalette): ImageBitmap =
+fun renderSequenceDiagramToBitmap(diagram: SequenceDiagram, palette: DiagramPalette) =
     renderDiagramImage(sequenceDiagramBounds(diagram, exportTextMeasurer), palette) {
         drawSequenceDiagram(diagram, palette, exportTextMeasurer)
     }
@@ -79,7 +79,7 @@ fun renderLogicDiagramToBitmap(
     simulation: LogicSimulation,
     showSignals: Boolean,
     palette: DiagramPalette,
-): ImageBitmap =
+) =
     renderDiagramImage(logicDiagramBounds(diagram, exportTextMeasurer), palette) {
         drawLogicDiagram(diagram, palette, exportTextMeasurer, simulation, showSignals)
     }
@@ -88,7 +88,7 @@ fun renderStateMachineDiagramToBitmap(
     diagram: StateMachineDiagram,
     kind: StateMachineKind,
     palette: DiagramPalette,
-): ImageBitmap =
+) =
     renderDiagramImage(stateMachineDiagramBounds(diagram, kind, exportTextMeasurer), palette) {
         drawStateMachineDiagram(
             diagram = diagram,

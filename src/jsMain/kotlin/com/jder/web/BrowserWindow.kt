@@ -14,7 +14,7 @@ class BrowserWindow : AppWindow {
 
     override val canToggleFullscreen: Boolean = isFullscreenSupported()
 
-    override val isFullscreen: Boolean
+    override val isFullscreen
         get() = fullscreen
 
     override fun toggleFullscreen() = toggleDocumentFullscreen()

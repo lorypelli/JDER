@@ -2,7 +2,6 @@ package com.jder.ui.utils
 
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
@@ -27,13 +26,12 @@ actual fun copyToClipboard(text: String) {
     Toolkit.getDefaultToolkit().systemClipboard.setContents(StringSelection(text), null)
 }
 
-actual suspend fun readResource(path: String): ByteArray =
-    withContext(Dispatchers.IO) { resourceBytes(path) }
+actual suspend fun readResource(path: String) = withContext(Dispatchers.IO) { resourceBytes(path) }
 
-actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight): Font =
+actual fun fontFromBytes(name: String, bytes: ByteArray, weight: FontWeight) =
     Font(name, bytes, weight)
 
-private fun resourceBytes(path: String): ByteArray = ClassLoader.getSystemResource(path).readBytes()
+private fun resourceBytes(path: String) = ClassLoader.getSystemResource(path).readBytes()
 
 fun setDockIcon(resourcePath: String) {
     if (!isMacOS || !Taskbar.isTaskbarSupported()) return
@@ -53,8 +51,7 @@ private fun BufferedImage.withDockMargin(): BufferedImage {
     return canvas
 }
 
-fun resourcePainter(resourcePath: String): Painter =
-    BitmapPainter(decodeImage(resourceBytes(resourcePath)))
+fun resourcePainter(resourcePath: String) = BitmapPainter(decodeImage(resourceBytes(resourcePath)))
 
 fun ComposeWindow.bringToFront() {
     isMinimized = false
@@ -69,4 +66,4 @@ fun ComposeWindow.bringToFront() {
     requestFocus()
 }
 
-actual fun readSharedJson(): String = resourceBytes("shared.json").decodeToString()
+actual fun readSharedJson() = resourceBytes("shared.json").decodeToString()

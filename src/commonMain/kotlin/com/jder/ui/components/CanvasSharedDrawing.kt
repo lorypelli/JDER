@@ -70,7 +70,7 @@ internal fun rememberDiagramTextMeasurer(): TextMeasurer {
     }
 }
 
-internal fun createDiagramTextMeasurer(): TextMeasurer =
+internal fun createDiagramTextMeasurer() =
     TextMeasurer(
         createFontFamilyResolver(),
         LocaleList.Empty,
@@ -121,7 +121,7 @@ internal fun TextMeasurer.measureLine(
     text: String,
     style: TextStyle,
     maxWidth: Float,
-): TextLayoutResult =
+) =
     measure(
         text = text,
         style = style,
@@ -137,7 +137,7 @@ internal fun TextMeasurer.measureBlock(
     style: TextStyle,
     maxWidth: Float,
     maxLines: Int,
-): TextLayoutResult =
+) =
     measure(
         text = text,
         style = style.copy(textAlign = TextAlign.Center),
@@ -153,10 +153,10 @@ internal fun DrawScope.drawTextCentered(layout: TextLayoutResult, center: Offset
     )
 }
 
-internal fun Note.contains(point: Offset): Boolean =
+internal fun Note.contains(point: Offset) =
     point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height
 
-internal fun Note.bounds(): Rect = Rect(x, y, x + width, y + height)
+internal fun Note.bounds() = Rect(x, y, x + width, y + height)
 
 internal fun DrawScope.drawNoteShape(
     note: Note,
@@ -271,5 +271,5 @@ internal class BoundsBuilder {
         include(Rect(point, Size.Zero))
     }
 
-    fun build(): Rect? = if (left > right || top > bottom) null else Rect(left, top, right, bottom)
+    fun build() = if (left > right || top > bottom) null else Rect(left, top, right, bottom)
 }

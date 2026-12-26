@@ -5,12 +5,11 @@ class LogicSimulation(
     val isStable: Boolean,
     private val drivers: Map<Pair<String, Int>, String>,
 ) {
-    fun outputOf(componentId: String): Boolean? = values[componentId]
+    fun outputOf(componentId: String) = values[componentId]
 
-    fun inputOf(componentId: String, pin: Int): Boolean? =
-        drivers[componentId to pin]?.let { values[it] }
+    fun inputOf(componentId: String, pin: Int) = drivers[componentId to pin]?.let { values[it] }
 
-    fun isConnected(componentId: String, pin: Int): Boolean = (componentId to pin) in drivers
+    fun isConnected(componentId: String, pin: Int) = (componentId to pin) in drivers
 
     companion object {
         val EMPTY = LogicSimulation(emptyMap(), true, emptyMap())
@@ -135,7 +134,7 @@ object LogicSimulator {
         return build(componentId, emptySet()).text
     }
 
-    internal fun evaluate(type: LogicComponentType, inputs: List<Boolean?>): Boolean? =
+    internal fun evaluate(type: LogicComponentType, inputs: List<Boolean?>) =
         when (type) {
             LogicComponentType.INPUT -> null
             LogicComponentType.OUTPUT -> inputs.firstOrNull()
@@ -148,21 +147,21 @@ object LogicSimulator {
             LogicComponentType.XNOR -> xor(inputs)?.not()
         }
 
-    private fun and(inputs: List<Boolean?>): Boolean? =
+    private fun and(inputs: List<Boolean?>) =
         when {
             inputs.any { it == false } -> false
             inputs.any { it == null } -> null
             else -> true
         }
 
-    private fun or(inputs: List<Boolean?>): Boolean? =
+    private fun or(inputs: List<Boolean?>) =
         when {
             inputs.any { it == true } -> true
             inputs.any { it == null } -> null
             else -> false
         }
 
-    private fun xor(inputs: List<Boolean?>): Boolean? =
+    private fun xor(inputs: List<Boolean?>) =
         if (inputs.any { it == null }) null else inputs.count { it == true } % 2 == 1
 
     private fun step(
@@ -170,7 +169,7 @@ object LogicSimulator {
         drivers: Map<Pair<String, Int>, String>,
         values: Map<String, Boolean?>,
         forcedUnknown: Set<String> = emptySet(),
-    ): Map<String, Boolean?> = components.associate { component ->
+    ) = components.associate { component ->
         component.id to
             when {
                 component.id in forcedUnknown -> null
@@ -202,7 +201,7 @@ object LogicSimulator {
         operands: List<LogicExpression>,
         operator: String,
         precedence: Int,
-    ): LogicExpression =
+    ) =
         LogicExpression(
             operands.joinToString(operator) {
                 val ambiguous = it.precedence == XOR_PRECEDENCE && precedence == OR_PRECEDENCE
@@ -211,7 +210,7 @@ object LogicSimulator {
             precedence,
         )
 
-    private fun negate(expression: LogicExpression): LogicExpression =
+    private fun negate(expression: LogicExpression) =
         LogicExpression(
             if (expression.precedence == ATOM_PRECEDENCE) "¬${expression.text}"
             else "¬(${expression.text})",

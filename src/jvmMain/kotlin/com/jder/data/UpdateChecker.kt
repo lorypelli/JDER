@@ -33,8 +33,7 @@ private class GitHubAsset(
 )
 
 object UpdateChecker {
-    suspend fun findUpdate(): Result<String?> =
-        withContext(Dispatchers.IO) { runCatching { checkLatestRelease() } }
+    suspend fun findUpdate() = withContext(Dispatchers.IO) { runCatching { checkLatestRelease() } }
 
     private fun checkLatestRelease(): String? {
         val jar = runningJar() ?: return null
