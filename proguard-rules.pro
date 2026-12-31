@@ -1,0 +1,20 @@
+-dontobfuscate
+-dontoptimize
+-keepattributes *
+-dontnote **
+-libraryjars <java.home>/jmods/java.base.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.datatransfer.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.desktop.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.instrument.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.net.http.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.prefs.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/java.xml.jmod(!**.jar;!module-info.class)
+-libraryjars <java.home>/jmods/jdk.unsupported.jmod(!**.jar;!module-info.class)
+-dontwarn android.annotation.SuppressLint
+-dontwarn org.codehaus.mojo.animal_sniffer.IgnoreJRERequirement
+-dontwarn com.jetbrains.JBR
+-keep class com.jder.** { *; }
+-keep class org.jetbrains.skia.** { *; }
+-keep class org.jetbrains.skiko.** { *; }
+-keepclasseswithmembers class * { native <methods>; }
+-keepclassmembers class androidx.compose.ui.input.pointer.AwtCursor { java.awt.Cursor cursor; }
