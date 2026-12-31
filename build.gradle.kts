@@ -16,6 +16,10 @@ repositories {
     mavenCentral()
 }
 
+val proguard = configurations.create("proguard")
+
+dependencies { proguard(libs.proguard) }
+
 kotlin {
     js {
         outputModuleName = "app"
@@ -78,6 +82,25 @@ tasks.named<Jar>("jvmJar") {
     manifest.attributes["Main-Class"] = "com.jder.MainKt"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from({ configurations["jvmRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
+}
+
+tasks.register<JavaExec>("minifiedJar") {
+    val source = tasks.named<Jar>("jvmJar").flatMap { it.archiveFile }
+    val minified = layout.buildDirectory.file("minified/JDER.jar")
+    inputs.files(source)
+    inputs.file("proguard-rules.pro")
+    outputs.file(minified)
+    classpath = proguard
+    mainClass = "proguard.ProGuard"
+    argumentProviders.add {
+        listOf(
+            "-injars",
+            "\"${source.get().asFile}\"(!META-INF/versions/**)",
+            "-outjars",
+            "\"${minified.get().asFile}\"",
+            "@proguard-rules.pro",
+        )
+    }
 }
 
 tasks.register<Sync>("webApp") {

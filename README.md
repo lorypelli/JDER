@@ -329,6 +329,7 @@ pnpm install
 | ------------------------ | ----------------------------------------------- |
 | `./gradlew run`          | Avvia l'app desktop                             |
 | `./gradlew jvmJar`       | Crea `build/libs/JDER.jar`                      |
+| `./gradlew minifiedJar`  | Crea `build/minified/JDER.jar` con ProGuard     |
 | `./gradlew webApp`       | Compila web app e backend del sito in `build/`  |
 | `pnpm dev`               | Avvia l'app desktop e il sito con la web app    |
 | `pnpm exec wrangler dev` | Prova sito e web app su `http://localhost:3000` |

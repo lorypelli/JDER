@@ -26,6 +26,7 @@ ktor-serialization-json = { module = "io.ktor:ktor-serialization-kotlinx-json", 
 cryptography-random = { module = "dev.whyoleg.cryptography:cryptography-random", version.ref = "cryptography" }
 cryptography-webcrypto = { module = "dev.whyoleg.cryptography:cryptography-provider-webcrypto", version.ref = "cryptography" }
 kjwt = "co.touchlab:kjwt-cryptography-kotlin-processor-ext:0.1.0"
+proguard = "com.guardsquare:proguard-base:7.10.0"
 
 [bundles]
 compose = [
