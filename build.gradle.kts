@@ -8,11 +8,14 @@ plugins {
     alias(libs.plugins.compose)
     alias(libs.plugins.spotless)
 }
+
 group = "com.jder"
+
 repositories {
     google()
     mavenCentral()
 }
+
 kotlin {
     js {
         outputModuleName = "app"
@@ -41,6 +44,7 @@ kotlin {
         }
     }
 }
+
 compose.desktop.application {
     mainClass = "com.jder.MainKt"
     nativeDistributions {
@@ -50,24 +54,32 @@ compose.desktop.application {
         linux.iconFile = icon
     }
 }
+
 spotless {
     kotlin {
         target("src/*/kotlin/**/*.kt", "worker/src/*/kotlin/**/*.kt")
         ktfmt().kotlinlangStyle()
     }
+    kotlinGradle {
+        target("*.gradle.kts", "worker/*.gradle.kts")
+        ktfmt().kotlinlangStyle()
+    }
 }
+
 tasks.named<ProcessResources>("jvmProcessResources") {
     from("src/web/icon.png")
     from("src/web/shared.json")
     from("src/web/screenshots") { into("screenshots") }
     from("src/web/fonts") { into("fonts") }
 }
+
 tasks.named<Jar>("jvmJar") {
     archiveFileName = "JDER.jar"
     manifest.attributes["Main-Class"] = "com.jder.MainKt"
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from({ configurations["jvmRuntimeClasspath"].map { if (it.isDirectory) it else zipTree(it) } })
 }
+
 tasks.register<Sync>("webApp") {
     from(tasks.named("jsProductionExecutableCompileSync"))
     into("build/js/app")
