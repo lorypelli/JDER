@@ -159,4 +159,4 @@ Domande, suggerimenti o errori: il modulo nella [pagina principale](https://jder
 
 ---
 
-© 2025-2026 LoryPelli — [GitHub Repository](https://github.com/LoryPelli/JDER)
+© 2025-2027 LoryPelli — [GitHub Repository](https://github.com/LoryPelli/JDER)

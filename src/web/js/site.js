@@ -374,7 +374,7 @@ const hero = ({ subtitle, title, description, actions = [] }) =>
 const footer = () =>
     h('footer', { style: styles.footer }, [
         h('p', { style: styles.footerText }, [
-            '© 2025-2026 LoryPelli - ',
+            '© 2025-2027 LoryPelli - ',
             link(repo, 'GitHub Repository'),
         ]),
     ]);
