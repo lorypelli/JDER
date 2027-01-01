@@ -158,7 +158,7 @@ JDER è una riscrittura completa in **Kotlin** e **Compose Multiplatform** del s
 - **Desktop e browser**: un solo `JDER.jar` per Windows, macOS e Linux, oppure [jder.it/app](https://jder.it/app) senza installare nulla
 - **File JSON** identici sulle due versioni ed **esportazione PNG**
 - **Salvataggio automatico**, annulla e ripeti, simulazione di circuiti e macchine a stati
-- **Italiano e inglese**, tema chiaro e scuro, 20 palette di colori
+- **9 lingue**, tema chiaro e scuro, 20 palette di colori
 
 ## Per iniziare
 
@@ -255,14 +255,14 @@ In tutti i tipi di diagramma si possono aggiungere **note di testo** sulla lavag
 ## Interfaccia
 
 - **Material 3** con tema chiaro e scuro e **20 palette**: Rosso, Rosa, Viola, Viola Scuro, Indaco, Blu, Blu Chiaro, Ciano, Verde Acqua, Verde, Verde Chiaro, Lime, Giallo, Ambra, Arancione, Arancione Scuro, Marrone, Grigio, Grigio Blu, Bianco & Nero
-- **Italiano e inglese**: al primo avvio si usa l'inglese e si cambia al volo
+- **9 lingue** (tedesco, inglese, spagnolo, francese, italiano, giapponese, portoghese, russo e cinese): al primo avvio si usa l'inglese e si cambia al volo
 - **Scelta del tipo di diagramma** all'avvio con le anteprime, e **schede** per passare da uno all'altro (`•` indica modifiche non salvate)
 - **Barra dei menu** File, Modifica, Vista, Strumenti, Elemento e Aiuto: su macOS è quella di sistema, altrove sta in cima alla finestra
 - **Icone** su schede, menu, pulsanti e finestre, suggerimenti sugli strumenti e **cursori nel colore della palette**
 - **Pannello Proprietà** laterale, o sotto la lavagna sugli schermi stretti
 - **Messaggi** colorati per conferme, avvisi ed errori, che scompaiono da soli dopo 4, 8 e 12 secondi
 - **Menu del Dock** (macOS) per creare un diagramma di qualsiasi tipo
-- **Testo supportato**: ASCII e lettere accentate latine; virgolette, trattini e puntini tipografici vengono convertiti, gli altri caratteri ignorati
+- **Testo supportato**: qualsiasi carattere, compresi emoji e altri alfabeti; nel browser i font mancanti vengono scaricati da Google Fonts
 
 ## Lavagna e scorciatoie
 
@@ -345,7 +345,7 @@ src/
 ├── commonMain/kotlin/com/jder/      # Codice condiviso da desktop e web
 │   ├── data/                        # JSON dei diagrammi, preferenze, codifica PNG
 │   ├── domain/model/                # Modelli, stati dell'editor, annulla/ripeti, simulatori
-│   ├── strings/                     # Testi in italiano e in inglese
+│   ├── strings/                     # Testi dell'app, un file per lingua in langs/
 │   └── ui/
 │       ├── components/              # Lavagne, disegno, gesti, barre, pannelli
 │       ├── dialogs/                 # Finestre di proprietà e creazione

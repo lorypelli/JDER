@@ -1,6 +1,8 @@
 package com.jder.ui.components
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -17,6 +19,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
@@ -55,10 +58,15 @@ internal fun diagramTextStyle(
         platformStyle = AppFont.platformStyle,
     )
 
+internal val fontRevision = mutableIntStateOf(0)
+
+private var windowFontFamilyResolver: FontFamily.Resolver? = null
+
 @Composable
 internal fun rememberDiagramTextMeasurer(): TextMeasurer {
     val fontFamilyResolver = LocalFontFamilyResolver.current
     val localeList = LocalLocaleList.current
+    SideEffect { windowFontFamilyResolver = fontFamilyResolver }
     return remember(fontFamilyResolver, localeList) {
         TextMeasurer(
             fontFamilyResolver,
@@ -72,7 +80,7 @@ internal fun rememberDiagramTextMeasurer(): TextMeasurer {
 
 internal fun createDiagramTextMeasurer() =
     TextMeasurer(
-        createFontFamilyResolver(),
+        windowFontFamilyResolver ?: createFontFamilyResolver(),
         LocaleList.Empty,
         Density(1f),
         LayoutDirection.Ltr,
@@ -80,6 +88,7 @@ internal fun createDiagramTextMeasurer() =
     )
 
 internal fun DrawScope.drawCanvasBackground(state: DiagramEditorState<*>, palette: DiagramPalette) {
+    fontRevision.intValue
     drawRect(color = palette.background, size = size)
     val scale = state.zoom * density
     var spacing = GRID_SPACING

@@ -14,17 +14,3 @@ object Localization {
         Language.save(selected)
     }
 }
-
-internal fun localized(italian: String, english: String) =
-    when (Localization.language) {
-        Language.ITALIAN -> italian
-        Language.ENGLISH -> english
-    }
-
-internal fun text(italian: String, english: String) =
-    object : Lazy<String> {
-        override val value
-            get() = localized(italian, english)
-
-        override fun isInitialized() = true
-    }

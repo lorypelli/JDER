@@ -1,16 +1,20 @@
 package com.jder
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.InternalComposeApi
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.UnresolvedSymbolsRegistry
+import androidx.compose.ui.text.platform.WebUnresolvedSymbolsRegistry
 import androidx.compose.ui.window.ComposeViewport
 import com.jder.domain.model.DiagramType
 import com.jder.strings.AppStrings
 import com.jder.ui.components.DiagramMenuHost
 import com.jder.ui.components.Toasts
+import com.jder.ui.components.fontRevision
 import com.jder.ui.screens.AppShell
 import com.jder.ui.screens.DiagramWorkspace
 import com.jder.ui.screens.restoreAutoSaves
@@ -26,12 +30,22 @@ import com.jder.web.warnBeforeUnload
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.await
 
+@OptIn(InternalComposeApi::class)
+private val fontListener =
+    object : UnresolvedSymbolsRegistry.Listener {
+        override fun onNewFontInstalled() {
+            fontRevision.intValue++
+        }
+    }
+
 suspend fun main() {
     sharedReady.await()
     startApp()
 }
 
+@OptIn(InternalComposeApi::class)
 private fun startApp() {
+    WebUnresolvedSymbolsRegistry.addListener(fontListener)
     val workspace = DiagramWorkspace()
     val menuHost = DiagramMenuHost()
     restoreAutoSaves(workspace)

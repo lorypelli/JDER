@@ -124,14 +124,14 @@ const icons = {
 
 const repo = 'https://github.com/LoryPelli/JDER';
 
-const languages = { it: 'Italiano', en: 'English' };
 const languageKey = storageKey('language');
+const savedLanguage = store(languageKey);
 
 const state = reactive({
-    language: store(languageKey) == 'it' ? 'it' : 'en',
+    language: savedLanguage in langs ? savedLanguage : 'en',
 });
 
-const t = (italian, english) => (state.language == 'it' ? italian : english);
+const t = () => langs[state.language];
 
 const svg = (paths, props = {}) =>
     h(
@@ -207,15 +207,11 @@ const languageMenu = () =>
                 slot: 'trigger',
                 variant: 'text',
                 class: 'language-button',
-                title: t('Lingua', 'Language'),
+                title: t().language,
             },
             [
                 slotIcon(icons.language),
-                h(
-                    'span',
-                    { class: 'language-name' },
-                    languages[state.language],
-                ),
+                h('span', { class: 'language-name' }, t().languageName),
             ],
         ),
         h(
@@ -230,7 +226,7 @@ const languageMenu = () =>
                         selectLanguage(target.value);
                     }),
             },
-            Object.entries(languages).map(([code, name]) =>
+            Object.entries(langs).map(([code, { languageName }]) =>
                 h(
                     'mdui-menu-item',
                     {
@@ -238,7 +234,7 @@ const languageMenu = () =>
                         role: 'menuitemradio',
                         'aria-checked': state.language == code,
                     },
-                    name,
+                    languageName,
                 ),
             ),
         ),
@@ -256,7 +252,7 @@ const paletteMenu = () =>
                 'aria-hidden': true,
                 class: 'palette-trigger',
             }),
-            hidden(t('Palette Colori', 'Color Palette')),
+            hidden(t().colorPalette),
         ]),
         h(
             'div',
@@ -266,7 +262,7 @@ const paletteMenu = () =>
                     type: 'button',
                     class: 'palette-choice',
                     value: palette.id,
-                    'aria-label': t(palette.italian, palette.english),
+                    'aria-label': palette.names[state.language],
                     'aria-pressed': palette.id == state.selected.id,
                     style: { color: `#${palette.light[0]}` },
                     onClick: pickPalette,
@@ -294,11 +290,7 @@ const themeButton = () =>
                 }),
             ],
         ),
-        hidden(
-            state.isDark
-                ? t('Tema Chiaro', 'Light Theme')
-                : t('Tema Scuro', 'Dark Theme'),
-        ),
+        hidden(state.isDark ? t().lightTheme : t().darkTheme),
     ]);
 
 const barLabel = (text) => h('span', { class: 'app-bar-label' }, text);
@@ -313,11 +305,11 @@ const links = () => [
     h('nav', { class: 'app-bar-links' }, [
         h('mdui-button', { variant: 'text', href: '/download' }, [
             slotIcon(icons.download),
-            barLabel(t('Scarica', 'Download')),
+            barLabel(t().download),
         ]),
         h('mdui-button', { variant: 'text', href: '/app' }, [
             slotIcon(icons.browser),
-            barLabel(t('Versione Web', 'Web Version')),
+            barLabel(t().webVersion),
         ]),
         h(
             'mdui-button',
@@ -327,7 +319,7 @@ const links = () => [
                 target: '_blank',
                 rel: 'noopener noreferrer',
             },
-            [slotIcon(icons.book), barLabel(t('Guida', 'Guide'))],
+            [slotIcon(icons.book), barLabel(t().guide)],
         ),
     ]),
 ];
@@ -358,7 +350,7 @@ const hero = ({ subtitle, title, description, actions = [] }) =>
         h('img', {
             style: styles.heroIcon,
             src: 'icon.png',
-            alt: t('Logo di JDER', 'JDER logo'),
+            alt: t().logo,
             width: 72,
             height: 72,
             loading: 'lazy',
@@ -409,7 +401,7 @@ const confirmDialog = () =>
             h(
                 'mdui-button',
                 { slot: 'action', variant: 'text', onClick: dismiss },
-                [slotIcon(icons.close), t('Annulla', 'Cancel')],
+                [slotIcon(icons.close), t().cancel],
             ),
             h(
                 'mdui-button',
@@ -486,5 +478,5 @@ const mount = (view, title) =>
 const homeButton = () =>
     h('mdui-button-icon', { href: '/' }, [
         icon(icons.back),
-        hidden(t('Torna alla home', 'Back to home')),
+        hidden(t().backHome),
     ]);

@@ -4,7 +4,7 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
-import com.jder.strings.localized
+import com.jder.strings.Localization
 import com.jder.ui.utils.SharedColors
 import com.jder.ui.utils.SharedPalette
 import com.jder.ui.utils.sharedData
@@ -32,7 +32,7 @@ object ColorPalettes {
         val darkColors = colors(palette.dark)
         return ColorPalette(
             id = palette.id,
-            name = { localized(palette.italian, palette.english) },
+            name = { palette.names.getValue(Localization.language.code) },
             primaryColor = lightColors[0],
             lightScheme =
                 lightColorScheme(

@@ -9,8 +9,17 @@
     "palettes": [
         {
             "id": 1,
-            "italian": "Rosso",
-            "english": "Red",
+            "names": {
+                "de": "Rot",
+                "en": "Red",
+                "es": "Rojo",
+                "fr": "Rouge",
+                "it": "Rosso",
+                "ja": "レッド",
+                "pt": "Vermelho",
+                "ru": "Красный",
+                "zh": "红色"
+            },
             "light": {
                 "primary": ["F44336", "FFFFFF", "FFCDD2", "B71C1C"],
                 "secondary": ["E91E63", "FFFFFF", "F8BBD0", "880E4F"],
@@ -24,8 +33,17 @@
         },
         {
             "id": 2,
-            "italian": "Rosa",
-            "english": "Pink",
+            "names": {
+                "de": "Pink",
+                "en": "Pink",
+                "es": "Rosa",
+                "fr": "Rose",
+                "it": "Rosa",
+                "ja": "ピンク",
+                "pt": "Rosa",
+                "ru": "Розовый",
+                "zh": "粉色"
+            },
             "light": {
                 "primary": ["E91E63", "FFFFFF", "F8BBD0", "880E4F"],
                 "secondary": ["EC407A", "FFFFFF", "F8BBD0", "880E4F"],
@@ -39,8 +57,17 @@
         },
         {
             "id": 3,
-            "italian": "Viola",
-            "english": "Purple",
+            "names": {
+                "de": "Violett",
+                "en": "Purple",
+                "es": "Morado",
+                "fr": "Violet",
+                "it": "Viola",
+                "ja": "パープル",
+                "pt": "Roxo",
+                "ru": "Фиолетовый",
+                "zh": "紫色"
+            },
             "light": {
                 "primary": ["9C27B0", "FFFFFF", "E1BEE7", "4A148C"],
                 "secondary": ["673AB7", "FFFFFF", "D1C4E9", "311B92"],
@@ -54,8 +81,17 @@
         },
         {
             "id": 4,
-            "italian": "Viola Scuro",
-            "english": "Deep Purple",
+            "names": {
+                "de": "Dunkelviolett",
+                "en": "Deep Purple",
+                "es": "Morado oscuro",
+                "fr": "Violet foncé",
+                "it": "Viola Scuro",
+                "ja": "ディープパープル",
+                "pt": "Roxo escuro",
+                "ru": "Тёмно-фиолетовый",
+                "zh": "深紫色"
+            },
             "light": {
                 "primary": ["673AB7", "FFFFFF", "D1C4E9", "311B92"],
                 "secondary": ["7E57C2", "FFFFFF", "D1C4E9", "311B92"],
@@ -69,8 +105,17 @@
         },
         {
             "id": 5,
-            "italian": "Indaco",
-            "english": "Indigo",
+            "names": {
+                "de": "Indigo",
+                "en": "Indigo",
+                "es": "Índigo",
+                "fr": "Indigo",
+                "it": "Indaco",
+                "ja": "インディゴ",
+                "pt": "Índigo",
+                "ru": "Индиго",
+                "zh": "靛蓝色"
+            },
             "light": {
                 "primary": ["3F51B5", "FFFFFF", "C5CAE9", "1A237E"],
                 "secondary": ["5C6BC0", "FFFFFF", "D1C4E9", "311B92"],
@@ -84,8 +129,17 @@
         },
         {
             "id": 6,
-            "italian": "Blu",
-            "english": "Blue",
+            "names": {
+                "de": "Blau",
+                "en": "Blue",
+                "es": "Azul",
+                "fr": "Bleu",
+                "it": "Blu",
+                "ja": "ブルー",
+                "pt": "Azul",
+                "ru": "Синий",
+                "zh": "蓝色"
+            },
             "light": {
                 "primary": ["2196F3", "FFFFFF", "BBDEFB", "0D47A1"],
                 "secondary": ["03A9F4", "FFFFFF", "B3E5FC", "01579B"],
@@ -99,8 +153,17 @@
         },
         {
             "id": 7,
-            "italian": "Blu Chiaro",
-            "english": "Light Blue",
+            "names": {
+                "de": "Hellblau",
+                "en": "Light Blue",
+                "es": "Azul claro",
+                "fr": "Bleu clair",
+                "it": "Blu Chiaro",
+                "ja": "ライトブルー",
+                "pt": "Azul claro",
+                "ru": "Голубой",
+                "zh": "浅蓝色"
+            },
             "light": {
                 "primary": ["03A9F4", "FFFFFF", "B3E5FC", "01579B"],
                 "secondary": ["29B6F6", "FFFFFF", "B3E5FC", "01579B"],
@@ -114,8 +177,17 @@
         },
         {
             "id": 8,
-            "italian": "Ciano",
-            "english": "Cyan",
+            "names": {
+                "de": "Cyan",
+                "en": "Cyan",
+                "es": "Cian",
+                "fr": "Cyan",
+                "it": "Ciano",
+                "ja": "シアン",
+                "pt": "Ciano",
+                "ru": "Бирюзовый",
+                "zh": "青色"
+            },
             "light": {
                 "primary": ["00BCD4", "FFFFFF", "B2EBF2", "006064"],
                 "secondary": ["00ACC1", "FFFFFF", "B2EBF2", "006064"],
@@ -129,8 +201,17 @@
         },
         {
             "id": 9,
-            "italian": "Verde Acqua",
-            "english": "Teal",
+            "names": {
+                "de": "Blaugrün",
+                "en": "Teal",
+                "es": "Verde azulado",
+                "fr": "Bleu sarcelle",
+                "it": "Verde Acqua",
+                "ja": "ティール",
+                "pt": "Verde-azulado",
+                "ru": "Сине-зелёный",
+                "zh": "蓝绿色"
+            },
             "light": {
                 "primary": ["009688", "FFFFFF", "B2DFDB", "004D40"],
                 "secondary": ["00BCD4", "FFFFFF", "B2EBF2", "006064"],
@@ -144,8 +225,17 @@
         },
         {
             "id": 10,
-            "italian": "Verde",
-            "english": "Green",
+            "names": {
+                "de": "Grün",
+                "en": "Green",
+                "es": "Verde",
+                "fr": "Vert",
+                "it": "Verde",
+                "ja": "グリーン",
+                "pt": "Verde",
+                "ru": "Зелёный",
+                "zh": "绿色"
+            },
             "light": {
                 "primary": ["4CAF50", "FFFFFF", "C8E6C9", "1B5E20"],
                 "secondary": ["8BC34A", "FFFFFF", "DCEDC8", "33691E"],
@@ -159,8 +249,17 @@
         },
         {
             "id": 11,
-            "italian": "Verde Chiaro",
-            "english": "Light Green",
+            "names": {
+                "de": "Hellgrün",
+                "en": "Light Green",
+                "es": "Verde claro",
+                "fr": "Vert clair",
+                "it": "Verde Chiaro",
+                "ja": "ライトグリーン",
+                "pt": "Verde claro",
+                "ru": "Светло-зелёный",
+                "zh": "浅绿色"
+            },
             "light": {
                 "primary": ["8BC34A", "000000", "DCEDC8", "33691E"],
                 "secondary": ["9CCC65", "000000", "DCEDC8", "33691E"],
@@ -174,8 +273,17 @@
         },
         {
             "id": 12,
-            "italian": "Lime",
-            "english": "Lime",
+            "names": {
+                "de": "Limette",
+                "en": "Lime",
+                "es": "Lima",
+                "fr": "Citron vert",
+                "it": "Lime",
+                "ja": "ライム",
+                "pt": "Lima",
+                "ru": "Лаймовый",
+                "zh": "黄绿色"
+            },
             "light": {
                 "primary": ["CDDC39", "000000", "F0F4C3", "827717"],
                 "secondary": ["D4E157", "000000", "F0F4C3", "827717"],
@@ -189,8 +297,17 @@
         },
         {
             "id": 13,
-            "italian": "Giallo",
-            "english": "Yellow",
+            "names": {
+                "de": "Gelb",
+                "en": "Yellow",
+                "es": "Amarillo",
+                "fr": "Jaune",
+                "it": "Giallo",
+                "ja": "イエロー",
+                "pt": "Amarelo",
+                "ru": "Жёлтый",
+                "zh": "黄色"
+            },
             "light": {
                 "primary": ["FFEB3B", "000000", "FFF9C4", "F57F17"],
                 "secondary": ["FFD54F", "000000", "FFF9C4", "F57F17"],
@@ -204,8 +321,17 @@
         },
         {
             "id": 14,
-            "italian": "Ambra",
-            "english": "Amber",
+            "names": {
+                "de": "Bernstein",
+                "en": "Amber",
+                "es": "Ámbar",
+                "fr": "Ambre",
+                "it": "Ambra",
+                "ja": "アンバー",
+                "pt": "Âmbar",
+                "ru": "Янтарный",
+                "zh": "琥珀色"
+            },
             "light": {
                 "primary": ["FFC107", "000000", "FFECB3", "FF6F00"],
                 "secondary": ["FFB300", "000000", "FFE082", "FF6F00"],
@@ -219,8 +345,17 @@
         },
         {
             "id": 15,
-            "italian": "Arancione",
-            "english": "Orange",
+            "names": {
+                "de": "Orange",
+                "en": "Orange",
+                "es": "Naranja",
+                "fr": "Orange",
+                "it": "Arancione",
+                "ja": "オレンジ",
+                "pt": "Laranja",
+                "ru": "Оранжевый",
+                "zh": "橙色"
+            },
             "light": {
                 "primary": ["FF9800", "FFFFFF", "FFE0B2", "E65100"],
                 "secondary": ["FF5722", "FFFFFF", "FFCCBC", "BF360C"],
@@ -234,8 +369,17 @@
         },
         {
             "id": 16,
-            "italian": "Arancione Scuro",
-            "english": "Deep Orange",
+            "names": {
+                "de": "Dunkelorange",
+                "en": "Deep Orange",
+                "es": "Naranja oscuro",
+                "fr": "Orange foncé",
+                "it": "Arancione Scuro",
+                "ja": "ディープオレンジ",
+                "pt": "Laranja escuro",
+                "ru": "Тёмно-оранжевый",
+                "zh": "深橙色"
+            },
             "light": {
                 "primary": ["FF5722", "FFFFFF", "FFCCBC", "BF360C"],
                 "secondary": ["FF7043", "FFFFFF", "FFCCBC", "BF360C"],
@@ -249,8 +393,17 @@
         },
         {
             "id": 17,
-            "italian": "Marrone",
-            "english": "Brown",
+            "names": {
+                "de": "Braun",
+                "en": "Brown",
+                "es": "Marrón",
+                "fr": "Marron",
+                "it": "Marrone",
+                "ja": "ブラウン",
+                "pt": "Marrom",
+                "ru": "Коричневый",
+                "zh": "棕色"
+            },
             "light": {
                 "primary": ["795548", "FFFFFF", "D7CCC8", "3E2723"],
                 "secondary": ["8D6E63", "FFFFFF", "D7CCC8", "3E2723"],
@@ -264,8 +417,17 @@
         },
         {
             "id": 18,
-            "italian": "Grigio",
-            "english": "Gray",
+            "names": {
+                "de": "Grau",
+                "en": "Gray",
+                "es": "Gris",
+                "fr": "Gris",
+                "it": "Grigio",
+                "ja": "グレー",
+                "pt": "Cinza",
+                "ru": "Серый",
+                "zh": "灰色"
+            },
             "light": {
                 "primary": ["9E9E9E", "FFFFFF", "EEEEEE", "212121"],
                 "secondary": ["757575", "FFFFFF", "E0E0E0", "212121"],
@@ -279,8 +441,17 @@
         },
         {
             "id": 19,
-            "italian": "Grigio Blu",
-            "english": "Blue Gray",
+            "names": {
+                "de": "Blaugrau",
+                "en": "Blue Gray",
+                "es": "Gris azulado",
+                "fr": "Gris bleu",
+                "it": "Grigio Blu",
+                "ja": "ブルーグレー",
+                "pt": "Cinza-azulado",
+                "ru": "Сине-серый",
+                "zh": "蓝灰色"
+            },
             "light": {
                 "primary": ["607D8B", "FFFFFF", "CFD8DC", "263238"],
                 "secondary": ["78909C", "FFFFFF", "B0BEC5", "263238"],
@@ -294,8 +465,17 @@
         },
         {
             "id": 20,
-            "italian": "Bianco & Nero",
-            "english": "Black & White",
+            "names": {
+                "de": "Schwarz & Weiß",
+                "en": "Black & White",
+                "es": "Blanco y negro",
+                "fr": "Noir et blanc",
+                "it": "Bianco & Nero",
+                "ja": "白黒",
+                "pt": "Preto e branco",
+                "ru": "Чёрно-белый",
+                "zh": "黑白"
+            },
             "light": {
                 "primary": ["000000", "FFFFFF", "424242", "FFFFFF"],
                 "secondary": ["212121", "FFFFFF", "616161", "FFFFFF"],

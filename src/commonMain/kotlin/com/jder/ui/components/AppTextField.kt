@@ -5,7 +5,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
-import com.jder.ui.utils.acceptInput
 
 @Composable
 internal fun AppTextField(
@@ -25,7 +24,9 @@ internal fun AppTextField(
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = { onValueChange(it.acceptInput(value)) },
+        onValueChange = { text ->
+            onValueChange(text.replace('\t', ' ').filter { it == '\n' || !it.isISOControl() })
+        },
         modifier = modifier,
         readOnly = readOnly,
         textStyle = textStyle,

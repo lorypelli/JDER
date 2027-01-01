@@ -18,8 +18,7 @@ class SharedData(
 @Serializable
 class SharedPalette(
     val id: Int,
-    val italian: String,
-    val english: String,
+    val names: Map<String, String>,
     val light: SharedColors,
     val dark: SharedColors,
 )

@@ -242,7 +242,9 @@ fun DocumentationCard(documentation: String) {
 
 @Composable
 fun NotePropertiesContent(note: Note, onEdit: () -> Unit) {
-    val preview = if (note.text.length > 50) "${note.text.take(50)}..." else note.text
+    val preview =
+        if (note.text.length > 50) "${note.text.take(50).dropLastWhile { it.isHighSurrogate() }}..."
+        else note.text
     PropertyCard(CommonStrings.NOTE, CustomIcons.StickyNote) { PropertyDetail(preview) }
     Spacer(Modifier.height(8.dp))
     PropertyButton(CommonStrings.EDIT_TEXT, Icons.Default.Edit, onEdit)

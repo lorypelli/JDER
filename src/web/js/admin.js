@@ -266,7 +266,7 @@ const composer = reactive({
 const logoutButton = () =>
     h('mdui-button', { variant: 'text', onClick: logout }, [
         slotIcon(icons.logout),
-        t('Esci', 'Log out'),
+        t().logOut,
     ]);
 
 const api = async (path, opts) => {
@@ -376,10 +376,7 @@ const resolveMessage = async () => {
             fail(reason);
         } else {
             mdui.snackbar({
-                message: t(
-                    'Non è stato possibile segnare il messaggio come risolto.',
-                    'The message could not be marked as resolved.',
-                ),
+                message: t().resolveFailed,
             });
         }
     } finally {
@@ -389,24 +386,18 @@ const resolveMessage = async () => {
 
 const askReply = () =>
     ask({
-        headline: t('Inviare la risposta?', 'Send the reply?'),
-        text: t(
-            `La risposta arriverà a ${inbox.message.reply.to} con il nome ${composer.name}.`,
-            `The reply will be sent to ${inbox.message.reply.to} with the name ${composer.name}.`,
-        ),
-        action: t('Invia', 'Send'),
+        headline: t().replyTitle,
+        text: t().replyWarning(inbox.message.reply.to, composer.name),
+        action: t().send,
         icon: icons.send,
         onConfirm: sendReply,
     });
 
 const askResolve = () =>
     ask({
-        headline: t('Segnare come risolto?', 'Mark as resolved?'),
-        text: t(
-            "All'utente arriverà un'email che avvisa della risoluzione e chiede di valutare il supporto.",
-            'The user will receive an email saying that the request is resolved and asking them to rate the support.',
-        ),
-        action: t('Segna come risolto', 'Mark as resolved'),
+        headline: t().resolveTitle,
+        text: t().resolveText,
+        action: t().markResolved,
         icon: icons.check,
         onConfirm: resolveMessage,
     });
@@ -432,31 +423,24 @@ const latest = (date, conversation) =>
 
 const dateFormat = { dateStyle: 'medium', timeStyle: 'short' };
 
-const locale = () => t('it-IT', 'en-GB');
-
-const formatDate = (val) => new Date(val).toLocaleString(locale(), dateFormat);
+const formatDate = (val) =>
+    new Date(val).toLocaleString(t().locale, dateFormat);
 
 const replyOutcomes = () => ({
     sent: {
         icon: icons.check,
         color: primary,
-        title: t('Risposta inviata', 'Reply sent'),
-        text: t(
-            `La risposta è partita da ${supportEmail} con il nome scelto.`,
-            `The reply was sent from ${supportEmail} with the chosen name.`,
-        ),
-        action: t('Nuova risposta', 'New reply'),
+        title: t().replySent,
+        text: t().replySentText(supportEmail),
+        action: t().newReply,
         actionIcon: icons.edit,
     },
     failed: {
         icon: icons.error,
         color: err,
-        title: t('Invio non riuscito', 'Sending failed'),
-        text: t(
-            'Qualcosa è andato storto, ma la tua risposta è ancora qui: riprova tra poco.',
-            'Something went wrong, but your reply is still here: try again shortly.',
-        ),
-        action: t('Riprova', 'Try again'),
+        title: t().sendFailed,
+        text: t().replyKept,
+        action: t().retry,
         actionIcon: icons.refresh,
     },
 });
@@ -466,30 +450,12 @@ const notice = (children) =>
 
 const signIn = () =>
     notice([
-        h(
-            'p',
-            { style: styles.formText },
-            t(
-                `Accedi con un account Polpo Mail di jder.it per leggere i messaggi arrivati a ${supportEmail} e rispondere.`,
-                `Sign in with a jder.it Polpo Mail account to read and answer the messages sent to ${supportEmail}.`,
-            ),
-        ),
-        inbox.denied &&
-            h(
-                'p',
-                { style: err },
-                t(
-                    'Accesso non riuscito: riprova con un account di jder.it.',
-                    'Sign-in failed: try again with a jder.it account.',
-                ),
-            ),
+        h('p', { style: styles.formText }, t().signInText(supportEmail)),
+        inbox.denied && h('p', { style: err }, t().signInFailed),
         h(
             'mdui-button',
             { variant: 'filled', href: '/admin/login', fullWidth: true },
-            [
-                slotIcon(icons.login),
-                t('Accedi con Polpo Mail', 'Sign in with Polpo Mail'),
-            ],
+            [slotIcon(icons.login), t().signIn],
         ),
     ]);
 
@@ -498,12 +464,9 @@ const failure = () =>
         outcome({
             icon: icons.error,
             color: err,
-            title: t('Caricamento non riuscito', 'Loading failed'),
-            text: t(
-                'Qualcosa è andato storto e non è stato possibile caricare i messaggi: riprova tra poco.',
-                'Something went wrong and the messages could not be loaded: try again shortly.',
-            ),
-            action: t('Riprova', 'Try again'),
+            title: t().loadFailed,
+            text: t().loadFailedText,
+            action: t().retry,
             actionIcon: icons.refresh,
             onClick: reloadMessages,
         }),
@@ -522,13 +485,13 @@ const statusTag = (resolved) =>
             svg(resolved ? icons.check : icons.pending, {
                 style: styles.statusIcon,
             }),
-            resolved ? t('Risolto', 'Resolved') : t('Da risolvere', 'Open'),
+            resolved ? t().resolved : t().unresolved,
         ],
     );
 
 const messageItem = (item) => {
     const { name, address, subject, seen, resolved, date, updated } = item;
-    const title = name || subject || t('Senza oggetto', 'No subject');
+    const title = name || subject || t().noSubject;
     return h(
         'mdui-card',
         {
@@ -563,7 +526,7 @@ const messageItem = (item) => {
                         h(
                             'span',
                             { style: styles.unreadDot },
-                            hidden(t('Da leggere', 'Unread')),
+                            hidden(t().unread),
                         ),
                 ]),
                 h(
@@ -584,16 +547,13 @@ const messageItem = (item) => {
     );
 };
 
-const countLabel = (count) =>
-    count == 1 ? t('messaggio', 'message') : t('messaggi', 'messages');
-
 const inboxSummary = () => {
     const { messages, next } = inbox;
     const unread = messages.filter(({ seen }) => !seen).length;
     const total = `${messages.length}${next == null ? '' : '+'}`;
-    const label = countLabel(messages.length);
+    const label = t().messageLabel(messages.length);
     return unread
-        ? `${total} ${label} · ${unread} ${t('da leggere', 'unread')}`
+        ? `${total} ${label} · ${unread} ${t().unreadCount}`
         : `${total} ${label}`;
 };
 
@@ -603,22 +563,11 @@ const emptyInbox = () =>
             h('div', { style: styles.emptyBadge }, [
                 svg(icons.inbox, { style: styles.emptyIcon }),
             ]),
-            h(
-                'h3',
-                { style: styles.outcomeTitle },
-                t('Nessun messaggio', 'No messages'),
-            ),
-            h(
-                'p',
-                { style: styles.emptyText },
-                t(
-                    'Quando qualcuno scrive dal modulo di contatto, il messaggio comparirà qui.',
-                    'When someone writes through the contact form, the message will show up here.',
-                ),
-            ),
+            h('h3', { style: styles.outcomeTitle }, t().noMessages),
+            h('p', { style: styles.emptyText }, t().noMessagesText),
             h('mdui-button', { variant: 'tonal', onClick: reloadMessages }, [
                 slotIcon(icons.refresh),
-                t('Aggiorna', 'Refresh'),
+                t().refresh,
             ]),
         ]),
     ]);
@@ -654,9 +603,9 @@ const filterBar = () =>
             onChange: setFilter,
         },
         [
-            filterButton('all', icons.inbox, t('Tutti', 'All')),
-            filterButton('open', icons.pending, t('Da risolvere', 'Open')),
-            filterButton('resolved', icons.check, t('Risolti', 'Resolved')),
+            filterButton('all', icons.inbox, t().all),
+            filterButton('open', icons.pending, t().unresolved),
+            filterButton('resolved', icons.check, t().resolvedFilter),
         ],
     );
 
@@ -664,14 +613,7 @@ const filteredItems = () => {
     const shown = inbox.messages.filter(filters[inbox.filter]);
     return shown.length
         ? shown.map(messageItem)
-        : h(
-              'p',
-              { style: styles.toolbarText },
-              t(
-                  'Nessun messaggio corrisponde al filtro.',
-                  'No messages match this filter.',
-              ),
-          );
+        : h('p', { style: styles.toolbarText }, t().noMatches);
 };
 
 const messageList = () =>
@@ -682,7 +624,7 @@ const messageList = () =>
                       h('p', { style: styles.toolbarText }, inboxSummary()),
                       h('mdui-button-icon', { onClick: reloadMessages }, [
                           icon(icons.refresh),
-                          hidden(t('Aggiorna', 'Refresh')),
+                          hidden(t().refresh),
                       ]),
                   ]),
                   filterBar(),
@@ -698,7 +640,7 @@ const messageList = () =>
                     style: styles.start,
                     onClick: loadMessages,
                 },
-                [slotIcon(icons.more), t('Carica altri', 'Load more')],
+                [slotIcon(icons.more), t().loadMore],
             ),
     ]);
 
@@ -717,16 +659,13 @@ const replyForm = () => {
                 h(
                     'p',
                     { style: styles.formText },
-                    `${t('A', 'To')} ${to} · ${subject}`,
+                    `${t().to} ${to} · ${subject}`,
                 ),
                 field(composer, 'name', {
-                    label: t('Nome con cui rispondere', 'Name to reply with'),
+                    label: t().replyName,
                     autocomplete: 'name',
                     maxlength: 50,
-                    helper: t(
-                        'Solo caratteri ASCII, senza lettere accentate.',
-                        'ASCII characters only, no accented letters.',
-                    ),
+                    helper: t().asciiOnly,
                     onInput: ({ target }) => {
                         composer.name = target.value = supportedName(
                             target.value,
@@ -734,17 +673,10 @@ const replyForm = () => {
                     },
                 }),
                 field(composer, 'draft', {
-                    label: t('Risposta', 'Reply'),
+                    label: t().reply,
                     rows: 5,
                 }),
-                h(
-                    'p',
-                    { style: styles.formText },
-                    t(
-                        `La risposta partirà da ${supportEmail} con il nome scelto.`,
-                        `The reply will be sent from ${supportEmail} with the chosen name.`,
-                    ),
-                ),
+                h('p', { style: styles.formText }, t().replyFrom(supportEmail)),
                 h(
                     'mdui-button',
                     {
@@ -753,7 +685,7 @@ const replyForm = () => {
                         loading: composer.sending,
                         fullWidth: true,
                     },
-                    [slotIcon(icons.send), t('Invia', 'Send')],
+                    [slotIcon(icons.send), t().send],
                 ),
             ],
         ),
@@ -791,14 +723,8 @@ const bubble = ({ mine, name, role, date, auto, unread }, content, wide) =>
                         },
                         role,
                     ),
-                    auto &&
-                        h(
-                            'span',
-                            { style: styles.autoTag },
-                            t('Automatica', 'Automatic'),
-                        ),
-                    unread &&
-                        h('span', { style: styles.newTag }, t('Nuovo', 'New')),
+                    auto && h('span', { style: styles.autoTag }, t().automatic),
+                    unread && h('span', { style: styles.newTag }, t().newTag),
                 ]),
                 content,
                 h('span', { style: styles.bubbleDate }, formatDate(date)),
@@ -810,11 +736,11 @@ const sizeFormat = { style: 'unit', maximumFractionDigits: 1 };
 
 const formatSize = (bytes) =>
     bytes < 1024 ** 2
-        ? (bytes / 1024).toLocaleString(locale(), {
+        ? (bytes / 1024).toLocaleString(t().locale, {
               ...sizeFormat,
               unit: 'kilobyte',
           })
-        : (bytes / 1024 ** 2).toLocaleString(locale(), {
+        : (bytes / 1024 ** 2).toLocaleString(t().locale, {
               ...sizeFormat,
               unit: 'megabyte',
           });
@@ -839,9 +765,9 @@ const attachment = (id, { index, filename, content_type: type, size }) => {
 
 const roleLabel = ({ mine, rating }) => {
     if (rating) {
-        return t('Valutazione', 'Rating');
+        return t().rating;
     }
-    return mine ? t('Supporto', 'Support') : t('Utente', 'User');
+    return mine ? t().support : t().user;
 };
 
 const conversationItem = (reply) =>
@@ -852,11 +778,7 @@ const conversationItem = (reply) =>
         },
         [
             (reply.text || !reply.attachments.length) &&
-                h(
-                    'p',
-                    { style: styles.messageText },
-                    reply.text || t('Nessun testo.', 'No text.'),
-                ),
+                h('p', { style: styles.messageText }, reply.text || t().noText),
             reply.attachments.length > 0 &&
                 h(
                     'div',
@@ -872,11 +794,7 @@ const formFields =
 const formField = (label, value) =>
     h('div', { style: styles.formField }, [
         h('span', { style: styles.formLabel }, label),
-        h(
-            'span',
-            { style: styles.messageText },
-            value || t('Nessun testo.', 'No text.'),
-        ),
+        h('span', { style: styles.messageText }, value || t().noText),
     ]);
 
 const formCard = ({ title, item }, { name, email, message, page, ip }) =>
@@ -885,21 +803,17 @@ const formCard = ({ title, item }, { name, email, message, page, ip }) =>
             svg(icons.form, { style: [styles.icon, primary] }),
             h('div', { style: styles.formHeading }, [
                 h('span', { style: styles.formTitle }, title),
-                h(
-                    'span',
-                    { style: styles.formCaption },
-                    t('Modulo di contatto', 'Contact form'),
-                ),
+                h('span', { style: styles.formCaption }, t().contactForm),
             ]),
             h('span', { style: styles.formCaption }, formatDate(item.date)),
         ]),
         h('div', { style: styles.formBody }, [
-            formField(t('Nome', 'Name'), name),
+            formField(t().name, name),
             formField('Email', email),
-            formField(t('Messaggio', 'Message'), message),
+            formField(t().message, message),
         ]),
         h('div', { style: styles.formFooter }, [
-            h('span', `${t('Pagina', 'Page')}: ${page}`),
+            h('span', `${t().page}: ${page}`),
             h('span', `IP: ${ip}`),
         ]),
     ]);
@@ -908,21 +822,14 @@ const messageBody = ({ text }) => {
     if (text) {
         return h('p', { style: styles.messageText }, text);
     }
-    return h(
-        'p',
-        { style: styles.cardText },
-        t(
-            'Questo messaggio non ha contenuto da mostrare.',
-            'This message has no content to show.',
-        ),
-    );
+    return h('p', { style: styles.cardText }, t().noContent);
 };
 
 const resolution = () =>
     inbox.message.resolved
         ? h('p', { style: styles.resolvedLabel }, [
               svg(icons.check, { style: styles.resolvedIcon }),
-              t('Risolto', 'Resolved'),
+              t().resolved,
           ])
         : h(
               'mdui-button',
@@ -933,10 +840,7 @@ const resolution = () =>
                   fullWidth: true,
                   onClick: askResolve,
               },
-              [
-                  slotIcon(icons.check),
-                  t('Segna come risolto', 'Mark as resolved'),
-              ],
+              [slotIcon(icons.check), t().markResolved],
           );
 
 const messageView = () => {
@@ -955,26 +859,26 @@ const messageView = () => {
                 h('div', { style: styles.messageHeader }, [
                     h('mdui-button-icon', { onClick: closeMessage }, [
                         icon(icons.back),
-                        hidden(t('Torna ai messaggi', 'Back to messages')),
+                        hidden(t().backToMessages),
                     ]),
                     h(
                         'h3',
                         { style: styles.messageTitle },
-                        item.subject || t('Senza oggetto', 'No subject'),
+                        item.subject || t().noSubject,
                     ),
                 ]),
                 h(
                     'p',
                     { style: styles.cardText },
-                    `${count} ${countLabel(count)} · ${t('ultimo aggiornamento', 'last update')} ${formatDate(item.updated || item.date)}`,
+                    `${count} ${t().messageLabel(count)} · ${t().lastUpdate} ${formatDate(item.updated || item.date)}`,
                 ),
                 h('div', { style: styles.thread }, [
                     fields
                         ? formCard(inbox.message, fields)
                         : bubble(
                               {
-                                  name: item.name || t('Utente', 'User'),
-                                  role: t('Modulo di contatto', 'Contact form'),
+                                  name: item.name || t().user,
+                                  role: t().contactForm,
                                   date: item.date,
                               },
                               messageBody(inbox.message),
@@ -983,15 +887,7 @@ const messageView = () => {
                     ...conversation.map(conversationItem),
                 ]),
                 reply.to && resolution(),
-                !reply.to &&
-                    h(
-                        'p',
-                        { style: err },
-                        t(
-                            'Non è stato trovato un indirizzo a cui rispondere.',
-                            'No address to reply to was found.',
-                        ),
-                    ),
+                !reply.to && h('p', { style: err }, t().noAddress),
             ],
         ),
         reply.to && replyForm(),
@@ -1010,15 +906,12 @@ const admin = () =>
     page({
         account: inbox.signedIn && logoutButton(),
         hero: {
-            subtitle: t('Area riservata', 'Restricted area'),
-            title: t('Messaggi di Supporto', 'Support Messages'),
-            description: t(
-                `Leggi i messaggi arrivati a ${supportEmail} dal modulo di contatto e rispondi direttamente da qui.`,
-                `Read the messages sent to ${supportEmail} through the contact form and reply right from here.`,
-            ),
+            subtitle: t().restrictedSubtitle,
+            title: t().supportMessages,
+            description: t().adminDescription(supportEmail),
         },
-        content: [section(t('Posta in Arrivo', 'Inbox'), views[inbox.view]())],
+        content: [section(t().inbox, views[inbox.view]())],
     });
 
-mount(admin, () => `${t('Area Riservata', 'Restricted Area')} - JDER`);
+mount(admin, () => `${t().restrictedTitle} - JDER`);
 loadMessages();

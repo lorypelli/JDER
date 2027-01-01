@@ -1,61 +1,64 @@
+@file:Suppress("PropertyName")
+
 package com.jder.strings
 
-object CommonStrings {
-    val ADD by text("Aggiungi", "Add")
-    val CANCEL by text("Annulla", "Cancel")
-    val CLOSE by text("Chiudi", "Close")
-    val CONFIRM by text("Conferma", "Confirm")
-    val COPY by text("Copia", "Copy")
-    val COPY_FAILED by text("Impossibile copiare negli appunti", "Unable to copy to the clipboard")
-    val DELETE by text("Elimina", "Delete")
-    val EDIT_PROPERTIES by text("Modifica Proprietà", "Edit Properties")
-    val EDIT_TEXT by text("Modifica Testo", "Edit Text")
-    val NAME by text("Nome", "Name")
-    val NOTE by text("Nota", "Note")
-    val OK by text("OK", "OK")
-    val SAVE by text("Salva", "Save")
-    val YES by text("Sì", "Yes")
-    val NO by text("No", "No")
+interface CommonTexts {
+    val ADD: String
+    val CANCEL: String
+    val CLOSE: String
+    val CONFIRM: String
+    val COPY: String
+    val COPY_FAILED: String
+    val DELETE: String
+    val EDIT_PROPERTIES: String
+    val EDIT_TEXT: String
+    val NAME: String
+    val NOTE: String
+    val OK: String
+    val SAVE: String
+    val YES: String
+    val NO: String
+    val ADD_ATTRIBUTE: String
+    val ADD_COLUMN: String
+    val ADD_METHOD: String
+    val CREATE_NOTE: String
+    val RELATION: String
+    val TYPE: String
+    val FROM: String
+    val TO: String
+    val LABEL: String
+    val DOCUMENTATION: String
+    val WIDTH: String
+    val HEIGHT: String
+    val SIZE: String
+    val PROPERTIES: String
+    val CLOSE_PROPERTIES_PANEL: String
+    val REVERSE_DIRECTION: String
+    val NEW_NOTE: String
+    val NOTE_ACTIONS: String
+    val NOTE_PROPERTIES: String
+    val NOTE_TEXT: String
+    val NOTE_UPDATED: String
+    val NOTE_DELETED: String
+    val RELATION_ACTIONS: String
+    val RELATION_TYPE: String
+    val EDIT_RELATION: String
+    val RELATION_CREATED: String
+    val RELATION_UPDATED: String
+    val RELATION_DELETED: String
+    val ASSOCIATION: String
+    val PRIMARY_KEY: String
+    val ATTRIBUTES: String
+    val EDIT_ATTRIBUTE: String
+    val DELETE_ATTRIBUTE: String
+    val ATTRIBUTE_ADDED: String
+    val ATTRIBUTE_UPDATED: String
+    val ATTRIBUTE_DELETED: String
 
-    val ADD_ATTRIBUTE by text("Aggiungi Attributo", "Add Attribute")
-    val ADD_COLUMN by text("Aggiungi Colonna", "Add Column")
-    val ADD_METHOD by text("Aggiungi Metodo", "Add Method")
-    val CREATE_NOTE by text("Crea Nota", "Create Note")
-    val RELATION by text("Relazione", "Relationship")
+    fun yesNo(value: Boolean): String
 
-    val TYPE by text("Tipo", "Type")
-    val FROM by text("Da", "From")
-    val TO by text("A", "To")
-    val LABEL by text("Etichetta", "Label")
-    val DOCUMENTATION by text("Documentazione", "Documentation")
-    val WIDTH by text("Larghezza", "Width")
-    val HEIGHT by text("Altezza", "Height")
-    val SIZE by text("Dimensioni", "Size")
-    val PROPERTIES by text("Proprietà", "Properties")
-    val CLOSE_PROPERTIES_PANEL by text("Chiudi pannello proprietà", "Close properties panel")
-    val REVERSE_DIRECTION by text("Inverti Direzione", "Reverse Direction")
-    val NEW_NOTE by text("Nuova Nota", "New Note")
-    val NOTE_ACTIONS by text("Azioni Nota", "Note Actions")
-    val NOTE_PROPERTIES by text("Proprietà Nota", "Note Properties")
-    val NOTE_TEXT by text("Testo", "Text")
-    val NOTE_UPDATED by text("Nota modificata", "Note updated")
-    val NOTE_DELETED by text("Nota eliminata", "Note deleted")
-    val RELATION_ACTIONS by text("Azioni Relazione", "Relationship Actions")
-    val RELATION_TYPE by text("Tipo di Relazione", "Relationship Type")
-    val EDIT_RELATION by text("Modifica Relazione", "Edit Relationship")
-    val RELATION_CREATED by text("Relazione creata", "Relationship created")
-    val RELATION_UPDATED by text("Relazione modificata", "Relationship updated")
-    val RELATION_DELETED by text("Relazione eliminata", "Relationship deleted")
-    val ASSOCIATION by text("Associazione", "Association")
-    val PRIMARY_KEY by text("Chiave Primaria", "Primary Key")
-    val ATTRIBUTES by text("Attributi", "Attributes")
-    val EDIT_ATTRIBUTE by text("Modifica Attributo", "Edit Attribute")
-    val DELETE_ATTRIBUTE by text("Elimina attributo", "Delete attribute")
-    val ATTRIBUTE_ADDED by text("Attributo aggiunto", "Attribute added")
-    val ATTRIBUTE_UPDATED by text("Attributo modificato", "Attribute updated")
-    val ATTRIBUTE_DELETED by text("Attributo eliminato", "Attribute deleted")
-
-    fun yesNo(value: Boolean) = if (value) localized("sì", "yes") else "no"
-
-    fun example(value: String) = localized("es. $value", "e.g. $value")
+    fun example(value: String): String
 }
+
+val CommonStrings: CommonTexts
+    get() = Localization.language.translation.common

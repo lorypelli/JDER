@@ -56,7 +56,7 @@ Crea macchine a stati finiti in cui l'uscita dipende solo dallo stato: ogni stat
 
 ### Interfaccia Material 3
 
-Tema chiaro e scuro, 20 palette di colori selezionabili al volo, cursori nel colore della palette e interfaccia in italiano o in inglese.
+Tema chiaro e scuro, 20 palette di colori selezionabili al volo, cursori nel colore della palette e interfaccia in 9 lingue.
 
 ### Salva ed Esporta
 

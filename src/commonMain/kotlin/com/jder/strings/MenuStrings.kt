@@ -1,41 +1,44 @@
+@file:Suppress("PropertyName")
+
 package com.jder.strings
 
-object MenuStrings {
-    val LANGUAGE by text("Lingua", "Language")
-    val LANGUAGE_SAVE_FAILED by
-        text("Impossibile salvare la lingua scelta", "Unable to save the chosen language")
-    val THEME_SAVE_FAILED by
-        text("Impossibile salvare il tema scelto", "Unable to save the chosen theme")
-    val FILE by text("File", "File")
-    val EDIT by text("Modifica", "Edit")
-    val VIEW by text("Vista", "View")
-    val TOOLS by text("Strumenti", "Tools")
-    val ELEMENT by text("Elemento", "Element")
-    val HELP by text("Aiuto", "Support")
-    val EXPORT by text("Esporta", "Export")
-    val NEW_DIAGRAM by text("Nuovo Diagramma", "New Diagram")
-    val OPEN_DIAGRAM_ELLIPSIS by text("Apri Diagramma...", "Open Diagram...")
-    val SAVE_AS_ELLIPSIS by text("Salva con nome...", "Save As...")
-    val EXPORT_PNG_ELLIPSIS by text("Esporta come PNG...", "Export as PNG...")
-    val AUTO_SAVE by text("Salvataggio Automatico", "Auto-Save")
-    val AUTO_EXPORT by text("Esportazione Automatica", "Auto-Export")
-    val EXIT by text("Esci", "Exit")
-    val UNDO by text("Annulla", "Undo")
-    val REDO by text("Ripristina", "Redo")
-    val DELETE_SELECTED by text("Elimina Elemento Selezionato", "Delete Selected Element")
-    val DELETE_KEY by text("Canc", "Del")
-    val ZOOM_IN by text("Zoom In", "Zoom In")
-    val ZOOM_OUT by text("Zoom Out", "Zoom Out")
-    val RESET_ZOOM by text("Reimposta Zoom", "Reset Zoom")
-    val DARK_THEME by text("Tema Scuro", "Dark Theme")
-    val COLOR_PALETTE by text("Palette Colori", "Color Palette")
-    val FULL_SCREEN by text("Schermo Intero", "Full Screen")
-    val SELECT_AND_MOVE by text("Seleziona e Sposta", "Select and Move")
-    val NO_ELEMENT_SELECTED by text("Nessun elemento selezionato", "No element selected")
-    val USER_GUIDE by text("Guida all'Uso", "User Guide")
-    val WEBSITE by text("Sito Web di JDER", "JDER Website")
-    val REPORT_ISSUE by text("Segnala un Problema", "Report an Issue")
-    val CONTACT_SUPPORT by text("Scrivi al Supporto", "Contact Support")
-    val SOURCE_CODE by text("Codice Sorgente", "Source Code")
-    val ABOUT by text("Informazioni su JDER", "About JDER")
+interface MenuTexts {
+    val LANGUAGE: String
+    val LANGUAGE_SAVE_FAILED: String
+    val THEME_SAVE_FAILED: String
+    val FILE: String
+    val EDIT: String
+    val VIEW: String
+    val TOOLS: String
+    val ELEMENT: String
+    val HELP: String
+    val EXPORT: String
+    val NEW_DIAGRAM: String
+    val OPEN_DIAGRAM_ELLIPSIS: String
+    val SAVE_AS_ELLIPSIS: String
+    val EXPORT_PNG_ELLIPSIS: String
+    val AUTO_SAVE: String
+    val AUTO_EXPORT: String
+    val EXIT: String
+    val UNDO: String
+    val REDO: String
+    val DELETE_SELECTED: String
+    val DELETE_KEY: String
+    val ZOOM_IN: String
+    val ZOOM_OUT: String
+    val RESET_ZOOM: String
+    val DARK_THEME: String
+    val COLOR_PALETTE: String
+    val FULL_SCREEN: String
+    val SELECT_AND_MOVE: String
+    val NO_ELEMENT_SELECTED: String
+    val USER_GUIDE: String
+    val WEBSITE: String
+    val REPORT_ISSUE: String
+    val CONTACT_SUPPORT: String
+    val SOURCE_CODE: String
+    val ABOUT: String
 }
+
+val MenuStrings: MenuTexts
+    get() = Localization.language.translation.menu

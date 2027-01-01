@@ -27,6 +27,9 @@ const [
     {
         metafile: { outputs: scripts },
     },
+    {
+        metafile: { outputs: translations },
+    },
 ] = await Promise.all([
     build({
         ...assets,
@@ -36,6 +39,7 @@ const [
         loader: { '.woff2': 'copy', '.wasm': 'copy' },
     }),
     build({ ...assets, entryPoints: ['js/*.js'] }),
+    build({ ...assets, entryPoints: ['i18n/index.js'], bundle: true }),
 ]);
 
 const wasm = Object.keys(files).find((file) => file.endsWith('.wasm'));
@@ -58,6 +62,7 @@ const {
 const outputs = Object.entries({
     ...files,
     ...scripts,
+    ...translations,
     ...app,
 });
 
@@ -80,7 +85,7 @@ await replaceInFile({
 });
 
 await Promise.all(
-    ['css', 'fonts', 'js', 'app', 'GuidaJDER.tex'].map((path) =>
+    ['css', 'fonts', 'i18n', 'js', 'app', 'GuidaJDER.tex'].map((path) =>
         rm(resolve(output, path), options),
     ),
 );
