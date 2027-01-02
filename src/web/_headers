@@ -5,7 +5,7 @@
     Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
     Cross-Origin-Opener-Policy: same-origin
     Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
-    Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; font-src 'self'; connect-src 'self' https://polpomail.com https://fonts.gstatic.com; frame-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+    Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data:; font-src 'self'; connect-src 'self' https://polpomail.com https://fonts.gstatic.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
 
 /index.md
     Content-Type: text/markdown; charset=utf-8
